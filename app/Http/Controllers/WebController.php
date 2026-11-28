@@ -711,15 +711,16 @@ class WebController extends Controller
             ? 'Other - ' . trim((string) $request['how_did_hear_other'])
             : $request['how_did_hear'];
         $demo->save();
+        // The request is saved; a failed email to the team is logged, not shown to the visitor.
         foreach (BrandedMail::adminNotificationRecipients() as $recipient) {
-            Mail::to($recipient)->send(new EmailVerification($demo));
+            try {
+                Mail::to($recipient)->send(new EmailVerification($demo));
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Demo request email failed', ['demo_request_id' => $demo->id, 'error' => $e->getMessage()]);
+            }
         }
-        if (Mail::failures()) {
-            echo 'Sorry! Please try again latter';
-        } else {
-            echo 'Success';
-            return back()->with('submitted', 'Demo request submitted successfully.');
-        }
+
+        return back()->with('submitted', 'Demo request submitted successfully.');
     }
 
     public function validatePhone(Request $request)
@@ -923,6 +924,8 @@ class WebController extends Controller
             return redirect()->route('user_register');
         }
         session()->forget('reg_data');
+        // Optional fields may be missing from the saved form (e.g. no "Other" sub-category).
+        $request = array_merge(['other' => null, 'referral' => null, 'local_time' => now()->format('d-m-Y H:i:s')], $request);
         if (User::where('email', $request['email'])->exists()) {
             return redirect()->route('otp', $request['email']);
         }
@@ -4301,37 +4304,6 @@ class WebController extends Controller
         }
     }
 
-    public function add_amount(Request $request)
-    {
-        $user = Auth::user();
-        $this->set_timezone();
-        if ($user) {
-            if ($user->user_type == "Subscriber") {
-                $subscriber = $user;
-                $amt = $subscriber->wallet;
-                $subscriber->wallet = $amt + abs($request['amount']);
-                $subscriber->save();
-                $activity = new Activities();
-                $activity->subscriber_id = $user->id;
-                $activity->user_id = $user->id;
-                $activity->activity_name = "Amount added in Wallet";
-                if ($user->user_type == "Subscriber") {
-                    $activity->activity_detail = $user->name . " added " . $request->amount . " in his wallet at " . $request->local_time;
-                } else {
-                    $activity->activity_detail = $user->name . " (" . $subscriber->name . ") added " . $request->amount . " in his wallet at " . $request->local_time;
-                }
-                $activity->activity_icon = "invoice.jpg";
-                $activity->local_time = $request->local_time;
-                $activity->save();
-                return back()->with('amount_added', 'Amount added successfully.');
-            } else {
-                return back();
-            }
-        } else {
-            return back();
-        }
-    }
-
     public function referrals()
     {
         $user = $this->sharedPageUser(['referrals_affiliate']);
@@ -5723,7 +5695,28 @@ class WebController extends Controller
             'country' => 'required|string|max:255',
             'city' => 'nullable|string|max:255',
             'message' => 'required|string|min:10|max:2000',
+            // The page shows a reCAPTCHA; it used to be checked in the browser only.
+            'g-recaptcha-response' => 'required|captcha',
+        ], [
+            'g-recaptcha-response.required' => 'Please complete the reCAPTCHA to proceed.',
+            'g-recaptcha-response.captcha' => 'Please complete the reCAPTCHA to proceed.',
         ]);
+
+        // Saved first, so a message is never lost when the email to the team fails.
+        $messageId = null;
+        if (\Illuminate\Support\Facades\Schema::hasTable('contact_messages')) {
+            $messageId = DB::table('contact_messages')->insertGetId([
+                'name' => $request['name'],
+                'email' => $request['email'],
+                'phone' => $request['phone'],
+                'country' => $request['country'],
+                'city' => $request['city'],
+                'message' => $request['message'],
+                'ip_address' => $request->ip(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
 
         $maildata = new \stdClass();
         $maildata->name = $request['name'];
@@ -5733,15 +5726,20 @@ class WebController extends Controller
         $maildata->city = $request['city'];
         $maildata->message = $request['message'];
         $maildata->contact = "True";
+        $emailed = false;
         foreach (BrandedMail::adminNotificationRecipients() as $recipient) {
-            Mail::to($recipient)->send(new EmailVerification($maildata));
+            try {
+                Mail::to($recipient)->send(new EmailVerification($maildata));
+                $emailed = $emailed || empty(Mail::failures());
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Contact Us email failed', ['contact_message_id' => $messageId, 'error' => $e->getMessage()]);
+            }
         }
-        if (Mail::failures()) {
-            echo 'Sorry! Please try again latter';
-        } else {
-            echo 'Success';
-            return redirect()->route('contactus')->with('message_sent', 'Your message was sent successfully.');
+        if ($messageId && $emailed) {
+            DB::table('contact_messages')->where('id', $messageId)->update(['emailed' => true]);
         }
+
+        return redirect()->route('contactus')->with('message_sent', 'Your message was sent successfully.');
     }
 
     public function privacy_policy()
@@ -7405,8 +7403,10 @@ class WebController extends Controller
                 : 'full_access';
             $matrixRoles = $accessRightsService->buildMatrixFromAccessType($detectedAccessType, $roles);
             $presetPermissionsForJs = $accessRightsService->presetPermissionsForJs();
+            $blockedSections = app(\App\Services\SectionAccessService::class)->blockedForForm($staff);
 
             return view('web.add_user_role', compact(
+                'blockedSections',
                 'user',
                 'page',
                 'roles',
@@ -7429,25 +7429,40 @@ class WebController extends Controller
             return redirect()->route('login');
         }
 
+        // One user (user_id) or several at once (user_ids[], "All" ticks every staff member).
+        $ids = collect((array) $request->input('user_ids', []))
+            ->push($request->input('user_id'))
+            ->filter(fn ($id) => is_numeric($id))
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+
         $request->validate([
-            'user_id' => 'required|integer',
             'access_type' => 'required|string|in:full_access,director_manager,counsellor_advisor,sales_support,accountant,limited_access',
         ]);
 
-        $staff = User::find($request->user_id);
-        if (!$staff || (int) $staff->added_by !== (int) $user->id) {
+        $staffMembers = User::whereIn('id', $ids)->where('added_by', $user->id)->get();
+        if ($ids->isEmpty() || $staffMembers->count() !== $ids->count()) {
             return redirect()->route('add_user_role')
-                ->withErrors(['user_id' => 'Please select a valid user/advisor.'])
+                ->withErrors(['user_id' => 'Please select at least one valid user/advisor.'])
                 ->withInput();
         }
 
-        UserRoles::where('user_id', '=', $request->user_id)->delete();
-
         $accessRightsService = app(UserAccessRightsService::class);
-        $accessRightsService->saveAccessRights($staff, $user->id, $request->access_type, $request);
+        $sectionAccess = app(\App\Services\SectionAccessService::class);
+        foreach ($staffMembers as $staff) {
+            UserRoles::where('user_id', '=', $staff->id)->delete();
+            $accessRightsService->saveAccessRights($staff, $user->id, $request->access_type, $request);
+            // Sections of allowed modules this user is still kept out of (e.g. Email Broadcast).
+            $sectionAccess->saveFromRequest($staff, $request);
+        }
 
-        return redirect()->route('add_user_role', $request->user_id)
-            ->with('role_added', 'Access rights updated successfully.');
+        $count = $staffMembers->count();
+
+        return redirect()->route('add_user_role', $staffMembers->first()->id)
+            ->with('role_added', $count === 1
+                ? 'Access rights updated successfully.'
+                : 'Access rights updated for ' . $count . ' users.');
     }
 
     public function delete_user_role($id = null)
@@ -10224,6 +10239,61 @@ class WebController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Email template saved successfully.',
+        ]);
+    }
+
+    /**
+     * Settings > Email Templates > "Request For a New Email Template": the subscriber describes a
+     * template they need; it is stored and emailed to the adwiseri team.
+     */
+    public function requestEmailTemplate(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user || strtolower((string) $user->user_type) === 'admin') {
+            return response()->json(['success' => false, 'message' => 'Unauthorized.'], 401);
+        }
+
+        $validated = $request->validate([
+            'request' => 'required|string|min:10|max:2000',
+        ], [
+            'request.min' => 'Please describe the email template you need (at least 10 characters).',
+        ]);
+
+        $subscriber = strtolower((string) $user->user_type) === 'subscriber' ? $user : (User::find($user->added_by) ?? $user);
+        $subscriberLabel = trim((string) ($subscriber->organization ?: $subscriber->name)) . ' (' . $subscriber->id . ')';
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('email_template_requests')) {
+            DB::table('email_template_requests')->insert([
+                'subscriber_id' => $subscriber->id,
+                'user_id' => $user->id,
+                'requested_by' => $user->name,
+                'requested_by_email' => $user->email,
+                'request' => trim($validated['request']),
+                'status' => 'new',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $sent = 0;
+        foreach (\App\Support\BrandedMail::adminNotificationRecipients() as $recipient) {
+            try {
+                Mail::to($recipient)->send(new \App\Mail\EmailTemplateRequestMail(
+                    $subscriberLabel,
+                    (string) $user->name,
+                    (string) $user->email,
+                    trim($validated['request'])
+                ));
+                $sent++;
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Email template request mail failed', ['error' => $e->getMessage()]);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Thank you. Your request has been sent to the adwiseri team.',
+            'emailed' => $sent > 0,
         ]);
     }
 

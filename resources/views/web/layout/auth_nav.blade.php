@@ -155,16 +155,16 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
                   <a href="{{ route('demo_requests') }}" @if($page == "demo_request") style="font-weight:700;" @endif>Demo Requests</a>
                 </div>
               </div>
-                @if($user->user_type == "admin" || ($client_roles->read_only == 1 or $client_roles->read_write_only == 1))
-                <a href="{{ route('client') }}" @if($page == "clients") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
+                @if(($user->user_type == "admin" || ($client_roles->read_only == 1 or $client_roles->read_write_only == 1)) && !app(\App\Services\SectionAccessService::class)->moduleFullyBlocked($user, 'Clients'))
+                <a href="{{ section_entry_route('Clients', 'client') }}" @if($page == "clients") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
                     <span class="sidebar-menu-icon">
                         @include('partials.module_icon', ['module' => 'clients'])
                     </span>
                     Clients
                 </a>
                 @endif
-                @if($user->user_type == "admin" || ($application_roles->read_only == 1 or $application_roles->read_write_only == 1))
-                <a href="{{ route('applications') }}" @if($page == "applications") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
+                @if(($user->user_type == "admin" || ($application_roles->read_only == 1 or $application_roles->read_write_only == 1)) && !app(\App\Services\SectionAccessService::class)->moduleFullyBlocked($user, 'Applications'))
+                <a href="{{ section_entry_route('Applications', 'applications') }}" @if($page == "applications") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
                     <span class="sidebar-menu-icon">
                     @include('partials.module_icon', ['module' => 'applications'])
                     </span>
@@ -207,8 +207,8 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
 
 
 
-                @if($user->user_type == "admin" || ($communication_roles->read_only == 1 or $communication_roles->read_write_only == 1))
-                <a href="{{ route('messaging') }}" @if($page == "messaging" || $page == 'communications' || $page == 'email_broadcast') style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
+                @if(($user->user_type == "admin" || ($communication_roles->read_only == 1 or $communication_roles->read_write_only == 1)) && !app(\App\Services\SectionAccessService::class)->moduleFullyBlocked($user, 'Communication'))
+                <a href="{{ section_entry_route('Communication', 'messaging') }}" @if($page == "messaging" || $page == 'communications' || $page == 'email_broadcast') style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
                     <span class="sidebar-menu-icon">
                     @include('partials.module_icon', ['module' => 'communications'])
                     </span>
@@ -220,8 +220,8 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
                 </div> -->
                 @endif
 
-                @if($user->user_type == "admin" || $user->user_type == "Subscriber" || (optional($associate_roles)->read_only == 1 || optional($associate_roles)->read_write_only == 1))
-                <a href="{{ route('associates') }}" @if($page == "associates") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
+                @if(($user->user_type == "admin" || $user->user_type == "Subscriber" || (optional($associate_roles)->read_only == 1 || optional($associate_roles)->read_write_only == 1)) && !app(\App\Services\SectionAccessService::class)->moduleFullyBlocked($user, 'Associates'))
+                <a href="{{ section_entry_route('Associates', 'associates') }}" @if($page == "associates") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
                     <span class="sidebar-menu-icon">
                     @include('partials.module_icon', ['module' => 'associates'])
                     </span>
@@ -231,17 +231,19 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
 
                 @if($user->user_type == "admin" || ($report_roles && ($report_roles->read_only == 1 || $report_roles->read_write_only == 1)))
                 @if ($user->membership == "Adwiseri" || $user->membership == "Adwiseri+" || $user->membership == "Enterprise" || $user->user_type == "admin" || $hasAnalyticsAccess)
+                @unless(section_blocked('Reports', 'reports'))
                 <a href="{{ route('sub_reports') }}" @if($page == "reports") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
                     <span class="sidebar-menu-icon">
                     @include('partials.module_icon', ['module' => 'reports'])
                     </span>
                     Reports
                 </a>
+                @endunless
                   <!-- <div class="dashbox-btn d-flex">
                     <img src="{{ asset('web_assets/images/reports.png') }}" width="30" height="30" alt="">
                     <a href="{{ route('sub_reports') }}" @if($page == "reports") style="font-weight:700;" @endif>Reports</a>
                   </div> -->
-                  @if ($user->user_type == "admin" || $hasAnalyticsAccess || $user->membership == "Adwiseri" || $user->membership == "Adwiseri+" || $user->membership == "Enterprise")
+                  @if (($user->user_type == "admin" || $hasAnalyticsAccess || $user->membership == "Adwiseri" || $user->membership == "Adwiseri+" || $user->membership == "Enterprise") && !section_blocked('Reports', 'analytics'))
                   <a href="{{ url('/sub_analytics') }}" @if($page == "analytics") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
                     <span class="sidebar-menu-icon">
                         @include('partials.module_icon', ['module' => 'analytics'])
@@ -266,17 +268,19 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
                     </div> -->
                   @endif
                   @else
+                  @unless(section_blocked('Reports', 'reports'))
                   <a href="{{ route('sub_reports') }}" @if($page == "reports") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
                       <span class="sidebar-menu-icon">
                           @include('partials.module_icon', ['module' => 'reports'])
                       </span>
                       Reports
                   </a>
+                  @endunless
                   <!-- <div class="dashbox-btn d-flex">
                     <img src="{{ asset('web_assets/images/reports.png') }}" width="30" height="30" alt="">
                     <a href="{{ route('sub_reports') }}" @if($page == "reports") style="font-weight:700;" @endif>Reports </a>
                   </div> -->
-                  @if ($hasAnalyticsAccess)
+                  @if ($hasAnalyticsAccess && !section_blocked('Reports', 'analytics'))
                   <a href="{{ url('/sub_analytics') }}" @if($page == "analytics") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
                       <span class="sidebar-menu-icon">
                           @include('partials.module_icon', ['module' => 'analytics'])

@@ -673,7 +673,7 @@
       <div class="aff-copy">
         <span class="ds-eyebrow">// {{ $nextNo() }} · Affiliate Program</span>
         <h2>Want to earn extra from <span class="ds-grad-text">referrals?</span></h2>
-        <p class="ds-lead">Refer consultancies you know and earn commissions when they subscribe.</p>
+        <p class="ds-lead">Refer consultancies you know and earn commissions<br class="aff-break"> when they subscribe.</p>
         <div class="aff-actions">
           <a class="btn btn-primary" href="{{ route('Affiliates.create') }}">Join Affiliate Program <svg class="icon icon-arrow"><use href="#i-arrow"/></svg></a>
           <a class="link-arrow" href="{{ route('affiliate.createLogin') }}">Affiliate Login <svg class="icon"><use href="#i-arrow"/></svg></a>

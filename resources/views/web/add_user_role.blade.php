@@ -10,42 +10,65 @@
                     @csrf
                     <input type="hidden" name="local_time" class="localtime" />
                     <div class="row" style="padding-top: 1.25rem;">
+                        @php
+                            $oldIds = collect((array) old('user_ids', []))->map(fn ($v) => (string) $v);
+                            $pickedIds = $oldIds->isNotEmpty() ? $oldIds : collect(isset($staff) && $staff ? [(string) $staff->id] : []);
+                            $presetKeyNow = $detectedAccessType ?? 'limited_access';
+                            $presetNow = $accessPresets[$presetKeyNow] ?? reset($accessPresets);
+                        @endphp
                         <div class="col-md-4 p-1">
                             <label>User/Advisor<span class="text-danger" style="font-size: 18px;">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
-                            <select name="user_id" id="user_id" class="form-control form-select @error('user_id') is-invalid @enderror" required>
-                                <option value="">Select User/Advisor</option>
-                                @foreach($siteusers as $u)
-                                <option value="{{ $u->id }}" {{ isset($staff) && (string) $staff->id === (string) $u->id ? 'selected' : ((string) old('user_id') === (string) $u->id ? 'selected' : '') }}>{{ $u->name }} ({{ $u->id }})</option>
-                                @endforeach
-                            </select>
+                            {{-- Several staff (or All) can be given the same rights in one go. --}}
+                            <div class="dropdown uar-picker @error('user_id') is-invalid @enderror" id="uar-user-picker">
+                                <button type="button" class="form-select text-start uar-picker-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="uar-user-toggle">Select User/Advisor</button>
+                                <div class="dropdown-menu w-100 uar-picker-menu" aria-labelledby="uar-user-toggle">
+                                    <label class="uar-pick uar-pick-all">
+                                        <input type="checkbox" id="uar-user-all" />
+                                        <span><strong>All</strong> <small class="text-muted">({{ $siteusers->count() }} staff)</small></span>
+                                    </label>
+                                    <div class="dropdown-divider"></div>
+                                    @foreach($siteusers as $u)
+                                    <label class="uar-pick">
+                                        <input type="checkbox" name="user_ids[]" value="{{ $u->id }}" class="uar-user-check" data-name="{{ $u->name }} ({{ $u->id }})" {{ $pickedIds->contains((string) $u->id) ? 'checked' : '' }} />
+                                        <span>{{ $u->name }} ({{ $u->id }})</span>
+                                    </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <small class="text-muted d-block mt-1" id="uar-user-note">Tick one user to see and edit their current rights, or several (or All) to give them the same rights.</small>
                             @error('user_id')
-                                <span class="invalid-feedback" role="alert">
+                                <span class="invalid-feedback d-block" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
                         </div>
-                        <div class="col-md-12 p-1 text-center">
-                            <label class="mb-0">Select Access Rights<span class="text-danger" style="font-size: 18px;">*</span></label>
+                        <div class="col-md-4 p-1">
+                            <label>Access Rights<span class="text-danger" style="font-size: 18px;">*</span></label>
                         </div>
-                        <div class="col-md-12 p-1 d-flex justify-content-center">
-                          <div class="access-rights-box">
-                            @foreach($accessPresets as $presetKey => $preset)
-                            <div class="access-rights-option">
-                              <label class="d-flex align-items-start mb-0" style="cursor: pointer;">
-                                <input type="radio" name="access_type" onclick="change_access(this);" value="{{ $presetKey }}" class="mt-1 me-2 access-type-radio" {{ ($detectedAccessType ?? 'limited_access') === $presetKey ? 'checked' : '' }} />
-                                <span class="text-start">
-                                  <strong>{{ $preset['label'] }}</strong>
-                                  <br><small class="text-muted">{{ $preset['description'] }}</small>
-                                </span>
-                              </label>
+                        <div class="col-md-8 p-1">
+                            {{-- The six options in a dropdown (title and description), so the matrix below fits on screen. --}}
+                            <div class="dropdown uar-picker" id="uar-access-picker">
+                                <button type="button" class="form-select text-start uar-picker-toggle uar-access-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="uar-access-toggle">
+                                    <strong class="uar-access-title">{{ $presetNow['label'] }}</strong>
+                                    <small class="d-block text-muted uar-access-desc">{{ $presetNow['description'] }}</small>
+                                </button>
+                                <div class="dropdown-menu w-100 uar-picker-menu" aria-labelledby="uar-access-toggle">
+                                    @foreach($accessPresets as $presetKey => $preset)
+                                    <label class="uar-pick uar-access-option">
+                                        <input type="radio" name="access_type" onclick="change_access(this);" value="{{ $presetKey }}" class="access-type-radio" data-title="{{ $preset['label'] }}" data-desc="{{ $preset['description'] }}" {{ $presetKeyNow === $presetKey ? 'checked' : '' }} />
+                                        <span>
+                                            <strong>{{ $preset['label'] }}</strong>
+                                            <small class="d-block text-muted">{{ $preset['description'] }}</small>
+                                        </span>
+                                    </label>
+                                    @endforeach
+                                </div>
                             </div>
-                            @endforeach
-                          </div>
                         </div>
                         <div class="col-md-12 p-1" id="access_table">
-                          @include('partials.user_access_matrix', ['matrixRoles' => $matrixRoles])
+                          @include('partials.user_access_matrix', ['matrixRoles' => $matrixRoles, 'blockedSections' => $blockedSections ?? []])
                         </div>
                         <div class="col-md-12 p-1">
                             <button type="submit" class="btn btn-primary btn-fit btn-fit-sm-full d-block mx-auto">Apply Changes</button>
@@ -80,24 +103,33 @@
       margin-right: auto;
     }
 
-    /* Access Rights options: a single centered box, radios stacked in a straight vertical line */
-    .access-rights-box {
+    /* User and Access Rights pickers: dropdowns that stay open while ticking. */
+    .uar-picker-toggle {
       width: 100%;
-      max-width: 560px;
-      margin: 0 auto;
-      border: 1px solid #dee2e6;
-      border-radius: 8px;
+      min-height: 38px;
+      white-space: normal;
       background-color: #fff;
-      padding: 0.25rem 1.25rem;
     }
-
-    .access-rights-option {
-      padding: 0.65rem 0;
+    .uar-access-toggle { padding-top: .45rem; padding-bottom: .45rem; }
+    .uar-picker-menu {
+      max-height: 340px;
+      overflow-y: auto;
+      padding: .35rem;
     }
-
-    .access-rights-option + .access-rights-option {
-      border-top: 1px solid #f0f0f0;
+    .uar-pick {
+      display: flex;
+      align-items: flex-start;
+      gap: .6rem;
+      margin: 0;
+      padding: .45rem .6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
     }
+    .uar-pick:hover { background: #F3F1FF; }
+    .uar-pick input { margin-top: .25rem; flex: none; accent-color: #695EEE; }
+    .uar-access-option + .uar-access-option { border-top: 1px solid #f0f0f0; }
+    .uar-picker.is-invalid .uar-picker-toggle { border-color: #dc3545; }
   </style>
 
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js">
@@ -128,6 +160,13 @@
 
     function change_access(elem) {
       const access = elem.value;
+      // Show the chosen option (title + description) on the dropdown button and close it.
+      $('#uar-access-toggle .uar-access-title').text(elem.dataset.title || '');
+      $('#uar-access-toggle .uar-access-desc').text(elem.dataset.desc || '');
+      const accessToggle = document.getElementById('uar-access-toggle');
+      if (accessToggle && window.bootstrap && bootstrap.Dropdown) {
+        bootstrap.Dropdown.getOrCreateInstance(accessToggle).hide();
+      }
 
       if (access === 'limited_access') {
         lockAccessMatrix(false);
@@ -148,15 +187,49 @@
         lockAccessMatrix(false);
       }
 
-      $('#user_id').on('change', function() {
-        const userId = $(this).val();
-        if (!userId) {
-          return;
-        }
-        window.location.href = '{{ url('/add_user_role') }}/' + userId;
-      });
+      // --- User picker: one, several or All staff ---
+      const loadedUserId = @json(isset($staff) && $staff ? (string) $staff->id : null);
+      const $userChecks = $('.uar-user-check');
 
-      $('#user_role_form').on('submit', function() {
+      function refreshUserPicker() {
+        const picked = $userChecks.filter(':checked');
+        const total = $userChecks.length;
+        let label = 'Select User/Advisor';
+        if (picked.length === total && total > 1) {
+          label = 'All (' + total + ' staff)';
+        } else if (picked.length > 2) {
+          label = picked.length + ' users selected';
+        } else if (picked.length > 0) {
+          label = picked.map(function () { return this.dataset.name; }).get().join(', ');
+        }
+        $('#uar-user-toggle').text(label);
+        $('#uar-user-all').prop('checked', total > 0 && picked.length === total)
+          .prop('indeterminate', picked.length > 0 && picked.length < total);
+        $('#uar-user-note').text(picked.length > 1
+          ? 'The rights below will be applied to all ' + picked.length + ' selected users.'
+          : 'Tick one user to see and edit their current rights, or several (or All) to give them the same rights.');
+      }
+
+      $('#uar-user-all').on('change', function () {
+        $userChecks.prop('checked', this.checked);
+        refreshUserPicker();
+      });
+      $userChecks.on('change', function () {
+        refreshUserPicker();
+        // Exactly one user ticked: show that user's current rights (as before).
+        const picked = $userChecks.filter(':checked');
+        if (picked.length === 1 && picked.val() !== loadedUserId) {
+          window.location.href = '{{ url('/add_user_role') }}/' + picked.val();
+        }
+      });
+      refreshUserPicker();
+
+      $('#user_role_form').on('submit', function(event) {
+        if ($userChecks.filter(':checked').length === 0) {
+          event.preventDefault();
+          Swal.fire({ icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' }, title: 'Oops!', text: 'Please select at least one user/advisor.' });
+          return false;
+        }
         $('#access_table .access-matrix-checkbox').prop('disabled', false);
       });
     });

@@ -42,6 +42,14 @@ class Kernel extends HttpKernel
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\LogUserActivity::class,
         \App\Http\Middleware\EnsureMembershipAccess::class,
+            // Logged-in pages are never cached, so Back after logout cannot show them again.
+            \App\Http\Middleware\PreventBackHistory::class,
+            // Sections blocked for a staff user in Users > UAR (e.g. Email Broadcast).
+            \App\Http\Middleware\EnsureSectionAccess::class,
+            // Records opened by ID (client, invoice, application, ...) must belong to the user's consultancy.
+            \App\Http\Middleware\EnsureRecordOwnership::class,
+            // Read / Insert / Update / Delete rights of staff users (Users > UAR).
+            \App\Http\Middleware\EnsureOperationRights::class,
         ],
 
         'api' => [

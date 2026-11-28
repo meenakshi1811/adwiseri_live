@@ -138,7 +138,7 @@
                                         N/A --}}
                                     @endif
                                                                 </td>
-                                <td class="text-center">@if($subscriber->status == 'true') <a style="background:green;border-color:green;" @if(!$user->is_support) href="{{ route('subscriber_status', $subscriber->id) }}" @endif class="p-0 px-1">Active</a> @else <a style="background:red;border-color:red;" @if(!$user->is_support) href="{{ route('subscriber_status', $subscriber->id) }}" @endif class="p-0 px-1">Deactivated</a> @endif</td>
+                                <td class="text-center">@if($subscriber->status == 'true') <a style="background:green;border-color:green;" @if(!$user->is_support) href="javascript:void(0)" data-url="{{ route('subscriber_status', $subscriber->id) }}" data-name="{{ $subscriber->name }}" onclick="deactivateSubscriber(this.dataset.url, this.dataset.name)" @endif class="p-0 px-1">Active</a> @else <a style="background:red;border-color:red;" @if(!$user->is_support) href="javascript:void(0)" data-url="{{ route('subscriber_status', $subscriber->id) }}" data-name="{{ $subscriber->name }}" onclick="reactivateSubscriber(this.dataset.url, this.dataset.name)" @endif class="p-0 px-1">Deactivated</a> @endif</td>
                                 <td class="text-center">
                                     <a style="background:transparent;border:none;" class=" p-0 m-0 text-dark" href="{{ route('view_user', $subscriber->id)}}"><i class="fa-solid fa-eye btn text-info p-1 m-0"></i></a>
                                     @if(!$user->is_support)
@@ -198,6 +198,41 @@
         });
     }
 });
+    // Deactivation needs a reason: it is sent to the subscriber in the Subscription Termination email.
+    function deactivateSubscriber(url, name) {
+      Swal.fire({
+        titleText: 'Deactivate ' + name + '?',
+        input: 'textarea',
+        inputLabel: 'Reason (sent to the subscriber by email)',
+        inputPlaceholder: 'e.g. Repeated breach of the Terms of Use.',
+        inputAttributes: { maxlength: 1000 },
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        confirmButtonText: 'Deactivate',
+        inputValidator: function (value) {
+          if (!value || value.trim().length < 5) {
+            return 'Please give the reason (at least 5 characters).';
+          }
+        }
+      }).then(function (result) {
+        if (result.isConfirmed) {
+          window.location.href = url + '?set_status=false&reason=' + encodeURIComponent(result.value.trim());
+        }
+      });
+    }
+    function reactivateSubscriber(url, name) {
+      Swal.fire({
+        titleText: 'Reactivate ' + name + '?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#695EEE',
+        confirmButtonText: 'Reactivate'
+      }).then(function (result) {
+        if (result.isConfirmed) {
+          window.location.href = url + '?set_status=true';
+        }
+      });
+    }
     function deleteuser(id){
       Swal.fire({
         title: 'Are you sure?',
@@ -245,10 +280,15 @@
       Swal.fire({
         icon: 'success',
         title: 'Success',
-        text: 'Subscriber status changed successfully.'
+        text: @json(session('status_updated') === 'Status updated successfully.' ? 'Subscriber status changed successfully.' : session('status_updated'))
       })
     </script>
 
+  @endif
+  @if($errors->has('message'))
+    <script>
+      Swal.fire({ icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' }, title: 'Oops!', text: @json($errors->first('message')) });
+    </script>
   @endif
   @if(session()->has('user_updated'))
     <script>

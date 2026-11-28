@@ -94,6 +94,9 @@ class ReferralCommissionService
 
         app(AffiliateCommissionLedger::class)->sync($referrer->referral);
 
+        // A subscriber who referred another consultancy gets the Wallet Credit Alert email.
+        app(WalletAlertService::class)->credit($referrer, $commission, 'Referral commission: ' . $subscriber->name . ' subscribed');
+
         return $row;
     }
 }

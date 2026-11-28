@@ -72,11 +72,14 @@
 </div>
 
 <div class="row m-0 pb-2 module-tab-row">
-    <div class="col-3 border p-1 text-center tab-anchor {{ $activeTab === 'applications' ? 'bg-info text-white' : 'top_modules' }}"
+    @unless(section_blocked('Applications', 'applications'))
+    <div class="col border p-1 text-center tab-anchor {{ $activeTab === 'applications' ? 'bg-info text-white' : 'top_modules' }}"
         @if($activeTab !== 'applications') onclick="window.location.href = '{{ route('applications') }}';" @else onclick="adwiseriShowTabMain('{{ route('applications') }}')" @endif>
         Applications
     </div>
-    <div class="col-3 border p-1 text-center tab-anchor {{ $activeTab === 'documents' ? 'bg-info text-white' : 'top_modules' }}"
+    @endunless
+    @unless(section_blocked('Applications', 'documents'))
+    <div class="col border p-1 text-center tab-anchor {{ $activeTab === 'documents' ? 'bg-info text-white' : 'top_modules' }}"
         @if($activeTab !== 'documents')
             @if($hasApplications)
                 onclick="window.location.href = '{{ route('client_documents') }}';"
@@ -88,7 +91,9 @@
         @endif>
         Documents
     </div>
-    <div class="col-3 border p-1 text-center tab-anchor {{ $activeTab === 'management' ? 'bg-info text-white' : 'top_modules' }}"
+    @endunless
+    @unless(section_blocked('Applications', 'management'))
+    <div class="col border p-1 text-center tab-anchor {{ $activeTab === 'management' ? 'bg-info text-white' : 'top_modules' }}"
         @if($activeTab !== 'management' && $user->user_type == 'Subscriber')
             @if($hasApplications)
                 onclick="window.location.href = '{{ route('user_applications') }}';"
@@ -100,11 +105,14 @@
         @endif>
         Application Management
     </div>
+    @endunless
     @if($hasApplications)
-    <div class="col-3 border p-1 text-center tab-anchor {{ $activeTab === 'tracking' ? 'bg-info text-white' : 'top_modules' }}"
+    @unless(section_blocked('Applications', 'tracking'))
+    <div class="col border p-1 text-center tab-anchor {{ $activeTab === 'tracking' ? 'bg-info text-white' : 'top_modules' }}"
         @if($activeTab !== 'tracking') onclick="window.location.href = '{{ route('user_application_tracking') }}';" @else onclick="adwiseriShowTabMain('{{ route('user_application_tracking') }}')" @endif>
         Application Tracking
     </div>
+    @endunless
     @else
     <div class="col-3 border p-1 text-center tab-anchor top_modules" id="app_tracking_zero" style="cursor:pointer;opacity:0.45;">
         Application Tracking

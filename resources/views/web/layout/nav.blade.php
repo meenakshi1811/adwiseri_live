@@ -21,8 +21,10 @@
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <div class="site-top" id="siteTop">
-    {{-- Promo bar on the homepage only: inner pages were laid out for a single-row header. --}}
-    @if ($isHome)
+    {{-- Promo bar on the homepage only: inner pages were laid out for a single-row header.
+         Hidden for now (kept for later use): set $showAnnouncement to true to bring it back. --}}
+    @php $showAnnouncement = false; @endphp
+    @if ($isHome && $showAnnouncement)
     <div class="announce">
       <div class="wrap">
         <span class="dot" aria-hidden="true"></span>

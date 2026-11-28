@@ -161,35 +161,7 @@
     </div>
 
 </div>
-<div id="update_box" style="width:100%;display: none;flex-direction: column;position: fixed;top: 0;left: 0;height: 100vh;overflow: scroll; background: rgba(0, 0, 0, 0.3);">
-    <button class="btn btn-danger" style="position:fixed;top:10px;right:20px;" onclick="document.getElementById('update_box').style.display='none';">Close</button>
-    <div class="row">
-        <div class="col-lg-4"></div>
-        <div class="col-lg-4 loginouter-box">
-            <form class="details-box login-box" method="POST" action="{{ route('add_amount') }}">
-            @csrf
-            <input type="hidden" name="local_time" class="localtime" />
-            <input type="hidden" name="id" value="{{ $subscriber->id }}">
-            <input type="hidden" name="profile" value="profile">
-                <h3 class="mb-5 pt-3 text-center">Add Amount</h3>
-                <div class="log-img mb-5">
-                @if($user->profile_img == "")
-                <img src="{{ asset('web_assets/images/loginimg.png') }}" width="60" height="60" alt="">
-                @else
-                    <img src="{{ asset('web_assets/users/user'.$user->id.'/'.$user->profile_img) }}" width="60" height="60" alt="">
-                @endif
-                </div>
-                <div class="mb-4">
-                    <input name="amount" required type="number" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Enter Amount">
-                </div>
-                <button type="submit" class="form-control btn btn-primary mb-4">Add</button>
-                <!-- <a href="dashboard.html" class="btn btn-primary mb-4">Next</a> -->
-                <!-- <p class="text-center reg-logbtn">Already have an account! <a href="{{ route('login') }}" class="text-dark"> <strong>Login</strong></a></p> -->
-            </form>
-        </div>
-        <div class="col-lg-4"></div>
-    </div>
-</div>
+{{-- The "Add Amount" box was removed: it credited the wallet with any amount, with no payment. --}}
 <style>
     /* Numeric columns stay narrow (their titles wrap) so Subscriber (SUB_ID) has room for the full name. */
     #userTable .wallet-col-sr {

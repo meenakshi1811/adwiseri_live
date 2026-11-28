@@ -144,6 +144,7 @@ Route::post('/save-application-reminder',[App\Http\Controllers\WebController::cl
 Route::delete('/application-reminders/{id}',[App\Http\Controllers\WebController::class,'deleteApplicationReminder'])->name('delete_application_reminder')->middleware('auth');
 Route::get('/email-templates', [App\Http\Controllers\WebController::class, 'getEmailTemplates'])->name('email_templates')->middleware('auth');
 Route::post('/save-email-template', [App\Http\Controllers\WebController::class, 'saveEmailTemplate'])->name('save_email_template')->middleware('auth');
+Route::post('/request-email-template', [App\Http\Controllers\WebController::class, 'requestEmailTemplate'])->name('request_email_template')->middleware('auth');
 Route::get('/scheduled-report-download/{file}', [App\Http\Controllers\WebController::class, 'downloadScheduledReport'])->name('scheduled_report_download')->middleware('signed');
 
 Route::get('/aboutadwiseri', [App\Http\Controllers\WebController::class, 'aboutadvisori'])->name('aboutadvisori');
@@ -288,7 +289,6 @@ Route::post('/send_message', [App\Http\Controllers\WebController::class, 'send_m
 Route::post('/generate-client-care-letter', [App\Http\Controllers\WebController::class, 'generate_client_care_letter'])->name('generate_client_care_letter')->middleware(['auth','check.device']);
 Route::get('/wallet', [App\Http\Controllers\WebController::class, 'wallet'])->name('wallet')->middleware(['auth','check.device']);
 Route::get('/referrals', [App\Http\Controllers\WebController::class, 'referrals'])->name('referrals')->middleware(['auth','check.device']);
-Route::post('/add_amount', [App\Http\Controllers\WebController::class, 'add_amount'])->name('add_amount')->middleware(['auth','check.device']);
 Route::get('/support', [App\Http\Controllers\WebController::class, 'support'])->name('support')->middleware(['auth','check.device']);
 Route::get('/faqs', [App\Http\Controllers\WebController::class, 'faqs'])->name('faqs');
 Route::get('/ask_support', [App\Http\Controllers\WebController::class, 'ask_support'])->name('ask_support')->middleware(['auth','check.device']);

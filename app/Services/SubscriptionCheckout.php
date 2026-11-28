@@ -230,6 +230,15 @@ class SubscriptionCheckout
             ]);
         }
 
+        // Wallet Debit / Credit Alert emails (adwiseri's templates).
+        $walletAlerts = app(WalletAlertService::class);
+        if ($walletApplied > 0) {
+            $walletAlerts->debit($user, $walletApplied, app(WalletLedgerService::class)->subscriptionDebitDescription($previousPlanName, $plan));
+        }
+        if ($creditExcess > 0) {
+            $walletAlerts->credit($user, $creditExcess, 'Unused credit from your ' . strtoupper((string) ($quote['credit_plan'] ?? '')) . ' plan');
+        }
+
         // Commission is earned on the money actually paid for this purchase.
         $firstPurchase = app(ReferralCommissionService::class)->awardFirstPurchase($user, $payable);
         if (!$firstPurchase) {

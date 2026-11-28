@@ -941,6 +941,7 @@ class AdminController extends Controller
                     }
                 }
 
+                $wasActive = $subscriber->status === 'true';
                 $requestedStatus = $request->query('set_status');
                 if (in_array($requestedStatus, ['true', 'false'], true)) {
                     $subscriber->status = $requestedStatus;
@@ -949,6 +950,14 @@ class AdminController extends Controller
                 } else {
                     $subscriber->status = "true";
                 }
+
+                // Deactivating a subscriber needs a reason; it goes in the Subscription Termination email.
+                $deactivationReason = trim((string) $request->query('reason', ''));
+                $isSubscriberDeactivation = $subscriber->user_type === 'Subscriber' && $wasActive && $subscriber->status === 'false';
+                if ($isSubscriberDeactivation && mb_strlen($deactivationReason) < 5) {
+                    return back()->withErrors(['message' => 'Please give the reason for deactivating this subscriber (at least 5 characters).']);
+                }
+                $deactivationReason = mb_substr($deactivationReason, 0, 1000);
 
                 if ($subscriber->user_type == "Subscriber") {
                     $staffMembers = User::where('added_by', '=', $subscriber->id)->get();
@@ -969,7 +978,8 @@ class AdminController extends Controller
                 } else {
                     $activity->activity_name = "User Status Updated";
                 }
-                $activity->activity_detail = "" . $subscriber->name . " Status updated by " . $user->name . " at " . $localtime;
+                $activity->activity_detail = "" . $subscriber->name . " Status updated by " . $user->name . " at " . $localtime
+                    . ($isSubscriberDeactivation ? ' (deactivated: ' . $deactivationReason . ')' : '');
                 $activity->activity_icon = "user.png";
                 $activity->local_time = $localtime;
                 $activity->save();
@@ -982,8 +992,24 @@ class AdminController extends Controller
                     $journeyType,
                     $subscriber->name . ' status changed to ' . ($subscriber->status === 'true' ? 'Active' : 'Inactive') . ' by ' . $user->name,
                     $subscriber->user_type === 'Subscriber' ? $subscriber->id : (int) $subscriber->added_by,
-                    ['target_user_id' => $subscriber->id, 'status' => $subscriber->status]
+                    array_filter(['target_user_id' => $subscriber->id, 'status' => $subscriber->status, 'reason' => $isSubscriberDeactivation ? $deactivationReason : null])
                 );
+
+                if ($isSubscriberDeactivation) {
+                    $emailSent = false;
+                    if (\App\Support\EmailAddress::isValidRecipient((string) $subscriber->email)) {
+                        try {
+                            Mail::to($subscriber->email)->send(new \App\Mail\SubscriptionTerminationMail((string) $subscriber->name, $deactivationReason));
+                            $emailSent = true;
+                        } catch (\Throwable $e) {
+                            \Illuminate\Support\Facades\Log::warning('Subscription termination email failed', ['user_id' => $subscriber->id, 'error' => $e->getMessage()]);
+                        }
+                    }
+
+                    return back()->with('status_updated', $emailSent
+                        ? 'Subscriber deactivated. The deactivation email with your reason has been sent.'
+                        : 'Subscriber deactivated, but the deactivation email could not be sent.');
+                }
 
                 return back()->with('status_updated', 'Status updated successfully.');
             } else {

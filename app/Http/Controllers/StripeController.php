@@ -250,6 +250,8 @@ class StripeController extends Controller
         if (empty($data['membership']) || empty($data['email'])) {
             return redirect()->route('user_register')->withError('Your registration session has expired. Please fill in the form again.');
         }
+        // Optional fields may be missing from the saved form (e.g. no "Other" sub-category).
+        $data = array_merge(['other' => null, 'referral' => null, 'local_time' => now()->format('d-m-Y H:i:s')], $data);
         // Someone may have registered this email or phone since the form was checked: stop before charging.
         if (User::where('email', $data['email'])->exists()
             || (!empty($data['phone']) && User::where('phone', $data['phone'])->exists())) {

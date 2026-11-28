@@ -47,6 +47,13 @@ class EmailTemplateService
         'payment_reminder',
         'document_reminder',
         'application_reminder',
+    ];
+
+    /**
+     * Retired templates, no longer listed anywhere. "Other" was never sent by anything; it is
+     * replaced by "Request For a New Email Template" on the subscriber's Email Templates tab.
+     */
+    public const RETIRED_TEMPLATE_KEYS = [
         'other',
     ];
 
@@ -112,7 +119,8 @@ class EmailTemplateService
             // adwiseri's templates (its own defaults only), whatever audience older rows were saved with.
             'admin' => $defaults->filter($isAdminKey)->values(),
             // The subscriber's templates: their copy when they have one, else the default.
-            'subscriber' => $merged->filter(fn ($t) => $t->audience === 'subscriber' && !$isAdminKey($t))->values(),
+            'subscriber' => $merged->filter(fn ($t) => $t->audience === 'subscriber' && !$isAdminKey($t)
+                && !in_array($this->normalizeTemplateKey((string) $t->template_key), self::RETIRED_TEMPLATE_KEYS, true))->values(),
         ];
     }
 
@@ -180,7 +188,7 @@ class EmailTemplateService
         }
 
         // Subscribers may not override adwiseri's own emails.
-        if (in_array($templateKey, self::ADMIN_TEMPLATE_KEYS, true)) {
+        if (in_array($templateKey, self::ADMIN_TEMPLATE_KEYS, true) || in_array($templateKey, self::RETIRED_TEMPLATE_KEYS, true)) {
             return null;
         }
 

@@ -60,7 +60,6 @@
       </div>
       <div class="foot-bottom">
         <span>&copy; {{ $copyrightYears }} adwiseri. All rights reserved.</span>
-        <nav aria-label="Legal"><a href="{{ route('terms_use') }}">Terms</a><a href="{{ route('privacy_policy') }}">Privacy</a><a href="{{ route('refund_policy') }}">Cookies</a></nav>
       </div>
       <div class="foot-word" aria-hidden="true">adwiseri</div>
     </div>
@@ -70,6 +69,14 @@
 @endguest
 
 @auth
+@if(session()->has('section_blocked'))
+<script>
+  // A section blocked for this user in Users > UAR was opened (old link or bookmark).
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.Swal) { Swal.fire({ icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' }, title: 'Access restricted', text: @json(session('section_blocked')) }); }
+  });
+</script>
+@endif
 
 <footer class="mt-2 last-footer">
     <p>&copy; {{ $copyrightYears }}  adwiseri.&nbsp;All rights reserved.</p>

@@ -145,7 +145,7 @@
     </div>
 </div>
 
-@if(session()->has('g-recaptcha-response'))
+@if($errors->has('g-recaptcha-response'))
 <script>
 Swal.fire({
   icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' },

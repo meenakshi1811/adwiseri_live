@@ -146,6 +146,12 @@ class BrandedMail
             return $data;
         }
 
+        // A database model (e.g. a saved demo request) keeps its fields internally: (array) on it
+        // gave no "name", so {{name}} stayed in the Demo Request email subject.
+        if ($data instanceof \Illuminate\Contracts\Support\Arrayable) {
+            return $data->toArray();
+        }
+
         if (is_object($data)) {
             return (array) $data;
         }

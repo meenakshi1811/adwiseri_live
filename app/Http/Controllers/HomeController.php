@@ -58,30 +58,45 @@ class HomeController extends Controller
     public function logout()
     {
         $user = Auth::user() ?? Auth::guard('affiliates')->user();
+        $user_type = $user->user_type ?? null;
 
-        if ($user) {
-            $user_type = $user->user_type;
+        $this->endSession();
 
-            Auth::logout();
-            Session::flush();
-
-            if ($user_type == 'admin') {
-                return redirect('/admin');
-            } elseif ($user_type == 'Affiliate') {
-                return redirect('/AffiliatesLogin');
-            }
+        if ($user_type == 'admin') {
+            return redirect('/admin');
+        } elseif ($user_type == 'Affiliate' || $user instanceof \App\Models\Affiliates) {
+            return redirect('/AffiliatesLogin');
         }
+
         return redirect()->route('login');
     }
+
     public function logout_affiliate()
     {
-        $user =  Auth::guard('affiliates')->user();
+        $this->endSession();
 
-        if ($user) {
-            Auth::logout();
-            Session::flush();
-        }
         return redirect('/AffiliatesLogin');
+    }
 
+    /**
+     * Signs out of every login (users and affiliates, including their "remember me" cookies) and
+     * starts a fresh session with a new CSRF token. Affiliate logout used to sign out of the wrong
+     * login (the default one), and neither logout renewed the session.
+     */
+    private function endSession(): void
+    {
+        foreach (['web', 'affiliates'] as $guard) {
+            try {
+                if (Auth::guard($guard)->check()) {
+                    Auth::guard($guard)->logout();
+                }
+            } catch (\Throwable $e) {
+                // A guard that cannot be read is already signed out.
+            }
+        }
+
+        Session::flush();
+        Session::invalidate();
+        Session::regenerateToken();
     }
 }

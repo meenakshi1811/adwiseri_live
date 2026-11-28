@@ -481,8 +481,7 @@ html{scroll-padding-top:var(--ds-header-h)}
 .ds .aff-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:6px}
 .ds .aff-visual{position:relative;z-index:1;display:grid;gap:14px}
 .ds .ref{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#fff;border:1px solid var(--ds-border);border-radius:16px;box-shadow:var(--ds-shadow-sm);transition:transform .3s var(--ds-ease)}
-.ds .ref:nth-child(2){margin-left:36px}
-.ds .ref:nth-child(3){margin-left:12px}
+/* The three steps line up (they used to be staggered). */
 .ds .ref:hover{transform:translateX(-6px)}
 .ds .ref .step{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--ds-grad);color:#fff;font-family:var(--ds-font-head);font-weight:800;flex:none}
 .ds .ref b{display:block;font-family:var(--ds-font-head);color:var(--ds-ink);font-size:15.5px}
@@ -603,7 +602,8 @@ html{scroll-padding-top:var(--ds-header-h)}
 .ds .socials a{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#D9D6FF;transition:all .25s var(--ds-ease)}
 .ds .socials a:hover{background:var(--ds-primary);border-color:var(--ds-primary);color:#fff;transform:translateY(-3px)}
 .ds .socials .icon{width:18px;height:18px}
-.ds .foot-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:64px;padding:26px 0;border-top:1px solid rgba(255,255,255,.1);font-size:14px;position:relative}
+.ds /* Copyright only (the legal pages are in the Legal column above), centred. */
+.foot-bottom{display:flex;justify-content:center;text-align:center;align-items:center;gap:16px;flex-wrap:wrap;margin-top:64px;padding:26px 0;border-top:1px solid rgba(255,255,255,.1);font-size:14px;position:relative}
 .ds .foot-bottom nav{display:flex;gap:22px;flex-wrap:wrap}
 .ds .foot-bottom a:hover{color:#fff}
 .ds .foot-word{position:relative;font-family:var(--ds-font-head);font-weight:800;letter-spacing:-.06em;font-size:clamp(80px,19vw,260px);line-height:.8;text-align:center;color:transparent;-webkit-text-stroke:1px rgba(185,177,255,.16);user-select:none;margin-bottom:-.12em;pointer-events:none}

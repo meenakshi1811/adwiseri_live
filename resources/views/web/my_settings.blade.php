@@ -779,6 +779,10 @@
 </style>
 
 @section('main-section')
+@php
+    // Settings tabs this staff user is blocked from (Users > UAR); they are left out of the page.
+    $blockedSettingsTabs = app(\App\Services\SectionAccessService::class)->blockedSettingsTabs(auth()->user());
+@endphp
 
     <div class="col-lg-10 column-client">
         <div class="client-dashboard settings-module">
@@ -787,54 +791,77 @@
             </div>
 
             <ul class="nav nav-tabs" id="settingsTab" role="tablist">
+                @unless(in_array('general', $blockedSettingsTabs, true))
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="general-tab" data-bs-toggle="tab" href="#general" role="tab"
                         aria-controls="general" aria-selected="true">General</button>
                 </li>
+                @endunless
+                @unless(in_array('invoice', $blockedSettingsTabs, true))
                 <li class="nav-item">
                     <button class="nav-link" id="invoice-tab" data-bs-toggle="tab" href="#invoice" role="tab"
                         aria-controls="invoice" aria-selected="false">Invoice</button>
                 </li>
+                @endunless
+                @unless(in_array('reports', $blockedSettingsTabs, true))
                 <li class="nav-item"> 
                     <button class="nav-link" id="reports-tab" data-bs-toggle="tab" href="#reports" role="tab" aria-controls="reports" aria-selected="false"> Reports 
                     </button> 
                 </li>
+                @endunless
+                @unless(in_array('service', $blockedSettingsTabs, true))
                 <li class="nav-item">
                     <button class="nav-link" id="service-tab" data-bs-toggle="tab" href="#service" role="tab"
                         aria-controls="service" aria-selected="false">Services</button>
                 </li>
+                @endunless
                 @if(strtolower($user->user_type) !== 'admin')
+                @unless(in_array('cc', $blockedSettingsTabs, true))
                 <li class="nav-item">
                     <button class="nav-link" id="cc-tab" data-bs-toggle="tab" href="#cc-settings" role="tab"
                         aria-controls="cc-settings" aria-selected="false">Countries &amp; Categories</button>
                 </li>
+                @endunless
+                @unless(in_array('dashboard-settings', $blockedSettingsTabs, true))
                 <li class="nav-item">
                     <button class="nav-link" id="dashboard-settings-tab" data-bs-toggle="tab" href="#dashboard-settings" role="tab"
                         aria-controls="dashboard-settings" aria-selected="false">Dashboard</button>
                 </li>
+                @endunless
+                @unless(in_array('enquiry-form-settings', $blockedSettingsTabs, true))
                 <li class="nav-item">
                     <button class="nav-link" id="enquiry-form-settings-tab" data-bs-toggle="tab" href="#enquiry-form-settings" role="tab"
                         aria-controls="enquiry-form-settings" aria-selected="false">Enquiry Form</button>
                 </li>
+                @endunless
+                @unless(in_array('application-status', $blockedSettingsTabs, true))
                 <li class="nav-item">
                     <button class="nav-link" id="application-status-tab" data-bs-toggle="tab" href="#application-status-settings" role="tab"
                         aria-controls="application-status-settings" aria-selected="false">Application Status</button>
                 </li>
+                @endunless
                 @endif
+                @unless(in_array('payment-reminder', $blockedSettingsTabs, true))
                 <li class="nav-item">
                     <button class="nav-link" id="payment-reminder-tab" data-bs-toggle="tab" href="#payment-reminder" role="tab"
                         aria-controls="payment-reminder" aria-selected="false">Reminders</button>
                 </li>
+                @endunless
                 @if(strtolower($user->user_type) !== 'admin')
+                @unless(in_array('documents-list-settings', $blockedSettingsTabs, true))
                 <li class="nav-item">
                     <button class="nav-link" id="documents-list-settings-tab" data-bs-toggle="tab" href="#documents-list-settings" role="tab"
                         aria-controls="documents-list-settings" aria-selected="false">Documents Checklist</button>
                 </li>
+                @endunless
                 @endif
+                @unless(in_array('email-template', $blockedSettingsTabs, true))
                 <li class="nav-item">
                     <button class="nav-link" id="email-template-tab" data-bs-toggle="tab" href="#email-template" role="tab"
                         aria-controls="email-template" aria-selected="false">Email Templates</button>
                 </li>
+                @endunless
+                @unless(in_array('appointment', $blockedSettingsTabs, true))
                 <li class="nav-item">
                     <button class="nav-link" id="appointment-tab" data-bs-toggle="tab"
                         href="#appointment" role="tab" aria-controls="appointment"
@@ -842,15 +869,19 @@
                         Appointment Scheduler
                     </button>
                 </li>
+                @endunless
+                @unless(in_array('notifications', $blockedSettingsTabs, true))
                 <li class="nav-item">
                     <button class="nav-link" id="notifications-tab" data-bs-toggle="tab" href="#notifications" role="tab"
                         aria-controls="notifications" aria-selected="false">Notifications</button>
                 </li>
+                @endunless
             </ul>
 
             <!-- Tabs Content -->
             <div class="tab-content" id="settingsTabContent">
                 <!-- General Tab -->
+                @unless(in_array('general', $blockedSettingsTabs, true))
                 <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="general-tab">
                     <div style="overflow: hidden!important;" class="table-wrapper">
                         <div class="row p-1 m-0">
@@ -896,8 +927,10 @@
                         </form>
                     </div>
                 </div>
+                @endunless
 
                 <!-- Invoice Tab -->
+                @unless(in_array('invoice', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="invoice" role="tabpanel" aria-labelledby="invoice-tab">
                     <div class="row p-1 m-0">
                         <p class="m-0 p-1" style="font-size:18px;font-weight: 550;">Invoice</p>
@@ -1009,8 +1042,10 @@
                         </div>
                     </form>
                 </div>
+                @endunless
 
                 <!-- Services Tab -->
+                @unless(in_array('service', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="service" role="tabpanel" aria-labelledby="service-tab">
                     <div class="row p-1 m-0">
                         <p class="m-0 p-1" id="serviceSectionTitle" style="font-size:18px;font-weight: 550;">Services</p>
@@ -1085,8 +1120,10 @@
                         </div>
                     </div>
                 </div>
+                @endunless
 
                 @if(strtolower($user->user_type) !== 'admin')
+                @unless(in_array('cc', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="cc-settings" role="tabpanel" aria-labelledby="cc-tab">
                     <form id="cc-settings-form">
                         @csrf
@@ -1302,7 +1339,9 @@
                         </div>
                     </form>
                 </div>
+                @endunless
 
+                @unless(in_array('dashboard-settings', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="dashboard-settings" role="tabpanel" aria-labelledby="dashboard-settings-tab">
                     <form id="dashboard-settings-form">
                         @csrf
@@ -1447,7 +1486,9 @@
                         </div>
                     </form>
                 </div>
+                @endunless
 
+                @unless(in_array('enquiry-form-settings', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="enquiry-form-settings" role="tabpanel" aria-labelledby="enquiry-form-settings-tab">
                     <form id="enquiry-form-settings-form">
                         @csrf
@@ -1507,12 +1548,16 @@
                         </div>
                     </form>
                 </div>
+                @endunless
 
+                @unless(in_array('application-status', $blockedSettingsTabs, true))
                 @include('partials.application_status_settings_tab', [
                     'applicationStatusSettings' => $applicationStatusSettings ?? [],
                 ])
+                @endunless
                 @endif
 
+                @unless(in_array('payment-reminder', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="payment-reminder" role="tabpanel" aria-labelledby="payment-reminder-tab">
                     <div class="row p-1 m-0">
                         <p class="m-0 p-1" style="font-size:18px;font-weight: 550;">Reminders</p>
@@ -1769,10 +1814,14 @@
                         @endif
                     </div>
                 </div>
+                @endunless
 
 
+                @unless(in_array('documents-list-settings', $blockedSettingsTabs, true))
                 @include('web.partials.settings_document_lists_tab')
+                @endunless
 
+                @unless(in_array('email-template', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="email-template" role="tabpanel" aria-labelledby="email-template-tab">
                     <div class="row p-1 m-0">
                         <p class="m-0 p-1" style="font-size:18px;font-weight: 550;">Email Templates</p>
@@ -1792,19 +1841,28 @@
                                 <select id="emailTemplateKey" class="form-control form-select" name="template_key"></select>
                             </div>
                         </div>
-                        <div class="row p-1 mb-3 align-items-center d-none" id="otherTemplateRow">
-                            <div class="col-6"><label>Other (text input)</label></div>
-                            <div class="col-6"><input type="text" id="otherTemplateName" class="form-control" name="custom_name" placeholder="Template name"></div>
+                        {{-- "Request For a New Email Template" (last option): describe a template you need. --}}
+                        <div class="row p-1 mb-3 align-items-start d-none template-request-row">
+                            <div class="col-6"><label for="templateRequestText">Describe the email template you need</label>
+                                <small class="d-block text-muted">For example: when it should be sent, to whom, and what it should say. The adwiseri team will review your request.</small>
+                            </div>
+                            <div class="col-6"><textarea id="templateRequestText" class="form-control" rows="6" maxlength="2000" placeholder="e.g. A reminder to clients 7 days before their visa expires, with a link to book a renewal consultation."></textarea></div>
                         </div>
-                        <div class="row p-1 mb-3 align-items-center">
+                        <div class="row p-1 m-0 d-none template-request-row">
+                            <div class="col-6"></div>
+                            <div class="col-6 text-right">
+                                <button type="button" class="btn btn-primary" id="send-template-request">Send Request</button>
+                            </div>
+                        </div>
+                        <div class="row p-1 mb-3 align-items-center template-editor-row">
                             <div class="col-6"><label>Subject</label></div>
                             <div class="col-6"><input type="text" id="emailTemplateSubject" class="form-control" name="subject" placeholder="Email subject"></div>
                         </div>
-                        <div class="row p-1 mb-3 align-items-start">
+                        <div class="row p-1 mb-3 align-items-start template-editor-row">
                             <div class="col-6"><label>Email Body</label></div>
                             <div class="col-6"><textarea id="emailTemplateBody" name="body" class="form-control" rows="8"></textarea></div>
                         </div>
-                        <div class="row p-1 m-0">
+                        <div class="row p-1 m-0 template-editor-row">
                             <div class="col-6">
 
                             </div>
@@ -1815,7 +1873,9 @@
                         </div>
                     </form>
                 </div>
+                @endunless
 
+                @unless(in_array('reports', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="reports" role="tabpanel" aria-labelledby="reports-tab">
 
                     <div class="row p-1 m-0">
@@ -1943,7 +2003,9 @@
                     </form>
 
                 </div>
+                @endunless
 
+                @unless(in_array('appointment', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="appointment" role="tabpanel" aria-labelledby="appointment-tab">
 
                     <div class="row p-1 m-0">
@@ -2104,7 +2166,9 @@
                 @endif
 
             </div>
+                @endunless
 
+                @unless(in_array('notifications', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="notifications" role="tabpanel" aria-labelledby="notifications-tab">
                     <div class="row p-1 m-0">
                         <p class="m-0 p-1" style="font-size:18px;font-weight:550;">Notifications</p>
@@ -2114,6 +2178,7 @@
                         'notificationPreferences' => $notificationPreferences,
                     ])
                 </div>
+                @endunless
             </div>
         </div>
 
@@ -3287,14 +3352,21 @@
             Object.keys(templates).forEach((key) => {
                 select.append(`<option value="${key}">${templates[key].template_name}</option>`);
             });
+            if (emailTemplateAudience === 'subscriber') {
+                select.append('<option value="__request__">Request For a New Email Template</option>');
+            }
             loadEmailTemplateDetails();
         }
 
         function loadEmailTemplateDetails() {
             const key = $('#emailTemplateKey').val();
             const template = mapTemplatesByAudience()[key] || {};
-            $('#otherTemplateRow').toggleClass('d-none', key !== 'other');
-            $('#otherTemplateName').val(template.custom_name || '');
+            const isRequest = key === '__request__';
+            $('.template-request-row').toggleClass('d-none', !isRequest);
+            $('.template-editor-row').toggleClass('d-none', isRequest);
+            if (isRequest) {
+                return;
+            }
             $('#emailTemplateSubject').val(template.subject || '');
             if (emailTemplateState.editor) {
                 emailTemplateState.editor.setData(template.body || '');
@@ -3331,7 +3403,7 @@
                         _token: "{{ csrf_token() }}",
                                                 template_key: key,
                         template_name: selectedText,
-                        custom_name: key === 'other' ? $('#otherTemplateName').val() : '',
+                        custom_name: '',
                         subject: $('#emailTemplateSubject').val(),
                         body: body,
                     },
@@ -3346,6 +3418,29 @@
 
             $('#reset-email-template').on('click', function () {
                 loadEmailTemplateDetails();
+            });
+
+            $('#send-template-request').on('click', function () {
+                const text = ($('#templateRequestText').val() || '').trim();
+                if (text.length < 10) {
+                    Swal.fire({ icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' }, title: 'Oops!', text: 'Please describe the email template you need (at least 10 characters).' });
+                    return;
+                }
+                const btn = $(this).prop('disabled', true);
+                $.ajax({
+                    url: "{{ route('request_email_template') }}",
+                    method: 'POST',
+                    data: { _token: "{{ csrf_token() }}", request: text },
+                    success: function (response) {
+                        $('#templateRequestText').val('');
+                        Swal.fire({ icon: 'success', title: 'Request sent', text: response.message });
+                    },
+                    error: function (xhr) {
+                        const msg = (xhr.responseJSON && (xhr.responseJSON.message || (xhr.responseJSON.errors && Object.values(xhr.responseJSON.errors)[0][0]))) || 'Your request could not be sent. Please try again.';
+                        Swal.fire({ icon: 'error', title: 'Oops!', text: msg });
+                    },
+                    complete: function () { btn.prop('disabled', false); }
+                });
             });
 
             @if(strtolower($user->user_type) !== 'admin')
@@ -4957,4 +5052,15 @@
         </script>
     @endif
     @include('web.partials.settings_tab_row_lines_script')
+@if(!empty($blockedSettingsTabs))
+<script>
+    // A blocked tab may be the one that opens by default (General): open the first allowed tab instead.
+    document.addEventListener('DOMContentLoaded', function () {
+        var list = document.getElementById('settingsTab');
+        if (!list || list.querySelector('.nav-link.active')) { return; }
+        var first = list.querySelector('.nav-link');
+        if (first && window.bootstrap && bootstrap.Tab) { bootstrap.Tab.getOrCreateInstance(first).show(); }
+    });
+</script>
+@endif
 @endsection()

@@ -298,3 +298,21 @@ if (!function_exists('application_display_label')) {
         return $no !== '' ? 'Application ' . $no : '';
     }
 }
+
+if (!function_exists('section_blocked')) {
+    /** True when the logged-in staff user is blocked from this module section (Users > UAR). */
+    function section_blocked(string $module, string $section): bool
+    {
+        return app(\App\Services\SectionAccessService::class)->isBlocked(auth()->user(), $module, $section);
+    }
+}
+
+if (!function_exists('section_entry_route')) {
+    /** The first page of a module the logged-in user may open, else the given default route. */
+    function section_entry_route(string $module, string $default): string
+    {
+        $entry = app(\App\Services\SectionAccessService::class)->firstAllowedEntry(auth()->user(), $module);
+
+        return route($entry ?: $default);
+    }
+}
