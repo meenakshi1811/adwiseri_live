@@ -57,6 +57,11 @@ class ReportShareService
             return $this->offerBenefitService->hasAnalyticsAccess($user);
         }
 
+        $role = \App\Services\UserAccessRightsService::roleFor((int) $user->id, 'Analytics');
+        if (!$role || ((int) $role->read_only !== 1 && (int) $role->read_write_only !== 1)) {
+            return false;
+        }
+
         $subscriber = $this->offerBenefitService->resolveSubscriber($user);
 
         return $this->offerBenefitService->hasAnalyticsAccess($subscriber);

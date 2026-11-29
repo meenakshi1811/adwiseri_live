@@ -226,7 +226,9 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
             </div>
                 {{-- <div class="col text-end mb-2"><a onclick="document.getElementById('add_docs').style.display='flex';" class="btn btn-primary">+Add Document</a></div> --}}
                 <div class="docs-client" style="height: auto;">
-                    @if(isset($documents))
+                    @if(section_blocked('Applications', 'documents'))
+                    <p class="text-muted small m-2">You do not have access to Documents.</p>
+                    @elseif(isset($documents))
                     <table id="document_box" class="fl-table table table-hover bg-white" style="font-size:14px;">
                         <tr>
                             <th class="text-center" style="height: fit-content;">Sr No.</th>
@@ -248,6 +250,9 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
             </div>
             <div class="col-lg-4 c-detail">
                 <p>Message Panel</p>
+                @if(section_blocked('Communication', 'messaging'))
+                <p class="text-muted small m-2">You do not have access to Messaging.</p>
+                @else
                 <div class="message-box">
                     <div id="messages" style="width: 100%;min-height:50px;max-height:250px;display:flex;flex-direction:column;border:1px solid lightgrey;overflow:auto;">
                         @if(isset($messages))
@@ -273,6 +278,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         </div>
                     </form>
                 </div>
+                @endif
             </div>
         </div>
     </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\SubscriptionLapseService;
 use App\Services\SubscriptionTermPricing;
 use Closure;
 use Illuminate\Http\Request;
@@ -14,6 +15,7 @@ class EnsureMembershipAccess
         'membership',
         'membership_renewal',
         'user_membership',
+        'upgrade_membership',
         'make_payment',
         'pay_securely',
         'stripe.post',
@@ -35,6 +37,16 @@ class EnsureMembershipAccess
             return $next($request);
         }
 
+        // The lapse term is over: clear the wallet and offers now if the daily job has not yet.
+        $subscriber = SubscriptionTermPricing::billingSubscriber($user);
+        if ($subscriber) {
+            try {
+                app(SubscriptionLapseService::class)->process($subscriber);
+            } catch (\Throwable $e) {
+                \Log::warning('Lapse processing failed', ['user_id' => $subscriber->id, 'error' => $e->getMessage()]);
+            }
+        }
+
         $routeName = $request->route()?->getName();
 
         if ($routeName && in_array($routeName, self::LAPSED_ALLOWED_ROUTE_NAMES, true)) {
@@ -47,8 +59,10 @@ class EnsureMembershipAccess
             ], 403);
         }
 
+        // Signed in, but no module access: the Subscription page shows the renewal message and a
+        // Renew button (staff are asked to contact their account owner).
         return redirect()
-            ->route('membership')
-            ->with('membership_expiry', 'Your subscription has lapsed. Please choose a plan to continue.');
+            ->route('user_membership')
+            ->with('subscription_lapsed', true);
     }
 }

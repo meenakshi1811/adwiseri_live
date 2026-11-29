@@ -14,18 +14,26 @@
     $canWrite = ($application_roles->write_only ?? 0) == 1 || ($application_roles->read_write_only ?? 0) == 1;
     $unassignedCount = (int) ($unassignedApplicationsCount ?? 0);
     $hasSiteUsers = ModuleAvailability::hasStaffUsers($user);
+    // A blocked section (Users > UAR, Customised Access) also hides the buttons that work in it.
+    $applicationsBlocked = section_blocked('Applications', 'applications');
+    $documentsBlocked = section_blocked('Applications', 'documents');
+    $managementBlocked = section_blocked('Applications', 'management');
 @endphp
 
 <div class="col-12 client-btn d-flex justify-content-between align-items-center mt-3 mb-3">
     <h3 class="text-primary text-center flex-grow-1 text-center m-0">{{ $pageTitle }}</h3>
     <div class="d-flex gap-2 mb-0 module-header-actions">
+        @unless($applicationsBlocked)
         @if($hasClients)
             <a @if($canWrite) href="{{ route('add_application') }}" @else href="#" @endif class="m-0">Add Application</a>
         @else
             <a @if($canWrite) href="javascript:void(0)" onclick="showNoClientAlert(); return false;" @else href="#" @endif class="m-0">Add Application</a>
         @endif
+        @endunless
 
-        @if($activeTab === 'documents')
+        @if($documentsBlocked)
+            {{-- Documents section blocked: no Add Document --}}
+        @elseif($activeTab === 'documents')
             @if(!$hasClients)
                 <a href="javascript:void(0)" @if($canWrite) onclick="showNoClientAlert(); return false;" @endif class="m-0">Add Document</a>
             @elseif($hasApplications)
@@ -43,7 +51,9 @@
             @endif
         @endif
 
-        @if($activeTab === 'management')
+        @if($managementBlocked)
+            {{-- Application Management blocked: no New Assign --}}
+        @elseif($activeTab === 'management')
             @if(!$hasApplications)
                 <a href="javascript:void(0)" @if($canWrite) id="new_assign_zero" data-auto-open="new_assign" @endif class="m-0">New Assign</a>
             @elseif($unassignedCount > 0)

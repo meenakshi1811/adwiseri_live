@@ -68,8 +68,39 @@
     (function () {
         var charts = @json($charts);
         var palette = ['#695EEE', '#4C3BB7', '#D946EF', '#15803D', '#B45309', '#0891B2', '#DB2777', '#65A30D', '#7C3AED', '#EA580C'];
+        var drawn = [];
+
+        /*
+         * Charts end level with the module menu on desktop: each chart area gets an equal share of the
+         * height left beside the menu, between 190px (still readable) and 320px.
+         */
+        function fitChartsToMenu() {
+            var areas = Array.prototype.slice.call(document.querySelectorAll('.aff-dash-canvas'));
+            areas.forEach(function (a) { a.style.height = ''; });
+            var menu = document.querySelector('.column-dashbox');
+            var grid = document.querySelector('.aff-dash-charts');
+            if (!menu || !grid || !areas.length || window.matchMedia('(max-width: 991.98px)').matches) {
+                return;
+            }
+            var prev = menu.style.alignSelf;
+            menu.style.alignSelf = 'flex-start';
+            var menuBottom = menu.getBoundingClientRect().bottom;
+            menu.style.alignSelf = prev;
+
+            var rows = Math.ceil(areas.length / 2);
+            var gridTop = grid.getBoundingClientRect().top;
+            var overhead = grid.getBoundingClientRect().height - areas.reduce(function (sum, a, i) {
+                return i % 2 === 0 ? sum + a.getBoundingClientRect().height : sum;
+            }, 0);
+            var container = grid.closest('.client-dashboard');
+            var below = container ? (container.getBoundingClientRect().bottom - grid.getBoundingClientRect().bottom) : 0;
+            var each = Math.floor((menuBottom - gridTop - overhead - below) / rows);
+            each = Math.max(190, Math.min(320, each));
+            areas.forEach(function (a) { a.style.height = each + 'px'; });
+        }
 
         function drawCharts() {
+            fitChartsToMenu();
             if (typeof anychart === 'undefined') {
                 return;
             }
@@ -91,8 +122,18 @@
                 chart.credits().enabled(false);
                 chart.container(def.id);
                 chart.draw();
+                drawn.push(chart);
             });
         }
+
+        var resizeTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () {
+                fitChartsToMenu();
+                drawn.forEach(function (chart) { try { chart.draw(); } catch (e) {} });
+            }, 150);
+        });
 
         if (typeof anychart !== 'undefined' && anychart.onDocumentReady) {
             anychart.onDocumentReady(drawCharts);

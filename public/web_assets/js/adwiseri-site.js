@@ -152,13 +152,25 @@
     counters.forEach(runCount);
   }
 
-  /* ---------- Marquee: duplicate items for a seamless loop ---------- */
-  var track = $('#marqueeTrack');
-  if (track) {
+  /* ---------- Marquees: duplicate items for a seamless loop ---------- */
+  // The track slides by half its width, so each half must be at least as wide as the strip.
+  // A short list (e.g. the 4 long-term discounts) is repeated until it is.
+  $$('#marqueeTrack, [data-marquee-track]').forEach(function (track) {
+    var originals = Array.prototype.slice.call(track.children);
+    if (!originals.length) return;
+    var strip = track.parentElement;
+    var guard = 0;
+    while (track.scrollWidth < strip.clientWidth && guard++ < 12) {
+      originals.forEach(function (c) {
+        var copy = c.cloneNode(true);
+        copy.setAttribute('aria-hidden', 'true');
+        track.appendChild(copy);
+      });
+    }
     var n = track.children.length;
     track.innerHTML += track.innerHTML;
-    $$('.chip', track).slice(n).forEach(function (c) { c.setAttribute('aria-hidden', 'true'); });
-  }
+    Array.prototype.slice.call(track.children, n).forEach(function (c) { c.setAttribute('aria-hidden', 'true'); });
+  });
 
   /* ---------- Hero mockup tilt ---------- */
   var mockWrap = $('#mockWrap'), mock = $('#mock');
@@ -254,18 +266,61 @@
         window.alert(message);
       }
     };
+    /* Real-address check (server): placeholder, throwaway, dummy and non-existent addresses are
+       stopped in the box itself, before anything is sent. */
+    var checkUrl = nl.getAttribute('data-check-url');
+    var tokenInput = nl.querySelector('input[name="_token"]');
+    var checkEmail = function (value) {
+      if (!checkUrl || !window.fetch) { return Promise.resolve({ valid: true }); }
+      var body = new FormData();
+      body.append('email', value);
+      if (tokenInput) { body.append('_token', tokenInput.value); }
+      return fetch(checkUrl, { method: 'POST', body: body, headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { return r.ok ? r.json() : { valid: true }; })
+        .catch(function () { return { valid: true }; });
+    };
+    var markInvalid = function (message) {
+      if (row) { row.classList.add('invalid'); }
+      input.setAttribute('aria-invalid', 'true');
+      input.setCustomValidity(message);
+      input.title = message;
+    };
+    var markValid = function () {
+      if (row) { row.classList.remove('invalid'); }
+      input.removeAttribute('aria-invalid');
+      input.setCustomValidity('');
+      input.removeAttribute('title');
+    };
+    var basicFormat = function (value) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value); };
+    input.addEventListener('blur', function () {
+      var value = (input.value || '').trim();
+      if (!value) { return; }
+      if (!basicFormat(value)) { markInvalid('Please enter a valid email address, e.g. name@example.com.'); return; }
+      checkEmail(value).then(function (res) {
+        if (res && res.valid === false) { markInvalid(res.message || 'Please enter your real email address.'); } else { markValid(); }
+      });
+    });
     nl.addEventListener('submit', function (e) {
       if (nl.dataset.submitting === '1') { return; }
       e.preventDefault();
       var value = (input.value || '').trim();
       if (!value) { showError('This field is required.'); return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { showError('Please enter a valid email address.'); return; }
-      nl.dataset.submitting = '1';
-      HTMLFormElement.prototype.submit.call(nl);
+      if (!basicFormat(value)) { showError('Please enter a valid email address, e.g. name@example.com.'); return; }
+      var btn = document.getElementById('homepage-newsletter-btn');
+      if (btn) { btn.disabled = true; }
+      checkEmail(value).then(function (res) {
+        if (btn) { btn.disabled = false; }
+        if (res && res.valid === false) {
+          markInvalid(res.message || 'Please enter your real email address.');
+          showError(res.message || 'Please enter your real email address.');
+          return;
+        }
+        nl.dataset.submitting = '1';
+        HTMLFormElement.prototype.submit.call(nl);
+      });
     });
     input.addEventListener('input', function () {
-      if (row) { row.classList.remove('invalid'); }
-      input.removeAttribute('aria-invalid');
+      markValid();
     });
     if (nl.dataset.error) { showError(nl.dataset.error); }
   }

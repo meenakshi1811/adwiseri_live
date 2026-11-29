@@ -148,6 +148,8 @@ class MySettingsPageService
             'dashboardHeaderSlots' => DashboardPreferenceService::HEADER_SLOTS,
             'dashboardChartSlots' => DashboardPreferenceService::CHART_SLOTS,
             'dashboardChartCountOptions' => DashboardPreferenceService::CHART_COUNT_OPTIONS,
+            'dashboardChartLayout' => $this->safe(fn () => $dashboardService->resolveChartLayout($subscriber), DashboardPreferenceService::DEFAULT_CHART_LAYOUT),
+            'dashboardChartLayouts' => DashboardPreferenceService::CHART_LAYOUTS,
             'enquiryFormSectionOptions' => $enquiryFormService->sectionOptions(),
             'enquiryFormSections' => $this->safe(fn () => $enquiryFormService->resolveSections($subscriber), $enquiryFormService->defaultSections()),
             'enquiryFormUsingDefaults' => $this->safe(fn () => !$enquiryFormService->hasSavedSettings($subscriber), true),

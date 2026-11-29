@@ -604,6 +604,29 @@
       <span><svg class="icon"><use href="#i-calendar"/></svg>30-days lapse-term</span>
       {{-- "Compare plans in detail" is hidden until the plans have more features that set them apart. --}}
     </div>
+
+    {{-- Long-term discounts, from the same table checkout prices use (SubscriptionTermPricing). --}}
+    @php
+      $termDiscounts = [];
+      foreach (\App\Services\SubscriptionTermPricing::TERM_MULTIPLIERS as $years => $multiplier) {
+          $pct = (int) round((1 - $multiplier) * 100);
+          if ($years > 1 && $pct > 0) {
+              $termDiscounts[] = ['years' => $years, 'pct' => $pct];
+          }
+      }
+    @endphp
+    @if(count($termDiscounts))
+    <div class="term-discounts" data-reveal aria-label="Long-term discounts">
+      <p class="term-discounts-title"><svg class="icon"><use href="#i-percent"/></svg>Long-term discounts</p>
+      <div class="marquee term-discounts-marquee">
+        <div class="marquee-track" data-marquee-track>
+          @foreach($termDiscounts as $d)
+            <span class="chip term-chip"><span class="cc">{{ $d['pct'] }}% off</span>{{ $d['years'] }} Years &ndash; {{ $d['pct'] }}% discount</span>
+          @endforeach
+        </div>
+      </div>
+    </div>
+    @endif
   </div>
 </section>
 @endif
@@ -795,7 +818,7 @@
         </ul>
       </div>
 
-      <form class="cta2-news" id="homepage-newsletter-form" action="{{ route('email_subscription') }}" method="POST" novalidate
+      <form class="cta2-news" id="homepage-newsletter-form" action="{{ route('email_subscription') }}" method="POST" novalidate data-check-url="{{ route('check_email') }}"
             @if($errors->has('email')) data-error="{{ $errors->first('email') }}" @endif>
         @csrf
         <span class="cta2-news-ic" aria-hidden="true"><svg class="icon"><use href="#i-mail"/></svg></span>

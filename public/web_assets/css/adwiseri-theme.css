@@ -809,3 +809,32 @@ button.dt-button:hover { border-color: rgba(105, 94, 238, .45) !important; color
 }
 /* Long web addresses in the legal text wrap instead of running off a phone screen. */
 .p-policytext a, .pri-text a { overflow-wrap: anywhere; word-break: break-word; }
+
+/* ---- Dashboard charts (subscriber and admin): sized by dashboard-charts.js to end level with the
+   module menu, so the fixed 220px row and panel minimums no longer apply. ---- */
+.dashboard-box .dash-main-col .dash-charts-row.dash-layout-grid_4.dash-charts-row--count-4 { grid-template-rows: repeat(2, minmax(0, auto)); }
+.dashboard-box .dash-main-col .dash-charts-row.dash-layout-grid_4 .dash-chart-panel { min-height: 0 !important; }
+/* Two charts in one row. */
+.dashboard-box .dash-main-col .dash-charts-row.dash-layout-grid_2 {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; width: 100%;
+}
+.dashboard-box .dash-main-col .dash-charts-row.dash-layout-grid_2 > [class*="col-"] {
+  width: 100% !important; max-width: 100% !important; padding: 0 !important; display: flex;
+}
+.dashboard-box .dash-main-col .dash-charts-row.dash-layout-grid_2 .dash-chart-panel { width: 100%; min-height: 0 !important; }
+/* Moving strip: two charts visible, sliding through all of them. */
+.dash-layout-marquee { margin-top: 8px; width: 100%; }
+.dash-layout-marquee .dash-marquee-viewport { overflow: hidden; width: 100%; }
+.dash-layout-marquee .dash-marquee-track { display: flex; gap: 8px; transition: transform .6s ease; will-change: transform; }
+.dash-layout-marquee .dash-marquee-item { flex: 0 0 calc(50% - 4px); min-width: 0; display: flex; }
+.dash-layout-marquee .dash-marquee-item .dash-chart-panel { width: 100%; min-height: 0 !important; }
+.dash-layout-marquee .dash-marquee-dots { display: flex; justify-content: center; gap: 8px; padding: 8px 0 2px; }
+.dash-layout-marquee .dash-marquee-dot {
+  width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: #C9C3F5; cursor: pointer;
+}
+.dash-layout-marquee .dash-marquee-dot.active { background: var(--ds-primary, #695EEE); width: 22px; border-radius: 6px; }
+@media (max-width: 767.98px) {
+  /* Phones: one chart at a time in the strip, and the grids stack. */
+  .dash-layout-marquee .dash-marquee-item { flex-basis: 100%; }
+  .dashboard-box .dash-main-col .dash-charts-row.dash-layout-grid_2 { grid-template-columns: 1fr; }
+}

@@ -348,8 +348,12 @@ class AdminController extends Controller
             $headerCards = $dashboardService->buildHeaderCards($user, $user);
             $charts = $dashboardService->buildCharts($user);
             $dashboardChartCount = $dashboardService->resolveChartCount($user);
+            $dashboardChartLayout = $dashboardService->resolveChartLayout($user);
+            if ($dashboardChartLayout === 'grid_2') {
+                $charts = array_slice($charts, 0, 2);
+            }
 
-            return view('admin.dashboard', compact('ticketsStatus', 'messagings', 'refferals', 'referralACount', 'referralSCount', 'user', 'tickets', 'page', 'total_users', 'total_payments', 'total_countries', 'total_subscribers', 'clients', 'users', 'subscribers', 'invoices', 'countries', 'activities', 'applications', 'total_clients', 'total_tickets', 'total_activities', 'headerCards', 'charts', 'dashboardChartCount'));
+            return view('admin.dashboard', compact('ticketsStatus', 'messagings', 'refferals', 'referralACount', 'referralSCount', 'user', 'tickets', 'page', 'total_users', 'total_payments', 'total_countries', 'total_subscribers', 'clients', 'users', 'subscribers', 'invoices', 'countries', 'activities', 'applications', 'total_clients', 'total_tickets', 'total_activities', 'headerCards', 'charts', 'dashboardChartCount', 'dashboardChartLayout'));
         } else {
             return redirect()->route('login');
         }
@@ -491,6 +495,11 @@ class AdminController extends Controller
                         // }
                         // $html .= ' class="p-0 px-1">Inactive</a>';
                         $result = 'Inactive';
+                    }
+                    // After expiry: In lapse term (30 days) / Lapsed / Lost business (after 60 days).
+                    $lapse = app(\App\Services\SubscriptionLapseService::class)->statusLabel($row);
+                    if ($result === 'Active' && $lapse) {
+                        $result = $lapse;
                     }
                     return $result;
                 })
@@ -4604,6 +4613,8 @@ class AdminController extends Controller
             $dashboardHeaders = $dashboardService->resolveHeaders($user);
             $dashboardCharts = $dashboardService->resolveCharts($user);
             $dashboardChartCount = $dashboardService->resolveChartCount($user);
+            $dashboardChartLayout = $dashboardService->resolveChartLayout($user);
+            $dashboardChartLayouts = \App\Services\DashboardPreferenceService::CHART_LAYOUTS;
             $dashboardUsingDefaults = !$dashboardService->hasSavedPreferences($user);
             $dashboardHeaderSlots = DashboardPreferenceService::HEADER_SLOTS;
             $dashboardChartSlots = DashboardPreferenceService::CHART_SLOTS;
@@ -4634,6 +4645,8 @@ class AdminController extends Controller
                 'dashboardDurations',
                 'dashboardHeaders',
                 'dashboardCharts',
+                'dashboardChartLayout',
+                'dashboardChartLayouts',
                 'dashboardChartCount',
                 'dashboardUsingDefaults',
                 'dashboardHeaderSlots',
@@ -4671,12 +4684,15 @@ class AdminController extends Controller
             'charts.*.duration' => 'nullable|string|max:50',
             'charts.*.chart_type' => 'nullable|string|max:20',
             'chart_count' => 'nullable|integer|in:4',
+            'chart_layout' => 'nullable|string|in:grid_4,grid_2,marquee',
             'reset_defaults' => 'nullable|boolean',
             'reset_headers' => 'nullable|boolean',
             'reset_charts' => 'nullable|boolean',
         ]);
 
         $dashboardService = app(DashboardPreferenceService::class);
+        // Chart layout: 4 charts fitted to the menu, 2 charts, or a moving strip of 2.
+        $dashboardService->saveChartLayout($user, $validated['chart_layout'] ?? null);
 
         if (!empty($validated['reset_headers'])) {
             $dashboardService->saveSettings(

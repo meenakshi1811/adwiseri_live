@@ -50,7 +50,7 @@ class SectionAccessService
         ],
         'Reports' => [
             'reports' => ['label' => 'Reports', 'entry' => 'sub_reports', 'routes' => ['sub_reports', 'sub_reports_activity_log', 'sub_reports_support_tickets']],
-            'analytics' => ['label' => 'Analytics', 'entry' => 'sub_analytics', 'routes' => ['sub_analytics']],
+            // Analytics is its own module now (Users > UAR row "Analytics"), not a section of Reports.
         ],
         'Settings' => [
             'general' => ['label' => 'General', 'tab' => 'general', 'routes' => ['update_my_currency']],
@@ -187,7 +187,10 @@ class SectionAccessService
             return;
         }
 
-        $input = (array) $request->input('blocked_sections', []);
+        // Only Customised Access has section blocks; the presets are fixed, so they clear any blocks.
+        $input = $request->input('access_type') === 'limited_access'
+            ? (array) $request->input('blocked_sections', [])
+            : [];
         foreach (array_keys(self::SECTIONS) as $module) {
             $valid = array_keys(self::sectionsFor($module));
             $keys = array_values(array_intersect((array) ($input[$module] ?? []), $valid));

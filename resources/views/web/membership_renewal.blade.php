@@ -72,7 +72,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                             <li><span class="plan-feat-label">Secure Environment</span><span class="plan-feat-value">{!! $plan->secure_environment === 'Yes' ? '<i class="fa fa-check plan-check"></i>' : '<i class="fa fa-times text-danger"></i>' !!}</span></li>
                             <li><span class="plan-feat-label">Multi-Currency Support</span><span class="plan-feat-value">{!! $plan->multi_currency_support === 'Yes' ? '<i class="fa fa-check plan-check"></i>' : '<i class="fa fa-times text-danger"></i>' !!}</span></li>
                         </ul>
-                        <button class="subscribe-btn subscribe-btn--active" type="button">Lapsed</button>
+                        <button class="subscribe-btn" @if($user->user_type == "Subscriber") onclick="window.location.href = '{{ route('upgrade_membership', $plan->plan_name) }}';" @else type="button" disabled title="Only the account owner can renew" @endif>Renew</button>
                     </div>
                 @elseif($today->between($renewStart, $renewEnd))
                     {{-- Show current plan with "Renew" button only in renewal window --}}

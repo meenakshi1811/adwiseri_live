@@ -20,26 +20,7 @@
         </div>
         @endif
 
-        @if(count($charts ?? []) > 0)
-        <div class="row m-0 p-0 dash-charts-row dash-charts-row--count-{{ (int) ($dashboardChartCount ?? count($charts)) }}">
-            @foreach($charts as $chart)
-            <div class="col-md-6">
-                <div class="dash-chart-panel">
-                    <h5 class="dash-chart-title text-primary text-center fw-bold {{ in_array($chart['type'], ['pie', 'doughnut', 'gauge'], true) ? 'dash-chart-title-radial' : '' }}">{{ $chart['title'] }}</h5>
-                    <div class="dash-chart-canvas">
-                        @if($chart['empty'])
-                            <div class="d-flex align-items-center justify-content-center h-100 text-muted" style="font-size:12px;">
-                                Not enough data
-                            </div>
-                        @else
-                            <canvas id="{{ $chart['id'] }}"></canvas>
-                        @endif
-                    </div>
-                </div>
-            </div>
-            @endforeach
-        </div>
-        @endif
+        @include('partials.dashboard_charts')
 
         @if(count($headerCards ?? []) === 0 && count($charts ?? []) === 0)
         <div class="data-box">
@@ -80,5 +61,5 @@
     <script>
         window.__DASHBOARD_CHARTS__ = @json($charts ?? []);
     </script>
-    <script src="{{ asset('web_assets/js/dashboard-charts.js') }}?v=20261021a"></script>
+    <script src="{{ asset('web_assets/js/dashboard-charts.js') }}?v=20261129a"></script>
 @endpush

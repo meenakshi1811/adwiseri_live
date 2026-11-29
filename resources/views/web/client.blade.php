@@ -106,9 +106,12 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                     @php
                     $encryptedId = encrypt($user->id);
                     @endphp
+                    {{-- Buttons of a blocked section (Users > UAR, Customised Access) are hidden too. --}}
+                    @unless(section_blocked('Clients', 'enquiries'))
                     <a href="{{ route('createLead', [$encryptedId, 'from' => 'clients']) }}" class="btn btn-primary btn-sm">
                     Add Enquiry
                     </a>
+                    @endunless
                       <a
                         @if($client_roles->write_only == 1 or $client_roles->read_write_only == 1)
                           href="{{ route('add_client') }}"
@@ -121,11 +124,19 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                       </a>
                       @if($user->user_type == "Subscriber")
                         @if(ModuleAvailability::hasClients($user))
+                        @unless(section_blocked('Applications', 'applications'))
                         <a href="javascript:void(0)" id="AddApplication" class="btn btn-primary">Add Application</a>
+                        @endunless
+                        @unless(section_blocked('Clients', 'dependents'))
                         <a href="javascript:void(0)" id="AddDependent" class="m-0">Add Spouse/Dependant</a>
+                        @endunless
                         @else
+                        @unless(section_blocked('Applications', 'applications'))
                         <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="btn btn-primary">Add Application</a>
+                        @endunless
+                        @unless(section_blocked('Clients', 'dependents'))
                         <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="m-0">Add Spouse/Dependant</a>
+                        @endunless
                         @endif
                       @endif
                     </p>

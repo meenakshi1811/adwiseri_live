@@ -16,6 +16,7 @@ class SubscriberDashboardSetting extends Model
         'headers',
         'charts',
         'chart_count',
+        'chart_layout',
     ];
 
     protected $casts = [

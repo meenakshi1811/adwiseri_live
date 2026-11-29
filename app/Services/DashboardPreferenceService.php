@@ -337,6 +337,45 @@ class DashboardPreferenceService
         return $this->normalizeCharts($saved, $chartCount);
     }
 
+    /** How the dashboard shows its charts. */
+    public const CHART_LAYOUTS = [
+        'grid_4' => '4 charts (2 x 2), sized to fit beside the menu',
+        'grid_2' => '2 charts in one row (larger)',
+        'marquee' => 'Moving strip: 2 charts at a time, sliding through all',
+    ];
+    public const DEFAULT_CHART_LAYOUT = 'grid_4';
+
+    public function chartLayoutOptions(): array
+    {
+        return self::CHART_LAYOUTS;
+    }
+
+    public function resolveChartLayout(?User $owner): string
+    {
+        if (!$owner || !Schema::hasColumn('subscriber_dashboard_settings', 'chart_layout')) {
+            return self::DEFAULT_CHART_LAYOUT;
+        }
+
+        $layout = (string) optional(SubscriberDashboardSetting::where('subscriber_id', $owner->id)->first())->chart_layout;
+
+        return array_key_exists($layout, self::CHART_LAYOUTS) ? $layout : self::DEFAULT_CHART_LAYOUT;
+    }
+
+    public function saveChartLayout(User $owner, ?string $layout): void
+    {
+        if (!array_key_exists((string) $layout, self::CHART_LAYOUTS) || !Schema::hasColumn('subscriber_dashboard_settings', 'chart_layout')) {
+            return;
+        }
+
+        $setting = SubscriberDashboardSetting::firstOrNew(['subscriber_id' => $owner->id]);
+        if (!$setting->exists) {
+            $setting->headers = $this->resolveHeaders($owner);
+            $setting->charts = $this->resolveCharts($owner);
+        }
+        $setting->chart_layout = $layout;
+        $setting->save();
+    }
+
     public function saveSettings(User $subscriber, array $headers, array $charts, $chartCount = null): SubscriberDashboardSetting
     {
         $resolvedCount = $chartCount !== null

@@ -483,6 +483,11 @@ class OfferBenefitService
         $type = (string) $offer->discount_type;
         $onDate = ($onDate ?? now())->startOfDay();
 
+        // Ended because the subscription was not renewed within the 30-day lapse term.
+        if (!empty($offer->forfeited_at)) {
+            return false;
+        }
+
         if ($type === 'analytics_on' && $offer->user_id !== null) {
             return true;
         }

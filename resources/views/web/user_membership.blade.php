@@ -50,6 +50,7 @@ $effectiveLimits = $effectiveLimits ?? app(\App\Services\OfferBenefitService::cl
 
         <div class="col-lg-10 column-client">
             <div class="client-dashboard subscription-module">
+                @include('partials.subscription_lapsed_notice')
                 <div class="client-btn subscription-module-header d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3 px-2">
                     <div class="subscription-module-title-wrap">
                         <h3 class="text-primary m-0">

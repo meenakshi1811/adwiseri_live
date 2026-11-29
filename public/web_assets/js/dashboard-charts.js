@@ -645,53 +645,81 @@
     });
   }
 
+  /* Smallest chart area (canvas host) that stays readable, by layout. */
+  var MIN_CHART_HEIGHT = { grid_4: 150, grid_2: 200, marquee: 200 };
+
+  function dashLayoutOf(mainCol) {
+    var row = mainCol.querySelector('.dash-charts-row');
+    if (!row) {
+      return 'grid_4';
+    }
+    if (row.classList.contains('dash-layout-marquee')) {
+      return 'marquee';
+    }
+    if (row.classList.contains('dash-layout-grid_2')) {
+      return 'grid_2';
+    }
+    return 'grid_4';
+  }
+
+  /* The module menu's own height: measured while it is not stretched to the row. */
+  function naturalHeight(col) {
+    var previous = col.style.alignSelf;
+    col.style.alignSelf = 'flex-start';
+    col.style.height = 'auto';
+    col.style.minHeight = '0';
+    var h = col.offsetHeight;
+    col.style.alignSelf = previous;
+    return h;
+  }
+
+  /* Where the centre column's content ends, relative to its top. */
+  function contentHeight(mainCol) {
+    var top = mainCol.getBoundingClientRect().top;
+    var bottom = top;
+    Array.prototype.forEach.call(mainCol.children, function (child) {
+      var mb = parseFloat(global.getComputedStyle(child).marginBottom) || 0;
+      bottom = Math.max(bottom, child.getBoundingClientRect().bottom + mb);
+    });
+    var cs = global.getComputedStyle(mainCol);
+    return Math.ceil(bottom - top + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0));
+  }
+
   /*
-   * When a side column (usually the menu) is taller than the charts, give the spare height to the chart
-   * rows so the charts fill the centre column instead of leaving a blank area below them.
+   * Sizes the chart areas so the centre column ends level with the module menu: charts shrink when
+   * they would run past it and grow when there is room, never below a readable height. If even
+   * that is taller than the menu (many stat cards, a short menu), the menu and activity columns
+   * stretch to the charts instead.
    */
-  function fillDashChartRows(mainCol, targetHeight) {
+  function fitDashCharts(mainCol, targetHeight) {
     var hosts = dashChartHosts(mainCol);
     if (!hosts.length) {
       return;
     }
+    var layout = dashLayoutOf(mainCol);
+    var minHeight = MIN_CHART_HEIGHT[layout] || 150;
 
-    // The column itself may already be stretched to the row height, so measure where its content ends.
-    var colStyle = global.getComputedStyle(mainCol);
-    var contentBottom = 0;
-    Array.prototype.forEach.call(mainCol.children, function (child) {
-      var marginBottom = parseFloat(global.getComputedStyle(child).marginBottom) || 0;
-      contentBottom = Math.max(contentBottom, child.getBoundingClientRect().bottom + marginBottom);
-    });
-    var available = mainCol.getBoundingClientRect().top + targetHeight
-      - (parseFloat(colStyle.paddingBottom) || 0)
-      - (parseFloat(colStyle.borderBottomWidth) || 0);
-    var spare = Math.floor(available - contentBottom);
-    if (spare < 1) {
-      return;
-    }
-
-    // Charts sit two to a row; each row gets an equal share of the spare height.
     var rowTops = {};
     hosts.forEach(function (host) {
-      var cell = (host.closest('.dash-chart-panel') || host).parentElement;
-      rowTops[Math.round(cell.getBoundingClientRect().top)] = true;
+      var panel = host.closest('.dash-chart-panel') || host;
+      if (panel.getBoundingClientRect().width > 0) {
+        rowTops[Math.round(panel.getBoundingClientRect().top)] = true;
+      }
     });
-    var extra = Math.floor(spare / Object.keys(rowTops).length);
-    if (extra < 1) {
-      return;
-    }
+    var rows = layout === 'grid_4' ? Math.max(1, Object.keys(rowTops).length) : 1;
 
-    // Measure every area before changing any: growing one would stretch its neighbours in the same row.
+    var delta = targetHeight - contentHeight(mainCol);
+    var perRow = delta >= 0 ? Math.floor(delta / rows) : -Math.ceil(-delta / rows);
     var heights = hosts.map(function (host) {
-      return Math.round(host.getBoundingClientRect().height) + extra;
+      return Math.max(minHeight, Math.round(host.getBoundingClientRect().height) + perRow);
     });
+    // Every chart area of one layout gets the same height, so rows stay even.
+    var common = Math.max.apply(null, heights.length ? [Math.min.apply(null, heights), minHeight] : [minHeight]);
 
-    hosts.forEach(function (host, index) {
-      host.style.setProperty('height', heights[index] + 'px', 'important');
-      host.style.setProperty('min-height', heights[index] + 'px', 'important');
-      host.style.setProperty('max-height', 'none', 'important');
-      // A fixed size: if the area could still flex-grow, the redrawn (taller) chart would feed back into
-      // the row height and the charts would overshoot the column.
+    hosts.forEach(function (host) {
+      host.style.setProperty('height', common + 'px', 'important');
+      host.style.setProperty('min-height', common + 'px', 'important');
+      host.style.setProperty('max-height', common + 'px', 'important');
       host.style.setProperty('flex', '0 0 auto', 'important');
     });
   }
@@ -707,11 +735,11 @@
     var left = row.querySelector(':scope > .column-dashbox') || row.querySelector('.column-dashbox');
     var right = row.querySelector(':scope > .activity-box') || row.querySelector('.activity-box');
     var mainCol = row.querySelector(':scope > .dash-main-col') || row.querySelector('.dash-main-col');
-    if (!left || !right || !mainCol) {
+    if (!left || !mainCol) {
       return;
     }
 
-    var columns = [left, mainCol, right];
+    var columns = [left, mainCol, right].filter(Boolean);
     columns.forEach(function (col) {
       col.style.minHeight = '';
       col.style.height = '';
@@ -723,32 +751,76 @@
       return;
     }
 
-    var maxHeight = 0;
-    columns.forEach(function (col) {
-      maxHeight = Math.max(maxHeight, col.offsetHeight);
-    });
-
-    if (maxHeight < 1) {
+    var menuHeight = naturalHeight(left);
+    if (menuHeight < 1) {
       return;
     }
 
-    fillDashChartRows(mainCol, maxHeight);
+    fitDashCharts(mainCol, menuHeight);
 
-    var chartsRow = mainCol.querySelector('.dash-charts-row');
-    var multiChartGrid = chartsRow && /dash-charts-row--count-(4|5|6)/.test(chartsRow.className);
-
+    // The charts end level with the menu; if they could not shrink enough, everything follows them.
+    var finalHeight = Math.max(menuHeight, contentHeight(mainCol));
     columns.forEach(function (col) {
-      col.style.minHeight = maxHeight + 'px';
-      if (col === mainCol && multiChartGrid) {
-        col.style.height = 'auto';
-      } else {
-        col.style.height = maxHeight + 'px';
-      }
+      col.style.minHeight = finalHeight + 'px';
+      col.style.height = finalHeight + 'px';
     });
-    right.style.maxHeight = maxHeight + 'px';
+    if (right) {
+      right.style.maxHeight = finalHeight + 'px';
+    }
 
     requestAnimationFrame(resizeDashCharts);
     equalizeDashStatCards();
+  }
+
+  /* Moving strip: 2 charts visible, sliding one chart at a time; pauses while the pointer is over it. */
+  function bootDashMarquee() {
+    var box = document.querySelector('[data-dash-marquee]');
+    if (!box || box._marqueeBooted) {
+      return;
+    }
+    box._marqueeBooted = true;
+    var track = box.querySelector('.dash-marquee-track');
+    var items = box.querySelectorAll('.dash-marquee-item');
+    var dots = box.querySelectorAll('.dash-marquee-dot');
+    var viewport = box.querySelector('.dash-marquee-viewport');
+    // Last starting position: 2 charts are visible side by side (1 on phones).
+    function lastIndex() {
+      var step = items.length > 1 ? (items[1].offsetLeft - items[0].offsetLeft) : 0;
+      var visible = step > 0 ? Math.max(1, Math.round((viewport.offsetWidth + 8) / step)) : 1;
+      return Math.max(0, items.length - visible);
+    }
+    var last = lastIndex();
+    var index = 0;
+    var paused = false;
+    var interval = parseInt(box.getAttribute('data-interval'), 10) || 5000;
+
+    function go(i) {
+      last = lastIndex();
+      index = i > last ? 0 : (i < 0 ? last : i);
+      var step = items.length > 1 ? (items[1].offsetLeft - items[0].offsetLeft) : 0;
+      track.style.transform = 'translateX(' + (-index * step) + 'px)';
+      dots.forEach(function (dot, d) {
+        dot.classList.toggle('active', d === index);
+        dot.style.display = d > last ? 'none' : '';
+      });
+    }
+
+    dots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        go(parseInt(dot.getAttribute('data-index'), 10) || 0);
+      });
+    });
+    box.addEventListener('mouseenter', function () { paused = true; });
+    box.addEventListener('mouseleave', function () { paused = false; });
+    global.addEventListener('resize', function () { go(index); });
+
+    if (items.length > 1) {
+      setInterval(function () {
+        if (!paused && document.visibilityState === 'visible') {
+          go(index + 1);
+        }
+      }, interval);
+    }
   }
 
   function resizeDashCharts() {
@@ -999,6 +1071,7 @@
     whenLayoutStable(function () {
       init(global.__DASHBOARD_CHARTS__ || []);
       equalizeDashStatCards();
+      bootDashMarquee();
     });
   }
 

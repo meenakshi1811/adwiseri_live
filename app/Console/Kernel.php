@@ -24,6 +24,7 @@ class Kernel extends ConsoleKernel
         Commands\SendTestScheduledReportEmail::class,
         Commands\SendTestDocumentListEmail::class,
         Commands\SendOutstandingPaymentNotifications::class,
+        Commands\ProcessSubscriptionLapses::class,
     ];
 
 
@@ -39,6 +40,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('reports:dispatch-scheduled')->everyMinute();
         $schedule->command('notifications:outstanding-closed-apps')->everyMinute();
         $schedule->command('subscriptions:send-reminders')->dailyAt('00:00');
+        // 30-day lapse term: wallet and offers cleared after 30 days, lost business after 60.
+        $schedule->command('subscriptions:process-lapses')->dailyAt('00:15');
         $schedule->command('payments:send-reminders')->everyMinute();
         $schedule->command('queue:work database --queue=email-broadcasts,default --stop-when-empty --max-time=55 --tries=3')
             ->everyMinute()

@@ -69,6 +69,7 @@ class Referrals extends Model
             $inner->whereIn('type', OfferBenefitService::walletTableReferralTypes())
                 ->orWhere('type', 'like', 'Plan Upgrade %')
                 ->orWhere('type', 'like', 'Plan Renewal %')
+                ->orWhere('type', \App\Services\SubscriptionLapseService::WALLET_FORFEIT_TYPE)
                 // Older sign-up bonus credits were saved without a type; they did change the balance.
                 ->orWhere(function ($untyped) {
                     $untyped->where(function ($empty) {

@@ -739,10 +739,18 @@ class WebController extends Controller
         ]);
     }
 
+    /** Newsletter box: checks an address as it is typed (see EmailAddress::checkReal). */
+    public function check_email(Request $request)
+    {
+        $check = \App\Support\EmailAddress::checkReal((string) $request->input('email', ''));
+
+        return response()->json($check);
+    }
+
     public function email_subscription(Request $request)
     {
         $validated = $this->validate($request, [
-            'email' => 'required|valid_email|max:255',
+            'email' => 'required|valid_email|max:255|real_email',
         ]);
 
         $email = strtolower(trim((string) $validated['email']));
@@ -1455,6 +1463,10 @@ class WebController extends Controller
         $headerCards = $dashboardService->buildHeaderCards($subscriber, $user);
         $charts = $dashboardService->buildCharts($subscriber);
         $dashboardChartCount = $dashboardService->resolveChartCount($subscriber);
+        $dashboardChartLayout = $dashboardService->resolveChartLayout($subscriber);
+        if ($dashboardChartLayout === 'grid_2') {
+            $charts = array_slice($charts, 0, 2);
+        }
 
         $page = "dashboard";
         $activities = Activities::with('user')
@@ -1463,7 +1475,7 @@ class WebController extends Controller
             ->limit(15)
             ->get();
 
-        return view('web.dashboard', compact('user', 'page', 'activities', 'headerCards', 'charts', 'dashboardChartCount'));
+        return view('web.dashboard', compact('user', 'page', 'activities', 'headerCards', 'charts', 'dashboardChartCount', 'dashboardChartLayout'));
     }
 
     public function analytics()
@@ -4370,7 +4382,8 @@ class WebController extends Controller
         $currentPlan = Membership::where('plan_name', '=', $user->membership)->first();
         if ($currentPlan
             && SubscriptionTermPricing::isDowngradePlan($currentPlan, $membership)
-            && !SubscriptionTermPricing::isRenewalWindowOpen($user, $currentPlan)) {
+            && !SubscriptionTermPricing::isRenewalWindowOpen($user, $currentPlan)
+            && !SubscriptionTermPricing::isSubscriptionLapsed($user)) {
             return redirect()->route('membership')->with(
                 'membership_expiry',
                 'Plan downgrades are only available at renewal, at the end of your subscription term.'
@@ -4422,7 +4435,8 @@ class WebController extends Controller
         $currentPlan = Membership::where('plan_name', '=', $user->membership)->first();
         if ($currentPlan
             && SubscriptionTermPricing::isDowngradePlan($currentPlan, $membership)
-            && !SubscriptionTermPricing::isRenewalWindowOpen($user, $currentPlan)) {
+            && !SubscriptionTermPricing::isRenewalWindowOpen($user, $currentPlan)
+            && !SubscriptionTermPricing::isSubscriptionLapsed($user)) {
             return redirect()->route('membership')->with(
                 'membership_expiry',
                 'Plan downgrades are only available at renewal, at the end of your subscription term.'
@@ -7882,6 +7896,7 @@ class WebController extends Controller
             'charts.*.duration' => 'nullable|string|max:50',
             'charts.*.chart_type' => 'nullable|string|max:20',
             'chart_count' => 'nullable|integer|in:4',
+            'chart_layout' => 'nullable|string|in:grid_4,grid_2,marquee',
             'reset_defaults' => 'nullable|boolean',
             'reset_headers' => 'nullable|boolean',
             'reset_charts' => 'nullable|boolean',
@@ -7890,6 +7905,8 @@ class WebController extends Controller
         $ccService = app(CountryCategorySettingsService::class);
         $subscriber = $ccService->resolveSubscriber($user);
         $dashboardService = app(DashboardPreferenceService::class);
+        // Chart layout: 4 charts fitted to the menu, 2 charts, or a moving strip of 2.
+        $dashboardService->saveChartLayout($subscriber, $validated['chart_layout'] ?? null);
 
         if (!empty($validated['reset_headers'])) {
             $dashboardService->saveSettings(

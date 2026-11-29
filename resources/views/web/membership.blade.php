@@ -99,9 +99,11 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
             @php
                 $isCurrentPlan = isset($myplan) && $plan->plan_name === $myplan->plan_name;
                 $isHigherPlan = isset($myplan) && \App\Services\SubscriptionTermPricing::isUpgradePlan($myplan, $plan);
+                // Past the 30-day lapse term the subscriber starts again, so every paid plan is offered.
+                $isLapsedSubscriber = isset($subscriber) && $subscriber && \App\Services\SubscriptionTermPricing::isSubscriptionLapsed($subscriber);
             @endphp
 
-            @if(!$isCurrentPlan && !$isHigherPlan)
+            @if(!$isCurrentPlan && !$isHigherPlan && !$isLapsedSubscriber)
                 @continue
             @endif
 
@@ -152,7 +154,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                 @if(isset($user))
                 @if($isCurrentPlan)
                   @if(isset($subscriber) && \App\Services\SubscriptionTermPricing::isSubscriptionLapsed($subscriber))
-                    <button class="subscribe-btn subscribe-btn--active" type="button">Lapsed</button>
+                    <button class="subscribe-btn" @if($user->user_type == "Subscriber") onclick="window.location.href = '{{ route('upgrade_membership', $plan->plan_name) }}';" @else type="button" disabled title="Only the account owner can renew" @endif>Renew</button>
                   {{-- Expired, or within the last 60 days before expiry (SubscriptionTermPricing renewal window) --}}
                   @elseif((new DateTime("now")) > (new DateTime($subscriber->membership_expiry_date)) || ($user->membership_type != "Trial" && \App\Services\SubscriptionTermPricing::isRenewalWindowOpen($subscriber)))
                   <button class="subscribe-btn" @if($user->user_type == "Subscriber") onclick="window.location.href = '{{ route('upgrade_membership', $plan->plan_name) }}';" @endif>Renew Subscription</button>
@@ -166,6 +168,10 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                 @elseif($isHigherPlan)
                     <button class="subscribe-btn" @if($user->user_type == "Subscriber") onclick="window.location.href = '{{ route('upgrade_membership', $plan->plan_name) }}';" @endif >
                       Upgrade
+                    </button>
+                @elseif($isLapsedSubscriber)
+                    <button class="subscribe-btn" @if($user->user_type == "Subscriber") onclick="window.location.href = '{{ route('upgrade_membership', $plan->plan_name) }}';" @endif>
+                      Choose Plan
                     </button>
                 @endif
               @else

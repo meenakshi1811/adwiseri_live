@@ -91,5 +91,15 @@ class AppServiceProvider extends ServiceProvider
         Validator::replacer('valid_email', function ($message, $attribute) {
             return 'Please enter a valid email address, e.g. name@example.com.';
         });
+
+        // Public sign-up boxes (newsletter): no placeholder, throwaway, dummy or non-existent addresses.
+        Validator::extendImplicit('real_email', function ($attribute, $value, $parameters, $validator) {
+            $check = EmailAddress::checkReal(is_string($value) ? $value : '');
+            if (!$check['valid']) {
+                $validator->setCustomMessages([$attribute . '.real_email' => $check['message']]);
+            }
+
+            return $check['valid'];
+        });
     }
 }

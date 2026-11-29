@@ -63,7 +63,8 @@ class WalletLedgerService
     {
         $type = (string) $referral->type;
 
-        if (str_starts_with($type, 'Plan Upgrade ') || str_starts_with($type, 'Plan Renewal ')) {
+        if (str_starts_with($type, 'Plan Upgrade ') || str_starts_with($type, 'Plan Renewal ')
+            || $type === SubscriptionLapseService::WALLET_FORFEIT_TYPE) {
             return $type;
         }
 

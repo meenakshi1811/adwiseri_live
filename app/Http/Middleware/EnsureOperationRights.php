@@ -58,7 +58,10 @@ class EnsureOperationRights
             'delete' => ['delete_associate', 'delete_associate_business', 'delete_associate_invoice', 'delete_associate_payment'],
         ],
         'Reports' => [
-            'read' => ['sub_reports', 'sub_analytics'],
+            'read' => ['sub_reports'],
+        ],
+        'Analytics' => [
+            'read' => ['sub_analytics'],
         ],
         'Settings' => [
             'read' => ['my_settings'],
@@ -87,7 +90,7 @@ class EnsureOperationRights
         }
 
         [$module, $operation] = $target;
-        $role = UserRoles::where('user_id', $user->id)->where('module', $module)->first();
+        $role = \App\Services\UserAccessRightsService::roleFor((int) $user->id, $module);
         if ($role && $this->allows($role, $operation)) {
             return $next($request);
         }

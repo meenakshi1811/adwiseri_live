@@ -156,6 +156,10 @@
     function lockAccessMatrix(locked) {
       $('#access_table .access-matrix-checkbox').prop('disabled', locked);
       $('#access_table').toggleClass('access-matrix-locked', locked);
+      // Section blocks belong to Customised Access only: the presets are fixed, so hide them there.
+      // Disabled inputs are not sent, so a preset also saves with no blocks.
+      $('#access_table tr.uar-sections-row').toggle(!locked);
+      $('#access_table .section-block-checkbox').prop('disabled', locked);
     }
 
     function change_access(elem) {

@@ -5,7 +5,13 @@
     /* Get A Demo: illustration beside the form on desktop. */
     .demo-request-page { max-width: 1180px; }
     .demo-request-art { justify-content: center; align-items: center; }
-    .demo-request-art img { width: 100%; max-width: 560px; height: auto; display: block; }
+    .demo-request-art svg { width: 100%; max-width: 560px; height: auto; display: block; }
+    /* Below desktop width (also laptops at 125-150% display scaling) the illustration sits above the
+       form, smaller; it is hidden only on phones. */
+    @media (max-width: 991.98px) {
+        .demo-request-art { margin-top: 1.5rem; }
+        .demo-request-art svg { max-width: 420px; }
+    }
     .demo-request-page .register-box { margin-top: 0 !important; }
 </style>
 @endpush
@@ -15,8 +21,10 @@
      illustration is hidden and the form takes the full width as before. --}}
 <div class="container form-page demo-request-page">
     <div class="row justify-content-center align-items-center g-4">
-        <div class="col-lg-5 d-none d-lg-flex demo-request-art" aria-hidden="true">
-            <img src="{{ asset('web_assets/images/demo-illustration.svg') }}?v=20261126a" alt="" width="680" height="460">
+        <div class="col-12 col-lg-5 d-none d-sm-flex demo-request-art" aria-hidden="true">
+            {{-- Drawn into the page (not loaded as a separate file), so no server setting for .svg files or a
+                 cached copy can leave it out. --}}
+            {!! @file_get_contents(public_path('web_assets/images/demo-illustration.svg')) ?: '' !!}
         </div>
         <div class="col-lg-7 col-md-10 col-sm-12">
             <form id="registration_form" class="register-box login-box mt-5" method="POST" action="{{ route('demo_post') }}">

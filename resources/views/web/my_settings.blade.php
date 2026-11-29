@@ -1416,6 +1416,16 @@
                                                 </button>
                                             </div>
                                         </div>
+                                        {{-- How the charts sit beside the menu: fitted 2 x 2, one row of 2, or a moving strip of 2. --}}
+                                        <div class="dash-chart-layout px-2 pt-2">
+                                            <label class="form-label dash-pref-label mb-1" for="dashChartLayout">Chart Layout on the Dashboard</label>
+                                            <select class="form-select" id="dashChartLayout" name="chart_layout">
+                                                @foreach(($dashboardChartLayouts ?? \App\Services\DashboardPreferenceService::CHART_LAYOUTS) as $layoutKey => $layoutLabel)
+                                                    <option value="{{ $layoutKey }}" {{ ($dashboardChartLayout ?? 'grid_4') === $layoutKey ? 'selected' : '' }}>{{ $layoutLabel }}</option>
+                                                @endforeach
+                                            </select>
+                                            <small class="text-muted d-block mt-1">The charts are sized to end level with the module menu. If 4 charts are too small to read, choose 2 charts or the moving strip.</small>
+                                        </div>
                                         <div class="p-2" id="dashChartSlots">
                                             @for($i = 0; $i < $dashboardChartSlots; $i++)
                                                 @php
@@ -4733,7 +4743,8 @@
                 return {
                     headers: headers,
                     charts: charts,
-                    chart_count: activeSlots
+                    chart_count: activeSlots,
+                    chart_layout: $('#dashChartLayout').val() || 'grid_4'
                 };
             }
 
@@ -4777,7 +4788,8 @@
                         _token: "{{ csrf_token() }}",
                         headers: payload.headers,
                         charts: payload.charts,
-                        chart_count: payload.chart_count
+                        chart_count: payload.chart_count,
+                        chart_layout: payload.chart_layout
                     },
                     success: function (response) {
                         dashApplyResponse(response);

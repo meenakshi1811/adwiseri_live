@@ -19,6 +19,8 @@ class UserAccessRightsService
         'Invoices',
         'Payments',
         'Reports',
+        // Its own module (it was part of Reports); it also depends on the subscriber's plan.
+        'Analytics',
         'Subscription',
         'Settings',
         'Support',
@@ -207,13 +209,36 @@ class UserAccessRightsService
         return $this->detectAccessType($roles);
     }
 
+    /**
+     * A user's rights row for a module. Users saved before Analytics became its own module have no
+     * Analytics row: they keep the rights of their Reports row until someone edits them.
+     */
+    public static function roleFrom(Collection $rolesByModule, string $module)
+    {
+        $role = $rolesByModule->get($module);
+        if (!$role && $module === 'Analytics') {
+            $role = $rolesByModule->get('Reports');
+        }
+
+        return $role;
+    }
+
+    /** The rights row of one module for one user (with the Analytics fallback above). */
+    public static function roleFor(int $userId, string $module): ?UserRoles
+    {
+        $modules = $module === 'Analytics' ? ['Analytics', 'Reports'] : [$module];
+        $rows = UserRoles::where('user_id', $userId)->whereIn('module', $modules)->get()->keyBy('module');
+
+        return self::roleFrom($rows, $module);
+    }
+
     public function buildMatrixFromRoles(Collection $savedRoles): array
     {
         $saved = $savedRoles->keyBy('module');
         $permissions = [];
 
         foreach (self::MODULES as $module) {
-            $role = $saved->get($module);
+            $role = self::roleFrom($saved, $module);
             $permissions[$module] = $role ? [
                 'read_only' => (int) $role->read_only,
                 'write_only' => (int) $role->write_only,
@@ -387,21 +412,21 @@ class UserAccessRightsService
 
         if ($presetKey === 'counsellor_advisor') {
             $rights = $this->counsellorRights();
-            foreach (['Clients', 'Applications', 'Communication', 'Associates', 'Invoices', 'Payments', 'Reports', 'Subscription', 'Support'] as $module) {
+            foreach (['Clients', 'Applications', 'Communication', 'Associates', 'Invoices', 'Payments', 'Reports', 'Analytics', 'Subscription', 'Support'] as $module) {
                 $permissions[$module] = $rights;
             }
         }
 
         if ($presetKey === 'sales_support') {
             $rights = $this->readInsertUpdateRights();
-            foreach (['Clients', 'Applications', 'Communication', 'Associates', 'Invoices', 'Payments', 'Reports', 'Subscription', 'Support'] as $module) {
+            foreach (['Clients', 'Applications', 'Communication', 'Associates', 'Invoices', 'Payments', 'Reports', 'Analytics', 'Subscription', 'Support'] as $module) {
                 $permissions[$module] = $rights;
             }
         }
 
         if ($presetKey === 'accountant') {
             $rights = $this->readInsertUpdateRights();
-            foreach (['Communication', 'Invoices', 'Payments', 'Reports', 'Subscription', 'Support'] as $module) {
+            foreach (['Communication', 'Invoices', 'Payments', 'Reports', 'Analytics', 'Subscription', 'Support'] as $module) {
                 $permissions[$module] = $rights;
             }
             // Dashboard, Clients, Applications, Settings intentionally remain no-access.
@@ -413,7 +438,7 @@ class UserAccessRightsService
     private function matchesPresetPermissions(Collection $rolesByModule, array $expectedPermissions): bool
     {
         foreach (self::MODULES as $module) {
-            $role = $rolesByModule->get($module);
+            $role = self::roleFrom($rolesByModule, $module);
             $expected = $expectedPermissions[$module] ?? $this->noAccess();
 
             if (!$role) {

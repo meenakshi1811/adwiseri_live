@@ -99,6 +99,7 @@ Route::get('/user_register/{ref?}', [App\Http\Controllers\WebController::class, 
 Route::get('/userregister/{plan?}', [App\Http\Controllers\WebController::class, 'user_register_plan'])->name('user_register_plan');
 Route::post('/check_registration', [App\Http\Controllers\WebController::class, 'check_registration'])->name('check_registration');
 Route::post('/email_subscription', [App\Http\Controllers\WebController::class, 'email_subscription'])->name('email_subscription');
+Route::post('/check-email', [App\Http\Controllers\WebController::class, 'check_email'])->name('check_email')->middleware('throttle:30,1');
 Route::get('/send_otp', [App\Http\Controllers\WebController::class, 'send_otp'])->name('send_otp');
 Route::get('/user_registration', [App\Http\Controllers\WebController::class, 'user_registration'])->name('user_registration');
 Route::get('/reg_pay', [App\Http\Controllers\WebController::class, 'reg_pay'])->name('reg_pay');

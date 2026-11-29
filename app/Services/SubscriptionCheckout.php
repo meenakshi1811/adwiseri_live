@@ -172,6 +172,7 @@ class SubscriptionCheckout
         }
         $walletAfterPayment = $forfeitWallet ? 0.0 : max(0.0, round($previousWallet - $walletApplied, 2));
         $user->wallet = round($walletAfterPayment + $creditExcess, 2);
+        app(SubscriptionLapseService::class)->clearOnPurchase($user);
         $user->save();
 
         foreach (User::where('added_by', $user->id)->get() as $staff) {
