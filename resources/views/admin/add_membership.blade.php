@@ -167,6 +167,16 @@
                     @enderror
                 </div>
                 <div class="col-md-4 p-1">
+                    <label>Free Data Migration<span class="text-danger" style="font-size: 18px;">*</span></label>
+                </div>
+                <div class="col-md-8 p-1">
+                    <select name="free_data_migration" class="form-control form-select" required>
+                        <option value="">Select Free Data Migration</option>
+                        <option {{ (old('free_data_migration') == "Yes") ? 'selected' : '' }} value="Yes">Yes</option>
+                        <option {{ (old('free_data_migration', 'No') == "No") ? 'selected' : '' }} value="No">No</option>
+                    </select>
+                </div>
+                <div class="col-md-4 p-1">
                     <label>Multi Currency Support<span class="text-danger" style="font-size: 18px;">*</span></label>
                 </div>
                 <div class="col-md-8 p-1">

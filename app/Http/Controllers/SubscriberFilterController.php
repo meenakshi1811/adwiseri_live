@@ -259,6 +259,15 @@ class SubscriberFilterController extends Controller
 
         // This is for tabs
         $user = auth()->user();
+
+        // Everyone except adwiseri admins sees only their own consultancy's figures: the account
+        // owner and their staff alike, on every plan. The subscriber id the page sends is ignored
+        // for them (it used to be trusted, and a staff user or another plan got platform-wide totals).
+        $scopeToConsultancy = $user->user_type !== 'admin';
+        $scopeId = $scopeToConsultancy ? (int) ($this->consultancySubscriberId($user) ?? 0) : null;
+        if ($scopeToConsultancy) {
+            request()->merge(['subid' => $scopeId]);
+        }
         $startDate = $this->parseReportDate(request()->input('startDate'));
         $endDate = $this->parseReportDate(request()->input('endDate'), true);
         if (request()->type == "country") {
@@ -268,7 +277,7 @@ class SubscriberFilterController extends Controller
                     ->groupBy('country')->get();
             } else {
 
-                $subscribersByCountry = User::where('user_type', 'User')->where('added_by', $user->id)->select('country as country_name', DB::raw('COUNT(users.id) as No_of_Subscribers'))
+                $subscribersByCountry = User::where('user_type', 'User')->where('added_by', $scopeId)->select('country as country_name', DB::raw('COUNT(users.id) as No_of_Subscribers'))
                     ->groupBy('country')->get();
             }
             return  DataTables::of($subscribersByCountry)
@@ -334,7 +343,7 @@ class SubscriberFilterController extends Controller
                 if ($user->user_type == 'admin') {
                     $sub = User::whereBetween('created_at', [$startDate, $endDate])->whereIn('membership', ['FREE', 'SOLO', 'Adwiseri', 'Adwiseri+', 'Enterprise'])->where('user_type', 'Subscriber')->select('membership as membership_type', DB::raw('COUNT(id) as userCount'))->groupBy('membership')->get();
                 } else {
-                    $sub = User::where('added_by', $user->id)->whereBetween('created_at', [$startDate, $endDate])->whereIn('membership', ['FREE', 'SOLO', 'Adwiseri', 'Adwiseri+', 'Enterprise'])->where('user_type', 'Subscriber')->select('membership as membership_type', DB::raw('COUNT(id) as userCount'))->groupBy('membership')->get();
+                    $sub = User::where('added_by', $scopeId)->whereBetween('created_at', [$startDate, $endDate])->whereIn('membership', ['FREE', 'SOLO', 'Adwiseri', 'Adwiseri+', 'Enterprise'])->where('user_type', 'Subscriber')->select('membership as membership_type', DB::raw('COUNT(id) as userCount'))->groupBy('membership')->get();
                 }
 
                 return  DataTables::of($sub)
@@ -579,7 +588,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $client_docs]);
         } elseif (request()->type == "byClientHomeCountry") {
             $query = new Clients();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query = $query->where('subscriber_id', request()->subid);
             }
@@ -599,7 +608,7 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byVisaCountryClient") {
 
             $query = new Applications();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query = $query->where('subscriber_id', request()->subid);
             }
@@ -684,7 +693,7 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byClientApplicationType") {
 
             $query =  new Clients();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query = $query->where('clients.subscriber_id', request()->subid);
             }
@@ -773,7 +782,7 @@ class SubscriberFilterController extends Controller
                 ->make(true);
         } elseif (request()->type == "byPaymentModeClientChart") {
             $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('payment_ar.subscriber_id', request()->subid);
             }
 
@@ -801,7 +810,7 @@ class SubscriberFilterController extends Controller
                 ->join('users', 'client_docs.user_id', '=', 'users.id'); // Join users table
 
             // Apply the subscriber filter for Adwiseri or Enterprise memberships
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('clients.subscriber_id', request()->subid); // Apply filter on clients table, not client_docs
             }
 
@@ -842,10 +851,9 @@ class SubscriberFilterController extends Controller
             $query = new Clients();
             $query1 = clone $query;
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise')
-                && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id);
-                $query1 = $query1->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId);
+                $query1 = $query1->where('subscriber_id', $scopeId);
             }
 
             $formattedData = $this->buildTimelineDurationData($query, $query1);
@@ -858,7 +866,7 @@ class SubscriberFilterController extends Controller
             
         } elseif (request()->type == "byClientNoOfClientsYear") {
             $query =  new Clients();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query =   $query->where('subscriber_id', request()->subid);
             }
@@ -873,7 +881,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $clients]);
         } elseif (request()->type == "byClientOutstandingPaymentsAmountChart") {
             $query =  new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query =   $query->where('payment_ar.subscriber_id', request()->subid);
             }
@@ -894,7 +902,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $clientsOutstandingAmount]);
         } elseif (request()->type == "byClientDependant") {
             $query = Clients::query();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query =   $query->where('dependants.subscriber_id', request()->subid);
             }
@@ -909,7 +917,7 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byApplicationVisaCountryChart") {
 
             $query = new Applications();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query = $query->where('subscriber_id', request()->subid);
             }
@@ -923,7 +931,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $applicationByVisaCountry]);
         } elseif (request()->type == "byApplicationCountryChart") {
             $query = new Applications();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('subscriber_id', request()->subid);
             }
             $applicationByHomeCountry = $query->whereBetween('created_at', [$startDate, $endDate])
@@ -936,7 +944,7 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byApplicationType") {
 
             $query = new Applications();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('subscriber_id', request()->subid);
             }
             // $byApplicationType = $query->whereBetween('created_at', [$startDate, $endDate])
@@ -958,7 +966,7 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byApplicationStatus") {
 
             $query = Applications::query();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('subscriber_id', request()->subid);
             }
 
@@ -1022,7 +1030,7 @@ class SubscriberFilterController extends Controller
                 })
                 ->whereBetween('applications.created_at', [$startDate, $endDate]);
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('applications.subscriber_id', request()->subid);
             }
 
@@ -1045,7 +1053,7 @@ class SubscriberFilterController extends Controller
 
             $query = new Applications();
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('applications.subscriber_id', request()->subid);
             }
 
@@ -1077,10 +1085,9 @@ class SubscriberFilterController extends Controller
             if (!empty(request()->subid)) {
                 $query->where('payment_ar.subscriber_id', request()->subid);
             } elseif (
-                ($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise')
-                && $user->user_type == 'Subscriber'
+                $scopeToConsultancy
             ) {
-                $query->where('payment_ar.subscriber_id', $user->id);
+                $query->where('payment_ar.subscriber_id', $scopeId);
             }
 
             PaymentModeChartFilter::applyToQuery($query, 'payment_mode', 'payment_ar');
@@ -1103,7 +1110,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $applications]);
         } elseif (request()->type == "byOutstandingAplicationPaymentsAmountChart") {
             $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('payment_ar.subscriber_id', request()->subid);
             }
 
@@ -1145,9 +1152,9 @@ class SubscriberFilterController extends Controller
             $query = Client_Docs::join('clients', 'client_docs.client_id', '=', 'clients.id') // Join clients table
                 ->join('applications', 'client_docs.application_id', '=', 'applications.application_id') // Join applications table
                 ->join('users', 'client_docs.user_id', '=', 'users.id'); // Join users table
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
-                $query = $query->where('client_docs.user_id', $user->id);
+                $query = $query->where('client_docs.user_id', $scopeId);
             }
             // // Filter by specific subscriber ID
             // $byNumberOfApplicationDocumentStoreChart = $query->select(
@@ -1203,7 +1210,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byNumberOfApplicationDocumentStoreChart]);
         } elseif (request()->type == "byApplicationYear") {
             $query =  new Applications();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query =   $query->where('subscriber_id', request()->subid);
             }
@@ -1233,8 +1240,7 @@ class SubscriberFilterController extends Controller
             $query = new Applications();
             $query1 = clone $query;
             
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') 
-                && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('subscriber_id', request()->subid)->whereYear('created_at', '=', $currentYear);
                 $query1 = $query1->where('subscriber_id', request()->subid);
                 $inspectionStartDate = $query1->where('subscriber_id', request()->subid)->orderBy('created_at','asc')->first();
@@ -1341,7 +1347,7 @@ class SubscriberFilterController extends Controller
             
         } elseif (request()->type == "byDocumentNoofApplicationsChart") {
             $query =  new Client_Docs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query =   $query->where('client_docs.user_id', request()->subid);
             }
@@ -1392,8 +1398,8 @@ class SubscriberFilterController extends Controller
           
             $query =   new Client_Docs();
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
-                $query =  $query = $query->where('user_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query =  $query = $query->where('user_id', $scopeId);
             }
 
             $byUserTimeline = $query
@@ -1410,10 +1416,9 @@ class SubscriberFilterController extends Controller
             $query = new Client_Docs();
             $query1 = clone $query;
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise')
-                && $user->user_type == 'Subscriber') {
-                $query = $query->where('user_id', $user->id);
-                $query1 = $query1->where('user_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query = $query->where('user_id', $scopeId);
+                $query1 = $query1->where('user_id', $scopeId);
             }
 
             $formattedData = $this->buildTimelineDurationData($query, $query1);
@@ -1429,8 +1434,7 @@ class SubscriberFilterController extends Controller
 
             $query = new Client_Docs();
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise')
-                && $user->user_type == 'Subscriber'
+            if ($scopeToConsultancy
             ) {
                 $query = $query->where('client_docs.user_id', request()->subid);
             }
@@ -1462,8 +1466,8 @@ class SubscriberFilterController extends Controller
                 )
                 ->whereBetween('client_docs.created_at', [$startDate, $endDate]);
 
-            if (in_array($user->membership, ['Adwiseri', 'Adwiseri+', 'Enterprise']) && $user->user_type == 'Subscriber') {
-                $query->where('client_docs.user_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query->where('client_docs.user_id', $scopeId);
             }
 
             $documents = $query->get();
@@ -1512,7 +1516,7 @@ class SubscriberFilterController extends Controller
                     DB::raw("LOWER(SUBSTRING_INDEX(client_docs.doc_file, '.', -1)) as file_type"),
                     DB::raw('COUNT(*) as count')
                 )
-                ->where('client_docs.user_id', $user->id)
+                ->where('client_docs.user_id', $scopeId)
                 ->whereNotNull('client_docs.doc_file')
                 ->where('client_docs.doc_file', '!=', '')
                 ->where('client_docs.doc_file', 'like', '%.%')
@@ -1538,7 +1542,7 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byUserRoleChart") {
 
             $query =  new User();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query =   $query->where('added_by', request()->subid);
             }
@@ -1582,7 +1586,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byUserAgeGroup]);
         } elseif (request()->type == "byUserGenderChart") {
             $query =  new User();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query =   $query->where('added_by', request()->subid);
             }
@@ -1596,7 +1600,7 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byUserApplicationProcessedChart") {
 
             $query =  new Application_assignments();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 // Apply condition for 'Subscriber' user type and membership types
                 $query =   $query->where('subscriber_id', request()->subid);
             }
@@ -1615,7 +1619,7 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byUserMeetingNotesChart") {
 
             $query = new Client_discussions();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $application = $query->whereBetween('created_at', [$startDate, $endDate])->select('user_name', DB::raw('count(discussion) as discussion'))->groupBy('user_name')->get();
@@ -1623,7 +1627,7 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byUserModeofCommunicationChart") {
 
             $query = new Client_discussions();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byUserModeofCommunication =  $query->whereBetween('created_at', [$startDate, $endDate])
@@ -1642,7 +1646,7 @@ class SubscriberFilterController extends Controller
 
 
             $query = new Internal_communications();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byUserNoofMessages = $query->whereBetween('internal_communications.created_at', [$startDate, $endDate])
@@ -1652,7 +1656,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byUserNoofMessages]);
         } elseif (request()->type == "byUserYear") {
             $query = new User();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('added_by', request()->subid);
             }
             $byUserTimeline =   $query->select(
@@ -1679,11 +1683,10 @@ class SubscriberFilterController extends Controller
 
             $query = User::query()->where('user_type', 'User');
             $query1 = User::query()->where('user_type', 'User');
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') 
-            && $user->user_type == 'Subscriber') {
-            $query = $query->where('added_by', $user->id)->whereYear('created_at', '=', $currentYear);
+            if ($scopeToConsultancy) {
+            $query = $query->where('added_by', $scopeId)->whereYear('created_at', '=', $currentYear);
             // Scope the "Since Inception" base to this subscriber's staff too, otherwise it counts all users in the system.
-            $query1 = $query1->where('added_by', $user->id);
+            $query1 = $query1->where('added_by', $scopeId);
             $inspectionStartDate = (clone $query1)->orderBy('created_at','asc')->first();
             }else{
                 $inspectionStartDate = (clone $query1)->orderBy('created_at','asc')->first();
@@ -1791,8 +1794,8 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byInvoiceAmountChart") {
 
             $query = Internal_Invoices::whereBetween('created_at', [$startDate, $endDate]);
-            if (in_array($user->membership, ['Adwiseri', 'Adwiseri+', 'Enterprise']) && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id)->where('type', 'ar');
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId)->where('type', 'ar');
             }
             $byInvoiceAmount = $query
                 ->selectRaw("
@@ -1818,8 +1821,8 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byInvoiceAmount]);
         } elseif (request()->type == "byInvoiceTypeChart") {
             $query = Internal_Invoices::whereBetween('created_at', [$startDate, $endDate]);
-            if (in_array($user->membership, ['Adwiseri', 'Adwiseri+', 'Enterprise']) && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id)->where('type', 'ar');
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId)->where('type', 'ar');
             }
             $byInvoiceType = $query->whereBetween('created_at', [$startDate, $endDate])
                 ->select('status') // Include the `status` field
@@ -1832,8 +1835,8 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byInvoiceType]);
         } elseif (request()->type == "byInvoiceServiceOfferedChart") {
             $query = Internal_Invoices::whereBetween('created_at', [$startDate, $endDate]);
-            if (in_array($user->membership, ['Adwiseri', 'Adwiseri+', 'Enterprise']) && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id)->where('type', 'ar');
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId)->where('type', 'ar');
             }
             $byInvoiceServiceOffered = $query->whereBetween('created_at', [$startDate, $endDate])
                 ->select('detail') // Include the `status` field
@@ -1847,8 +1850,8 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byInvoiceServiceOffered]);
         } elseif (request()->type == "byInvoiceYear") {
             $query = new Internal_Invoices ();
-            if (in_array($user->membership, ['Adwiseri', 'Adwiseri+', 'Enterprise']) && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id)->where('type', 'ar');
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId)->where('type', 'ar');
             }
             $byInvoiceServiceOffered  = $query
          // ✅ Ensure correct filtering
@@ -1877,8 +1880,8 @@ class SubscriberFilterController extends Controller
             
             // Keep every AR timeline bucket on the same invoice type and subscriber scope.
             $query = Internal_Invoices::query()->where('type', 'ar');
-            if ($user->user_type == 'Subscriber') {
-                $query->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query->where('subscriber_id', $scopeId);
             }
             $query1 = clone $query;
             $inspectionStartDate = (clone $query1)->orderBy('created_at', 'asc')->first();
@@ -1982,8 +1985,8 @@ class SubscriberFilterController extends Controller
         elseif (request()->type == "byInvoiceAPAmountChart") {
 
             $query = Internal_Invoices::whereBetween('created_at', [$startDate, $endDate]);
-            if (in_array($user->membership, ['Adwiseri', 'Adwiseri+', 'Enterprise']) && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id)->where('type', 'ap');
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId)->where('type', 'ap');
             }
             $byInvoiceAmount = $query
                 ->selectRaw("
@@ -2009,8 +2012,8 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byInvoiceAmount]);
         } elseif (request()->type == "byInvoiceAPTypeChart") {
             $query = Internal_Invoices::whereBetween('created_at', [$startDate, $endDate]);
-            if (in_array($user->membership, ['Adwiseri', 'Adwiseri+', 'Enterprise']) && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id)->where('type', 'ap');
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId)->where('type', 'ap');
             }
             $byInvoiceType = $query->whereBetween('created_at', [$startDate, $endDate])
                 ->select('status') // Include the `status` field
@@ -2029,8 +2032,8 @@ class SubscriberFilterController extends Controller
                 ->whereNotNull('detail')
                 ->where('detail', '!=', '');
 
-            if ($user->user_type == 'Subscriber') {
-                $query->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query->where('subscriber_id', $scopeId);
             }
 
             $byInvoiceServicesTaken = $query
@@ -2044,8 +2047,8 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byInvoiceServicesTaken]);
         } elseif (request()->type == "byInvoiceAPYear") {
             $query = new Internal_Invoices ();
-            if (in_array($user->membership, ['Adwiseri', 'Adwiseri+', 'Enterprise']) && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id)->where('type', 'ap');
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId)->where('type', 'ap');
             }
             $byInvoiceServiceOffered  = $query
          // ✅ Ensure correct filtering
@@ -2074,8 +2077,8 @@ class SubscriberFilterController extends Controller
             
             // Keep every AP timeline bucket on the same invoice type and subscriber scope.
             $query = Internal_Invoices::query()->where('type', 'ap');
-            if ($user->user_type == 'Subscriber') {
-                $query->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query->where('subscriber_id', $scopeId);
             }
             $query1 = clone $query;
             $inspectionStartDate = (clone $query1)->orderBy('created_at', 'asc')->first();
@@ -2179,7 +2182,7 @@ class SubscriberFilterController extends Controller
 
          elseif (request()->type == "byPaymentARChart") {
             $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byPaymentAR = $query->where('type', 'ar')->select(
@@ -2204,7 +2207,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byPaymentAR]);
         } elseif (request()->type == "byPaymentAPChart") {
             $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byPaymentAR = $query->where('type', 'ap')->select(
@@ -2229,7 +2232,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byPaymentAR]);
         } elseif (request()->type == "byPaymentModeChart") {
             $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byPaymentMode = $query->whereBetween('created_at', [$startDate, $endDate])
@@ -2244,7 +2247,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byPaymentMode]);
         } elseif (request()->type == "byPaymentYearChart") {
             $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byPaymentMode  =$query
@@ -2272,8 +2275,8 @@ class SubscriberFilterController extends Controller
 
             // Keep every AR payment timeline bucket on the same type + subscriber scope.
             $query = PaymentARs::query()->where('type', 'ar');
-            if ($user->user_type == 'Subscriber') {
-                $query->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query->where('subscriber_id', $scopeId);
             }
             $query1 = clone $query;
             $inspectionStartDate = (clone $query1)->orderBy('created_at', 'asc')->first();
@@ -2361,7 +2364,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $data]);
         } elseif (request()->type == "byPaymentAmountChart") {
             $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid)->where('type', 'ar');
             }
             $byPaymentMode = $query->where('type', 'ap')->select(
@@ -2384,12 +2387,20 @@ class SubscriberFilterController extends Controller
                 ->get();
             return response()->json(['data' =>  $byPaymentMode]);
         } elseif (request()->type == "byPaymentOutstandingAmout") {
+            // Outstanding AR payments per client + application + service, bucketed by amount. The
+            // buckets are built from this consultancy's AR payments in the selected range (it used
+            // to ignore both and count every consultancy's payments).
+            $outstandingRows = PaymentARs::query()
+                ->where('type', 'ar')
+                ->when($scopeToConsultancy, fn ($q) => $q->where('subscriber_id', $scopeId))
+                ->when(!$scopeToConsultancy && !empty(request()->subid), fn ($q) => $q->where('subscriber_id', request()->subid))
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->selectRaw('SUM(amount - paid_amount) as total_outstanding')
+                ->whereRaw('amount - paid_amount > 0')
+                ->groupBy('client_id', 'application_id', 'service_description');
 
-            $query = PaymentARs::where('type', 'ar');
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
-                $query =   $query->where('subscriber_id', request()->subid);
-            }
-            $paymentOutstanding = PaymentARs::selectRaw("
+            $paymentOutstanding = DB::query()->fromSub($outstandingRows, 'outstanding')
+                ->selectRaw("
         CASE 
             WHEN total_outstanding BETWEEN 1 AND 99 THEN '1-99'
             WHEN total_outstanding BETWEEN 100 AND 249 THEN '100-249'
@@ -2400,21 +2411,13 @@ class SubscriberFilterController extends Controller
             WHEN total_outstanding BETWEEN 5000 AND 9999 THEN '5000-9999'
             WHEN total_outstanding >= 10000 THEN '10,000+'
         END AS amount_range,
-        COUNT(*) as total_invoices
+                COUNT(*) as total_invoices
     ")
-                ->fromSub(
-                    PaymentARs::selectRaw('SUM(amount - paid_amount) as total_outstanding')
-                        ->whereRaw('amount - paid_amount > 0') // Ensures only unpaid invoices are considered
-                        ->groupBy('client_id', 'application_id', 'service_description'),
-                    'outstanding'
-                )
                 ->groupBy('amount_range')
                 ->orderByRaw("FIELD(amount_range, '1-99', '100-249', '250-499', '500-999', '1000-2499', '2500-4999', '5000-9999', '10,000+') ASC")
-                
                 ->get();
 
             return response()->json(['data' => $paymentOutstanding]);
-            return response()->json(['data' =>  $paymentOutstanding]);
         } elseif (request()->type == "byPaymentApplicationTypeChart") {
             $startDate = $this->parseReportDate(request()->start);
             $endDate = $this->parseReportDate(request()->end, true);
@@ -2445,7 +2448,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $data]);
         } elseif (request()->type == "byPaymentModeChartAP") {
             $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byPaymentMode = $query->whereBetween('created_at', [$startDate, $endDate])
@@ -2460,7 +2463,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byPaymentMode]);
         } elseif (request()->type == "byPaymentYearChartAP") {
             $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byPaymentMode  =$query
@@ -2488,8 +2491,8 @@ class SubscriberFilterController extends Controller
 
             // Keep every AP payment timeline bucket on the same type + subscriber scope.
             $query = PaymentARs::query()->where('type', 'ap');
-            if ($user->user_type == 'Subscriber') {
-                $query->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query->where('subscriber_id', $scopeId);
             }
             $query1 = clone $query;
             $inspectionStartDate = (clone $query1)->orderBy('created_at', 'asc')->first();
@@ -2577,7 +2580,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $data]);
         } elseif (request()->type == "byPaymentAmountChartAP") {
             $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid)->where('type', 'ap');
             }
             $byPaymentMode = $query->where('type', 'ap')->select(
@@ -2601,12 +2604,20 @@ class SubscriberFilterController extends Controller
                 ->get();
             return response()->json(['data' =>  $byPaymentMode]);
         } elseif (request()->type == "byPaymentOutstandingAmoutAP") {
+            // Outstanding AP payments per client + application + service, bucketed by amount. The
+            // buckets are built from this consultancy's AP payments in the selected range (it used
+            // to ignore both and count every consultancy's payments).
+            $outstandingRows = PaymentARs::query()
+                ->where('type', 'ap')
+                ->when($scopeToConsultancy, fn ($q) => $q->where('subscriber_id', $scopeId))
+                ->when(!$scopeToConsultancy && !empty(request()->subid), fn ($q) => $q->where('subscriber_id', request()->subid))
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->selectRaw('SUM(amount - paid_amount) as total_outstanding')
+                ->whereRaw('amount - paid_amount > 0')
+                ->groupBy('client_id', 'application_id', 'service_description');
 
-            $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
-                $query =   $query->where('subscriber_id', request()->subid)->where('type', 'ap');
-            }
-            $paymentOutstanding = PaymentARs::selectRaw("
+            $paymentOutstanding = DB::query()->fromSub($outstandingRows, 'outstanding')
+                ->selectRaw("
         CASE 
             WHEN total_outstanding BETWEEN 1 AND 99 THEN '1-99'
             WHEN total_outstanding BETWEEN 100 AND 249 THEN '100-249'
@@ -2617,21 +2628,13 @@ class SubscriberFilterController extends Controller
             WHEN total_outstanding BETWEEN 5000 AND 9999 THEN '5000-9999'
             WHEN total_outstanding >= 10000 THEN '10,000+'
         END AS amount_range,
-        COUNT(*) as total_invoices
+                COUNT(*) as total_invoices
     ")
-                ->fromSub(
-                    PaymentARs::selectRaw('SUM(amount - paid_amount) as total_outstanding')
-                        ->whereRaw('amount - paid_amount > 0') // Ensures only unpaid invoices are considered
-                        ->groupBy('client_id', 'application_id', 'service_description'),
-                    'outstanding'
-                )
                 ->groupBy('amount_range')
                 ->orderByRaw("FIELD(amount_range, '1-99', '100-249', '250-499', '500-999', '1000-2499', '2500-4999', '5000-9999', '10,000+') ASC")
-                ->where('type', 'ap')
                 ->get();
 
             return response()->json(['data' => $paymentOutstanding]);
-            return response()->json(['data' =>  $paymentOutstanding]);
         } elseif (request()->type == "byPaymentApplicationTypeChartAP") {
             $startDate = $this->parseReportDate(request()->start);
             $endDate = $this->parseReportDate(request()->end, true);
@@ -2662,7 +2665,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $data]);
         } elseif (request()->type == "byNoMessagesSentByUser") {
             $query = new Internal_communications();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byCommunicationNoOfMessage = $query->whereBetween('internal_communications.created_at', [$startDate, $endDate])
@@ -2672,7 +2675,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $byCommunicationNoOfMessage]);
         } elseif (request()->type == "byUserNoCommunicationMeetingNotes") {
             $query = new Client_discussions();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byNoCommunicationMeetingNotes =
@@ -2711,7 +2714,7 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byCommunicationMeetingNoteTypeChart") {
 
             $query = new Client_discussions();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byCommunicationMeetingNoteType = $query->whereBetween('created_at', [$startDate, $endDate])
@@ -2727,8 +2730,8 @@ class SubscriberFilterController extends Controller
             $query =   new Client_discussions();
             $query1 = clone $query;
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
-                $query =  $query = $query->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query =  $query = $query->where('subscriber_id', $scopeId);
             }
 
             $byUserTimeline = $query
@@ -2746,10 +2749,9 @@ class SubscriberFilterController extends Controller
             $query = new Client_discussions();
             $query1 = clone $query;
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise')
-                && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id);
-                $query1 = $query1->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId);
+                $query1 = $query1->where('subscriber_id', $scopeId);
             }
 
             $formattedData = $this->buildTimelineDurationData($query, $query1);
@@ -2765,8 +2767,8 @@ class SubscriberFilterController extends Controller
             $query =   new Internal_communications();
             $query1 = clone $query;
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
-                $query =  $query = $query->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query =  $query = $query->where('subscriber_id', $scopeId);
             }
 
             $byUserTimeline = $query
@@ -2783,7 +2785,7 @@ class SubscriberFilterController extends Controller
         } elseif (request()->type == "byNoOfMeetingNotesByYear") {
           
             $query = new Client_discussions();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
             $byCommunicationMeetingNoteType = $query
@@ -2799,10 +2801,9 @@ class SubscriberFilterController extends Controller
             $query = new Internal_communications();
             $query1 = clone $query;
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise')
-                && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id);
-                $query1 = $query1->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId);
+                $query1 = $query1->where('subscriber_id', $scopeId);
             }
 
             $formattedData = $this->buildTimelineDurationData($query, $query1);
@@ -2824,7 +2825,7 @@ class SubscriberFilterController extends Controller
             // Order by referral creation date
             //    / Select all columns from referrals
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('users.referral_code', $user->referral);
             }
             $byNoOfSubscribersReferred = $query
@@ -2849,7 +2850,7 @@ class SubscriberFilterController extends Controller
             // Order by referral creation date
             //    / Select all columns from referrals
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('users.referral_code', $user->referral);
             }
             $byReferralSubscriberSubCategory = $query
@@ -2874,7 +2875,7 @@ class SubscriberFilterController extends Controller
             // Order by referral creation date
             //    / Select all columns from referrals
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('users.referral_code', $user->referral);
             }
             $byReferralSubscribedPlan = $query
@@ -2899,7 +2900,7 @@ class SubscriberFilterController extends Controller
             // Order by referral creation date
             //    / Select all columns from referrals
 
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('users.referral_code', $user->referral);
             }
 
@@ -2936,8 +2937,7 @@ class SubscriberFilterController extends Controller
             ->where('type', 'Referral Commission');
             $query1 = clone $query;
             
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') 
-                && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('users.referral_code', $user->referral)->whereYear('users.created_at', '=', $currentYear);
                 // $query1 = $query1->where('users.referral_code', $user->referral);;
                 $inspectionStartDate = $query1->where('users.referral_code', $user->referral)->orderBy('users.created_at','asc')->first();
@@ -3051,8 +3051,8 @@ class SubscriberFilterController extends Controller
                     DB::raw('COUNT(*) as transaction_count')
                 );
 
-            if ($user->user_type == 'Subscriber') {
-                $query->where('userid', $user->id);
+            if ($scopeToConsultancy) {
+                $query->where('userid', $scopeId);
             }
 
             $transactions = $query->groupBy('type')->orderByDesc('transaction_count')->get();
@@ -3072,8 +3072,8 @@ class SubscriberFilterController extends Controller
             ]);
         } elseif (request()->type == "byWalletYear") {
             $query = Referrals::query()->walletTableVisible();
-            if ($user->user_type == 'Subscriber') {
-                $query->where('userid', $user->id);
+            if ($scopeToConsultancy) {
+                $query->where('userid', $scopeId);
             }
 
             $byWalletYear = $query
@@ -3099,8 +3099,8 @@ class SubscriberFilterController extends Controller
 
             // Count only wallet-ledger referral rows for this subscriber.
             $query = Referrals::query()->walletTableVisible();
-            if ($user->user_type == 'Subscriber') {
-                $query->where('userid', $user->id);
+            if ($scopeToConsultancy) {
+                $query->where('userid', $scopeId);
             }
             $query1 = clone $query;
             $inspectionStartDate = (clone $query1)->orderBy('created_at', 'asc')->first();
@@ -3155,7 +3155,7 @@ class SubscriberFilterController extends Controller
             ]);
         } elseif (request()->type == "byTicketType") {
             $query = new Tickets();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =  $query->where('subscriber_id', request()->subid);
             }
             $cd = $query->whereIn('support', ['Billing', 'Sales', 'Support'])
@@ -3186,8 +3186,8 @@ class SubscriberFilterController extends Controller
                 ->groupBy('user_id')
                 ->orderByDesc('number_of_tickets');
 
-            if ($user->user_type == 'Subscriber') {
-                $query->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query->where('subscriber_id', $scopeId);
             } elseif (!empty(request()->subid)) {
                 $query->where('subscriber_id', request()->subid);
             }
@@ -3211,8 +3211,8 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $data]);
         } elseif (request()->type == "byTicketYear") {
             $query = new Tickets();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId);
             }
 
             $byUserTimeline = $query
@@ -3242,8 +3242,7 @@ class SubscriberFilterController extends Controller
             $query = new Tickets();
             $query1 = clone $query;
             
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') 
-                && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('subscriber_id', request()->subid)->whereYear('created_at', '=', $currentYear);
                 $query1 = $query1->where('subscriber_id', request()->subid);
                 $inspectionStartDate = $query1->where('subscriber_id', request()->subid)->orderBy('created_at','asc')->first();
@@ -3517,8 +3516,8 @@ class SubscriberFilterController extends Controller
         }
         elseif (request()->type == "byActivityLogsType") {
             $query = new Activities();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId);
             }
             $activities = $query->select('activity_name', DB::raw('count(*) as count'))
                     ->groupBy('activity_name')
@@ -3546,9 +3545,8 @@ class SubscriberFilterController extends Controller
                     ->limit(10); // ✅ Get top 10 users
 
                 // Apply filter for specific subscribers
-                if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') 
-                    && $user->user_type == 'Subscriber') {
-                    $query->where('activities.subscriber_id', $user->id);
+                if ($scopeToConsultancy) {
+                    $query->where('activities.subscriber_id', $scopeId);
                 }
 
                 $topActiveUsers = $query->get();
@@ -3559,8 +3557,8 @@ class SubscriberFilterController extends Controller
                 ]);
         } elseif (request()->type == "byActivityLogsYear") {
             $query = new Activities();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
-                $query = $query->where('subscriber_id', $user->id);
+            if ($scopeToConsultancy) {
+                $query = $query->where('subscriber_id', $scopeId);
             }
 
             $byUserTimeline = $query
@@ -3591,8 +3589,7 @@ class SubscriberFilterController extends Controller
             $query = new Activities();
             $query1 = clone $query;
             
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') 
-                && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query = $query->where('subscriber_id', request()->subid)->whereYear('created_at', '=', $currentYear);
                 $query1 = $query1->where('subscriber_id', request()->subid);
                 $inspectionStartDate = $query1->where('subscriber_id', request()->subid)->orderBy('created_at','asc')->first();
@@ -3734,7 +3731,7 @@ class SubscriberFilterController extends Controller
             return response()->json(['data' => $result]);
         } elseif (request()->type == "byPaymentModePaymentAmountChart") {
             $query = new PaymentARs();
-            if (($user->membership == 'Adwiseri' || $user->membership == 'Adwiseri+' || $user->membership == 'Enterprise') && $user->user_type == 'Subscriber') {
+            if ($scopeToConsultancy) {
                 $query =   $query->where('subscriber_id', request()->subid);
             }
 

@@ -19,6 +19,7 @@ use App\Models\Referrals;
 use App\Models\SubscriberDashboardSetting;
 use App\Models\Tickets;
 use App\Models\User;
+use App\Models\VisaEnquiry;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -36,7 +37,9 @@ class DashboardPreferenceService
         $this->taxSummaryService = $taxSummaryService ?? app(TaxSummaryService::class);
     }
 
-    public const HEADER_SLOTS = 8;
+    /** Two rows of 5 on the dashboard (it was 8; older saved settings get the 2 new slots filled). */
+    public const HEADER_SLOTS = 10;
+    private const PREVIOUS_HEADER_SLOTS = 8;
     public const CHART_SLOTS = 4;
     public const CHART_COUNT_OPTIONS = [4];
     public const DEFAULT_CHART_COUNT = 4;
@@ -48,6 +51,8 @@ class DashboardPreferenceService
         'clients' => ['label' => 'Clients'],
         'applications' => ['label' => 'Applications'],
         'users' => ['label' => 'Users'],
+        'leads_open' => ['label' => 'Leads (Open)'],
+        'conversion_ratio' => ['label' => 'Conversion Ratio'],
         'invoices' => ['label' => 'Invoices'],
         'payments' => ['label' => 'Payments'],
         'tax_collected' => ['label' => 'Tax Collected'],
@@ -179,10 +184,14 @@ class DashboardPreferenceService
     ];
 
     /** Mirrors the stat cards the dashboard shipped with before it was configurable. */
-    private const DEFAULT_HEADERS = [
-        'clients', 'applications', 'users', 'invoices',
-        'payments', 'referrals', 'wallet', 'meeting_notes',
+    /** First row: clients and the lead pipeline. Second row: the money, Invoices to Tax Collected. */
+    public const DEFAULT_HEADERS = [
+        'clients', 'applications', 'users', 'leads_open', 'conversion_ratio',
+        'invoices', 'payments', 'referrals', 'wallet', 'tax_collected',
     ];
+
+    /** Lead statuses that are still in the pipeline (not Converted or Closed). */
+    private const OPEN_LEAD_STATUSES = ['open', 'contacted', 'followup', 'reopen', ''];
 
     /** Four default charts — same filters, distinct types in display order. */
     private const DEFAULT_CHARTS = [
@@ -319,6 +328,12 @@ class DashboardPreferenceService
         $saved = ($setting && is_array($setting->headers) && count($setting->headers) > 0)
             ? $setting->headers
             : self::DEFAULT_HEADERS;
+
+        // Saved when the dashboard had 8 headers: fill the 2 new slots with defaults not already shown.
+        if (count($saved) === self::PREVIOUS_HEADER_SLOTS) {
+            $extra = array_values(array_diff(self::DEFAULT_HEADERS, $saved));
+            $saved = array_merge($saved, array_slice($extra, 0, self::HEADER_SLOTS - self::PREVIOUS_HEADER_SLOTS));
+        }
 
         return $this->normalizeHeaders($saved);
     }
@@ -535,6 +550,11 @@ class DashboardPreferenceService
         return $title;
     }
 
+    private function leadsQuery(User $subscriber)
+    {
+        return VisaEnquiry::query()->where('subscriber_id', $subscriber->id);
+    }
+
     private function headerValue(string $key, User $subscriber, User $viewer): string
     {
         switch ($key) {
@@ -546,6 +566,32 @@ class DashboardPreferenceService
 
             case 'users':
                 return (string) User::where('added_by', $subscriber->id)->count();
+
+            case 'leads_open':
+                return (string) $this->leadsQuery($subscriber)
+                    ->where(function ($q) {
+                        $q->whereNull('status')->orWhere('status', '!=', 1);
+                    })
+                    ->where(function ($q) {
+                        $q->whereNull('lead_status')
+                            ->orWhereRaw('LOWER(TRIM(lead_status)) IN (' . implode(',', array_fill(0, count(self::OPEN_LEAD_STATUSES), '?')) . ')', self::OPEN_LEAD_STATUSES);
+                    })
+                    ->count();
+
+            case 'conversion_ratio':
+                // Leads converted to clients, out of all leads received.
+                $total = $this->leadsQuery($subscriber)->count();
+                if ($total === 0) {
+                    return '0%';
+                }
+                $converted = $this->leadsQuery($subscriber)
+                    ->where(function ($q) {
+                        $q->where('status', 1)->orWhereRaw('LOWER(TRIM(lead_status)) = ?', ['converted']);
+                    })
+                    ->count();
+                $ratio = round($converted / $total * 100, 1);
+
+                return rtrim(rtrim(number_format($ratio, 1, '.', ''), '0'), '.') . '%';
 
             case 'invoices':
                 $invoices = Internal_Invoices::where('subscriber_id', $subscriber->id)->get();

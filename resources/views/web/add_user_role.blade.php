@@ -37,7 +37,7 @@
                                     @endforeach
                                 </div>
                             </div>
-                            <small class="text-muted d-block mt-1" id="uar-user-note">Tick one user to see and edit their current rights, or several (or All) to give them the same rights.</small>
+                            <small class="text-muted d-block mt-1" id="uar-user-note">Tick a user to see and edit their current rights, or several (or All) to give them the same rights.</small>
                             @error('user_id')
                                 <span class="invalid-feedback d-block" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -136,6 +136,8 @@
   </script>
   <script>
     const accessPresetPermissions = @json($presetPermissionsForJs);
+    // Each staff member's current rights: { id: { access_type, perms: {Module: {...}}, blocked: {Module: [keys]} } }
+    const staffRights = @json($staffRights ?? []);
     const permissionFields = ['read_only', 'write_only', 'update_only', 'delete_only', 'read_write_only'];
 
     function applyPresetPermissions(accessType) {
@@ -192,8 +194,57 @@
       }
 
       // --- User picker: one, several or All staff ---
-      const loadedUserId = @json(isset($staff) && $staff ? (string) $staff->id : null);
       const $userChecks = $('.uar-user-check');
+
+      function setAccessButton(title, desc) {
+        $('#uar-access-toggle .uar-access-title').text(title);
+        $('#uar-access-toggle .uar-access-desc').text(desc);
+      }
+
+      // Shows one set of rights in the form: the option, the grid ticks and the section blocks.
+      function showRights(rights) {
+        const radio = $('.access-type-radio[value="' + rights.access_type + '"]');
+        radio.prop('checked', true);
+        setAccessButton(radio.data('title') || '', radio.data('desc') || '');
+        Object.keys(rights.perms || {}).forEach(function (module) {
+          const prefix = module.toLowerCase() + '_';
+          permissionFields.forEach(function (field) {
+            $('input[name="' + prefix + field + '"]').prop('checked', Number(rights.perms[module][field]) === 1);
+          });
+        });
+        $('#access_table .section-block-checkbox').each(function () {
+          const module = (this.name.match(/^blocked_sections\[(.+)\]\[\]$/) || [])[1];
+          const keys = (rights.blocked && rights.blocked[module]) || [];
+          this.checked = keys.indexOf(this.value) !== -1;
+        });
+        lockAccessMatrix(rights.access_type !== 'limited_access');
+      }
+
+      // Selected users have different rights: nothing preselected, so nobody's rights are changed
+      // by mistake. Choosing an option below applies it to all of them.
+      function showMixedRights(count) {
+        $('.access-type-radio').prop('checked', false);
+        setAccessButton('Different rights (' + count + ' users)', 'The selected users do not all have the same rights. Choose an option to give all of them the same rights.');
+        $('#access_table .access-matrix-checkbox, #access_table .section-block-checkbox').prop('checked', false);
+        lockAccessMatrix(true);
+      }
+
+      function sameRights(a, b) {
+        return JSON.stringify([a.access_type, a.perms, a.blocked]) === JSON.stringify([b.access_type, b.perms, b.blocked]);
+      }
+
+      // Called whenever the user selection changes.
+      function loadPickedRights() {
+        const rights = $userChecks.filter(':checked').map(function () { return staffRights[this.value]; }).get().filter(Boolean);
+        if (!rights.length) {
+          return;
+        }
+        if (rights.every(function (r) { return sameRights(r, rights[0]); })) {
+          showRights(rights[0]);
+        } else {
+          showMixedRights(rights.length);
+        }
+      }
 
       function refreshUserPicker() {
         const picked = $userChecks.filter(':checked');
@@ -211,27 +262,32 @@
           .prop('indeterminate', picked.length > 0 && picked.length < total);
         $('#uar-user-note').text(picked.length > 1
           ? 'The rights below will be applied to all ' + picked.length + ' selected users.'
-          : 'Tick one user to see and edit their current rights, or several (or All) to give them the same rights.');
+          : 'Tick a user to see and edit their current rights, or several (or All) to give them the same rights.');
       }
 
       $('#uar-user-all').on('change', function () {
         $userChecks.prop('checked', this.checked);
         refreshUserPicker();
+        loadPickedRights();
       });
       $userChecks.on('change', function () {
         refreshUserPicker();
-        // Exactly one user ticked: show that user's current rights (as before).
-        const picked = $userChecks.filter(':checked');
-        if (picked.length === 1 && picked.val() !== loadedUserId) {
-          window.location.href = '{{ url('/add_user_role') }}/' + picked.val();
-        }
+        loadPickedRights();
       });
       refreshUserPicker();
+      if (!@json(old('access_type') !== null)) {
+        loadPickedRights();
+      }
 
       $('#user_role_form').on('submit', function(event) {
         if ($userChecks.filter(':checked').length === 0) {
           event.preventDefault();
           Swal.fire({ icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' }, title: 'Oops!', text: 'Please select at least one user/advisor.' });
+          return false;
+        }
+        if ($('.access-type-radio:checked').length === 0) {
+          event.preventDefault();
+          Swal.fire({ icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' }, title: 'Oops!', text: 'The selected users have different rights. Please choose the access rights to give them.' });
           return false;
         }
         $('#access_table .access-matrix-checkbox').prop('disabled', false);

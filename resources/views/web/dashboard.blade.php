@@ -37,7 +37,7 @@
         </div>
         <div class="col-lg-3 activity-box">
           <div class="activebox">
-            <h4>Activities</h4>
+            <h4>Recent Activities</h4>
           </div>
           <div class="doc-files">
             @foreach(($activities ?? []) as $activity)
@@ -61,6 +61,6 @@
   <script>
     window.__DASHBOARD_CHARTS__ = @json($charts ?? []);
   </script>
-  <script src="{{ asset('web_assets/js/dashboard-charts.js') }}?v=20261129a"></script>
+  <script src="{{ asset('web_assets/js/dashboard-charts.js') }}?v=20261130a"></script>
 
 @endsection

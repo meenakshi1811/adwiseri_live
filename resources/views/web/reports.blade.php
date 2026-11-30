@@ -2172,8 +2172,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                 },
                 {
                     title: "No. of Clients",
-                    data: 'No_of_Subscribers',
-                    name: 'No_of_Subscribers'
+                    data: 'No_of_Clients',
+                    name: 'No_of_Clients'
                 }
             ];
         } else if (type == 'ageGroup') {

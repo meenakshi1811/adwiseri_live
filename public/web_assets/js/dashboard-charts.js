@@ -646,7 +646,10 @@
   }
 
   /* Smallest chart area (canvas host) that stays readable, by layout. */
-  var MIN_CHART_HEIGHT = { grid_4: 150, grid_2: 200, marquee: 200 };
+  var MIN_CHART_HEIGHT = { grid_4: 110, grid_2: 170, marquee: 170 };
+  /* Smallest dashboard height, and the space kept below it, when fitting it to the window. */
+  var MIN_DASH_HEIGHT = 480;
+  var DASH_BOTTOM_SPACE = 16;
 
   function dashLayoutOf(mainCol) {
     var row = mainCol.querySelector('.dash-charts-row');
@@ -662,17 +665,6 @@
     return 'grid_4';
   }
 
-  /* The module menu's own height: measured while it is not stretched to the row. */
-  function naturalHeight(col) {
-    var previous = col.style.alignSelf;
-    col.style.alignSelf = 'flex-start';
-    col.style.height = 'auto';
-    col.style.minHeight = '0';
-    var h = col.offsetHeight;
-    col.style.alignSelf = previous;
-    return h;
-  }
-
   /* Where the centre column's content ends, relative to its top. */
   function contentHeight(mainCol) {
     var top = mainCol.getBoundingClientRect().top;
@@ -686,10 +678,9 @@
   }
 
   /*
-   * Sizes the chart areas so the centre column ends level with the module menu: charts shrink when
-   * they would run past it and grow when there is room, never below a readable height. If even
-   * that is taller than the menu (many stat cards, a short menu), the menu and activity columns
-   * stretch to the charts instead.
+   * Sizes the chart areas so the centre column ends at the target height (the bottom of the window):
+   * charts shrink when they would run past it and grow when there is room, never below a readable
+   * height. If even that is too tall, the other columns stretch to the charts instead.
    */
   function fitDashCharts(mainCol, targetHeight) {
     var hosts = dashChartHosts(mainCol);
@@ -751,15 +742,15 @@
       return;
     }
 
-    var menuHeight = naturalHeight(left);
-    if (menuHeight < 1) {
-      return;
-    }
+    // The whole dashboard fits the browser window: the three columns end just above the bottom of
+    // the screen and the charts take whatever height the stat cards leave. On a very short window
+    // the charts keep a readable minimum and the page scrolls a little instead.
+    var rowTop = row.getBoundingClientRect().top + (global.scrollY || global.pageYOffset || 0);
+    var target = Math.max(MIN_DASH_HEIGHT, Math.floor(global.innerHeight - rowTop - DASH_BOTTOM_SPACE));
 
-    fitDashCharts(mainCol, menuHeight);
+    fitDashCharts(mainCol, target);
 
-    // The charts end level with the menu; if they could not shrink enough, everything follows them.
-    var finalHeight = Math.max(menuHeight, contentHeight(mainCol));
+    var finalHeight = Math.max(target, contentHeight(mainCol));
     columns.forEach(function (col) {
       col.style.minHeight = finalHeight + 'px';
       col.style.height = finalHeight + 'px';
@@ -1121,6 +1112,11 @@
       equalizeDashboardColumns();
       equalizeDashStatCards();
     }, 150);
+  });
+
+  // The module menu compacts itself to the window first (app-sidebar-fit.js); size the rest after it.
+  window.addEventListener('adwiseri:sidebar-fitted', function () {
+    equalizeDashboardColumns();
   });
 
   window.addEventListener('orientationchange', function () {

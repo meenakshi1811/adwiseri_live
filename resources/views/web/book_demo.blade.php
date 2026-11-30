@@ -27,15 +27,15 @@
             {!! @file_get_contents(public_path('web_assets/images/demo-illustration.svg')) ?: '' !!}
         </div>
         <div class="col-lg-7 col-md-10 col-sm-12">
-            <form id="registration_form" class="register-box login-box mt-5" method="POST" action="{{ route('demo_post') }}">
+            <form id="registration_form" class="register-box login-box mt-0" method="POST" action="{{ route('demo_post') }}">
                 @csrf
-                <h3 class="mb-2 mt-4 text-center">Request A Demo</h3>
-                <div class="log-img mb-5 text-center">
+                <h3 class="mb-2 mt-3 text-center">Request A Demo</h3>
+                <div class="log-img mb-3 text-center">
                     {{-- <img src="{{ asset('web_assets/images/loginimg.png') }}" width="60" height="60" alt=""> --}}
                 </div>
 
                 <div class="row ">
-                    <div class="col-md-6  mb-4">
+                    <div class="col-md-6 mb-3">
                         <input name="name" minlength="3" maxlength="100" required type="text" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="Name" autocomplete="name">
                         @error('name')
                             <span class="invalid-feedback" role="alert">
@@ -43,7 +43,7 @@
                             </span>
                         @enderror
                     </div>
-                    <div class="col-md-6 mb-4">
+                    <div class="col-md-6 mb-3">
                         <input name="phone" type="tel" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}" required placeholder="Phone Number" autocomplete="phone">
                         @error('phone')
                             <span class="invalid-feedback" role="alert">
@@ -54,7 +54,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-6 mb-4">
+                    <div class="col-md-6 mb-3">
                         <input name="email" minlength="3" maxlength="100" type="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required placeholder="Email ID" autocomplete="email">
                         @error('email')
                             <span class="invalid-feedback" role="alert">
@@ -62,7 +62,7 @@
                             </span>
                         @enderror
                     </div>
-                    <div class="col-md-6 mb-4">
+                    <div class="col-md-6 mb-3">
                         <select name="country" class="form-control form-select @error('country') is-invalid @enderror" required>
                             <option value="">Select Country</option>
                             @include('partials.country_select_options_by_name', [
@@ -79,7 +79,7 @@
                 </div>
 
                 <div class="row">
-                    <div class="col-md-6 mb-4">
+                    <div class="col-md-6 mb-3">
                         <input name="company_name" minlength="3" maxlength="1000" required type="text" class="form-control @error('company_name') is-invalid @enderror" value="{{ old('company_name') }}" placeholder="Company/Business Name" autocomplete="Company/Business Name">
                         @error('company_name')
                             <span class="invalid-feedback" role="alert">
@@ -87,7 +87,7 @@
                             </span>
                         @enderror
                     </div>
-                    <div class="col-md-6 mb-4">
+                    <div class="col-md-6 mb-3">
                         <input name="job_title" minlength="3" maxlength="1000" required type="text" class="form-control @error('job_title') is-invalid @enderror" value="{{ old('job_title') }}" placeholder="Job Title" autocomplete="Job Title">
                         @error('job_title')
                             <span class="invalid-feedback" role="alert">
@@ -97,7 +97,7 @@
                     </div>
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-3">
                     <select name="how_did_hear" id="how_did_hear" class="form-control form-select @error('how_did_hear') is-invalid @enderror" required>
                         <option value="">How did you hear about us?</option>
                         <option {{ (old('how_did_hear') == "LinkedIn") ? 'selected' : ''}} value="LinkedIn">LinkedIn</option>
@@ -115,7 +115,7 @@
                 </div>
 
                 {{-- Shown only when "Other" is chosen above: where they heard about us. --}}
-                <div class="mb-4" id="how_did_hear_other_wrap" @if(old('how_did_hear') !== 'Other') style="display:none" @endif>
+                <div class="mb-3" id="how_did_hear_other_wrap" @if(old('how_did_hear') !== 'Other') style="display:none" @endif>
                     <input name="how_did_hear_other" id="how_did_hear_other" type="text" minlength="2" maxlength="100"
                         class="form-control @error('how_did_hear_other') is-invalid @enderror"
                         value="{{ old('how_did_hear_other') }}"
@@ -130,7 +130,7 @@
 
 
 
-                <div class="col-lg-12 mb-4">
+                <div class="col-lg-12 mb-3">
                     {!! NoCaptcha::renderJs() !!}
                     {!! NoCaptcha::display() !!}
                     {{-- @error('g-recaptcha-response')
@@ -139,7 +139,7 @@
                         </span>
                     @enderror --}}
                 </div>
-                <div class="form-check mb-5">
+                <div class="form-check mb-3">
                     <input class="form-check-input @error('terms') is-invalid @enderror"      data-error="Please check this box to proceed." name="terms" type="checkbox"  id="flexCheckDefault"   >
                     <p class="t small">
                         Yes, I understand and agree to the
@@ -160,7 +160,7 @@
                 <input type="hidden" name="local_time" class="localtime" />
                 <div class="row justify-content-center">
                     <div class="col-lg-6 d-flex justify-content-center">
-                        <button type="submit" class="btn btn-sm btn-primary btn-fit btn-fit-sm-full mb-5">Submit</button>
+                        <button type="submit" class="btn btn-sm btn-primary btn-fit btn-fit-sm-full mb-3">Submit</button>
                     </div>
                 </div>
             </form>

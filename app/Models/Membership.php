@@ -25,6 +25,7 @@ class Membership extends Model
         'invoicing',
         'multi_device_support',
         'secure_environment',
+        'free_data_migration',
         'multi_currency_support',
     ];
 }

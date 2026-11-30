@@ -19,13 +19,29 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 
 <style>
 .tracking-card {
-    border: 1px solid #dbe4ff;
-    border-radius: 10px;
-    padding: 16px;
-    background: #fbfdff;
+    border: 0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: var(--ds-bg-soft, #F5F6FA);
 }
 
+/* The form sits straight on the panel (no white box of its own). */
+.tracking-card .login-box {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+}
+
+/* Client, Application and the buttons on one line (two lines on tablets, stacked on phones),
+   so the status flow below is visible without scrolling. */
+.tracking-filters { --bs-gutter-x: 16px; --bs-gutter-y: 10px; }
 .tracking-label {
+    display: block;
+    margin-bottom: 4px;
     font-weight: 600;
     color: #2f4f8f;
 }
@@ -33,14 +49,17 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 .tracking-hint {
     font-size: 12px;
     color: #6c757d;
-    margin-top: 6px;
+    margin-top: 4px;
 }
 
 .tracking-action-row {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     justify-content: center;
     flex-wrap: wrap;
+}
+@media (min-width: 1200px) {
+    .tracking-action-row { justify-content: flex-start; align-items: flex-start; padding-top: 28px; }
 }
 
 .tracking-action-btn.active {
@@ -162,13 +181,11 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                 <div class="col tracking-card">
                     <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('admin_new_invoice_post') }}" onsubmit="document.getElementById('invoice_submit').setAttribute('disabled','true');">
                         @csrf
-                        <div class="row">
-                            <h3 style="font-weight: 400!important;padding-bottom:15px;" class="text-primary text-center flex-grow-1 text-center m-0">Application Tracking</h3>
-                            <div class="col-md-3 p-1">
-                                <label class="tracking-label">Select Client<span class="text-danger" style="font-size: 18px;">*</span></label>
-                            </div>
-                            <div class="col-md-7 p-1">
-                                <select name="client_id" id="client" required class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
+                        {{-- The page title above already says "Application Tracking". --}}
+                        <div class="row tracking-filters">
+                            <div class="col-12 col-md-6 col-xl">
+                                <label class="tracking-label" for="client">Select Client<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <select name="client_id" id="client" required class="form-control form-select @error('client') is-invalid @enderror">
                                     <option value="">Select Client</option>
                                     {{-- Options will be loaded via AJAX --}}
                                 </select>
@@ -180,11 +197,9 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                 @enderror
                             </div>
                             <!-- APPLICATION DROPDOWN -->
-                            <div class="col-md-3 p-1">
-                                <label class="tracking-label">Select Application<span class="text-danger" style="font-size: 18px;">*</span></label>
-                            </div>
-                            <div class="col-md-7 p-1">
-                                <select name="application" id="application" required class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
+                            <div class="col-12 col-md-6 col-xl">
+                                <label class="tracking-label" for="application">Select Application<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <select name="application" id="application" required class="form-control form-select @error('client') is-invalid @enderror">
                                     <option value="">Select Application</option>
                                 </select>
                                 <div class="tracking-hint">All applications related to the selected client are listed here.</div>
@@ -194,23 +209,17 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                     </span>
                                 @enderror
                             </div>
-                            
-                            <div class="col-md-3 p-1">
-                            </div>
-                            <div class="col-md-12 p-3 text-center tracking-action-row">
+                            <div class="col-12 col-xl-auto tracking-action-row">
                                 <button type="button" id="view_status" class="btn btn-outline-primary tracking-action-btn" onclick="viewChart(); verifyDropDowns();">View Status</button>
                                 <button type="button" id="download_status" class="btn btn-outline-primary tracking-action-btn" onclick="downloadStatus(); verifyDropDowns();">Download Status</button>
                                 <button type="button" id="view_report" class="btn btn-outline-primary tracking-action-btn" onclick="viewReport(); verifyDropDowns();">View Table</button>
                             </div>
-                            
                         </div>
                     </form>
                 </div>
-                <br>
                 <center>
-                    <h4 style="color:#0D6EFD" class=" text-center flex-grow-1 text-center m-0" id="tracking_id"></h4>
+                    <h4 style="color:#0D6EFD" class=" text-center flex-grow-1 text-center m-0 mt-3" id="tracking_id"></h4>
                 </center>
-                <br>
                 <div class="table-wrapper" id="report_section" style="display: none;">
                     <table class="table table-hover table-bordered fl-table" id="clientTable">
                         <thead>

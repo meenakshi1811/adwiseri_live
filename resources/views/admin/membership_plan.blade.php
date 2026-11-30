@@ -99,6 +99,12 @@
                                     {{ $plan->secure_environment }}
                                 </div>
                                 <div class="col-6 border p-2">
+                                    <label style="font-weight:550;">Free Data Migration</label>
+                                </div>
+                                <div class="col-6 border p-2">
+                                    {{ $plan->free_data_migration ?? 'No' }}
+                                </div>
+                                <div class="col-6 border p-2">
                                     <label style="font-weight:550;">Multi Currency Support</label>
                                 </div>
                                 <div class="col-6 border p-2">
@@ -201,6 +207,13 @@
                             <option value="">Select Secure Environment</option>
                             <option {{ ($plan->secure_environment == "Yes") ? 'selected' : '' }} value="Yes">Yes</option>
                             <option {{ ($plan->secure_environment == "No") ? 'selected' : '' }} value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <select name="free_data_migration" required class="form-control form-select" aria-label="Free Data Migration">
+                            <option value="">Select Free Data Migration</option>
+                            <option {{ ($plan->free_data_migration == "Yes") ? 'selected' : '' }} value="Yes">Yes</option>
+                            <option {{ ($plan->free_data_migration != "Yes") ? 'selected' : '' }} value="No">No</option>
                         </select>
                     </div>
                     <div class="mb-4">

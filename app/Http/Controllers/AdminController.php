@@ -3370,6 +3370,7 @@ class AdminController extends Controller
             $data->multi_device_support = $request['multi_device_support'];
             $data->secure_environment = $request['secure_environment'];
             $data->multi_currency_support = $request['multi_currency_support'];
+            $data->free_data_migration = $request['free_data_migration'] === 'Yes' ? 'Yes' : 'No';
             // print_r($requet->$data);
             // die();
             $data->save();
@@ -3401,6 +3402,7 @@ class AdminController extends Controller
                     'multi_device_support' => 'required|string|max:255',
                     'secure_environment' => 'required|string|max:255',
                     'multi_currency_support' => 'required|string|max:255',
+                    'free_data_migration' => 'nullable|in:Yes,No',
                 ]
             );
             $data->plan_name = $request['plan_name'];
@@ -3418,6 +3420,7 @@ class AdminController extends Controller
             $data->multi_device_support = $request['multi_device_support'];
             $data->secure_environment = $request['secure_environment'];
             $data->multi_currency_support = $request['multi_currency_support'];
+            $data->free_data_migration = $request['free_data_migration'] === 'Yes' ? 'Yes' : 'No';
             // print_r($requet->$data);
             // die();
             $data->save();

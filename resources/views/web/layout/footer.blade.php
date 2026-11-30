@@ -16,7 +16,7 @@
             <svg class="icon"><use href="#i-headset"/></svg>
             <div>
               <b>Our Support team is available:</b>
-              <span>Monday – Friday, 10am – 6pm GMT</span>
+              <span>Monday – Friday, 8am – 6pm GMT</span>
               <span>Email Us: <a href="mailto:{{ $footerEmail }}">{{ $footerEmail }}</a></span>
             </div>
           </div>

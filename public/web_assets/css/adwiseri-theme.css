@@ -838,3 +838,207 @@ button.dt-button:hover { border-color: rgba(105, 94, 238, .45) !important; color
   .dash-layout-marquee .dash-marquee-item { flex-basis: 100%; }
   .dashboard-box .dash-main-col .dash-charts-row.dash-layout-grid_2 { grid-template-columns: 1fr; }
 }
+
+/* =========================================================================
+   Dashboard (subscriber + admin): one layer of white cards on the grey page,
+   sized to the browser window (dashboard-charts.js sets the column heights).
+   ========================================================================= */
+:root {
+  --dash-card-bg: #FFFFFF;
+  --dash-card-radius: 14px;
+  --dash-card-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 2px 8px rgba(16, 24, 40, .06);
+  --dash-gap: 14px;
+  --dash-side-w: clamp(205px, 14.5vw, 270px);
+}
+
+/* Organisation logo + name in the top bar (was a strip of its own above it) */
+.app-topbar .app-topbar-org {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 260px; height: 38px;
+  padding: 0 12px; margin-right: 6px; border-radius: 999px; vertical-align: middle;
+  background: rgba(255, 255, 255, .14); color: #fff; font-family: var(--ds-font-head); font-weight: 700; font-size: 14px;
+}
+.app-topbar .app-topbar-org img { height: 24px; width: auto; max-width: 70px; object-fit: contain; border-radius: 4px; background: #fff; padding: 1px; }
+.app-topbar .app-topbar-org-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 991.98px) { .app-topbar .app-topbar-org { max-width: 100%; margin: 0 0 8px; } }
+
+/* Module menu compacted to fit the window (app-sidebar-fit.js) */
+.dash-box.is-fitted > .sidebar-menu-item,
+.dash-box.is-fitted > a.sidebar-menu-item {
+  height: var(--menu-item-h); min-height: 0; padding-top: 0 !important; padding-bottom: 0 !important;
+  margin-bottom: 3px !important; box-sizing: content-box;
+}
+.dash-box.is-fitted .sidebar-menu-icon {
+  width: min(30px, calc(var(--menu-item-h) - 6px)) !important;
+  height: min(30px, calc(var(--menu-item-h) - 6px)) !important;
+}
+
+@media (min-width: 992px) {
+  .dashboard-box .client-row.dashboard-equal-cols {
+    display: grid !important;
+    /* Menu and Recent Activities share one width; the centre (headers + charts) takes the rest. */
+    grid-template-columns: var(--dash-side-w) minmax(0, 1fr) var(--dash-side-w);
+    gap: var(--dash-gap);
+    align-items: stretch;
+    margin: 0 !important;
+    --bs-gutter-x: 0;
+  }
+  .dashboard-box .client-row.dashboard-equal-cols > .column-dashbox,
+  .dashboard-box .client-row.dashboard-equal-cols > .dash-main-col,
+  .dashboard-box .client-row.dashboard-equal-cols > .activity-box {
+    width: auto !important; max-width: none !important; flex: none !important;
+    margin: 0 !important; padding: 0 !important; min-width: 0;
+  }
+
+  /* Menu card */
+  .dashboard-box .client-row.dashboard-equal-cols > .column-dashbox > .dash-box {
+    height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
+  }
+
+  /* Centre column: stats card on top, charts fill the rest */
+  .dashboard-box .client-row.dashboard-equal-cols > .dash-main-col {
+    display: flex !important; flex-direction: column; gap: var(--dash-gap);
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+  }
+  .dashboard-box .client-row.dashboard-equal-cols > .dash-main-col > .data-box { margin: 0 !important; }
+  .dashboard-box .client-row.dashboard-equal-cols > .dash-main-col > .dash-charts-row { margin: 0 !important; }
+}
+
+/* Cards: menu, stats, each chart, activities. White on the grey page, no outlines */
+.dashboard-box .client-row.dashboard-equal-cols > .column-dashbox > .dash-box,
+.dashboard-box .client-row.dashboard-equal-cols > .dash-main-col > .data-box,
+.dashboard-box .client-row.dashboard-equal-cols .dash-charts-row .dash-chart-panel,
+.dashboard-box .client-row.dashboard-equal-cols > .activity-box {
+  background: var(--dash-card-bg) !important;
+  border: 0 !important;
+  border-radius: var(--dash-card-radius) !important;
+  box-shadow: var(--dash-card-shadow) !important;
+}
+.dashboard-box .client-row.dashboard-equal-cols > .column-dashbox > .dash-box { padding: 10px 8px !important; }
+
+/* Stats: 10 headers, 2 rows of 5 tiles inside one card */
+.dashboard-box .client-row.dashboard-equal-cols > .dash-main-col > .data-box { padding: 12px !important; }
+.dashboard-box .client-row.dashboard-equal-cols .data-box > .dash-stat-row {
+  display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; margin: 0 !important;
+}
+@media (max-width: 575.98px) {
+  .dashboard-box .client-row.dashboard-equal-cols .data-box > .dash-stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.dashboard-box .client-row.dashboard-equal-cols .data-box > .dash-stat-row > [class*="col-"] {
+  padding: 0 !important; width: auto !important; max-width: none !important;
+}
+.dashboard-box .client-row.dashboard-equal-cols .data-box .client-box.dash-stat-card {
+  background: var(--ds-bg-soft, #F5F6FA) !important; border: 0 !important; border-radius: 10px !important;
+  color: var(--ds-ink, #1B1E3C) !important; padding: 8px 10px !important; min-height: 62px !important; gap: 4px;
+  transition: background .2s;
+}
+.dashboard-box .client-row.dashboard-equal-cols .data-box .client-box.dash-stat-card:hover { background: var(--ds-wash, #EEF1F8) !important; }
+.dashboard-box .client-row.dashboard-equal-cols .data-box .client-box .dash-stat-head > i {
+  background: var(--ds-primary, #695EEE) !important; color: #fff !important;
+  width: 24px !important; height: 24px !important; font-size: 11px !important;
+}
+.dashboard-box .client-row.dashboard-equal-cols .data-box .client-box p.dash-stat-label {
+  color: var(--ds-muted, #5B6178) !important; font-size: 12.5px !important; font-weight: 700 !important;
+}
+.dashboard-box .client-row.dashboard-equal-cols .data-box .client-box h4.dash-stat-count {
+  color: var(--ds-ink, #1B1E3C) !important; font-family: var(--ds-font-head); font-size: 15px !important; font-weight: 800 !important;
+  margin: 0 0 0 30px !important; line-height: 1.25;
+}
+/* Two-line values (AR / AP) stay compact */
+.dashboard-box .client-row.dashboard-equal-cols .data-box .client-box h4.dash-stat-count:has(br) {
+  font-size: 12.5px !important; font-weight: 700 !important;
+}
+
+/* Chart cards */
+.dashboard-box .client-row.dashboard-equal-cols .dash-charts-row { gap: var(--dash-gap); row-gap: var(--dash-gap) !important; }
+.dashboard-box .client-row.dashboard-equal-cols .dash-charts-row > [class*="col-"] { padding: 0 !important; }
+.dashboard-box .client-row.dashboard-equal-cols .dash-charts-row .dash-chart-panel { padding: 10px 12px !important; }
+.dashboard-box .client-row.dashboard-equal-cols .dash-charts-row .dash-chart-panel h5.dash-chart-title {
+  color: var(--ds-ink, #1B1E3C) !important; font-family: var(--ds-font-head); font-size: 13.5px !important; font-weight: 700 !important;
+  text-align: left !important; margin: 0 0 6px !important;
+}
+.dashboard-box .client-row.dashboard-equal-cols .dash-layout-marquee .dash-marquee-track { gap: var(--dash-gap); }
+.dashboard-box .client-row.dashboard-equal-cols .dash-layout-marquee .dash-marquee-item { flex-basis: calc(50% - (var(--dash-gap) / 2)); }
+
+/* Recent Activities card: a plain heading, the list scrolls inside the card */
+.dashboard-box .client-row.dashboard-equal-cols > .activity-box { display: flex; flex-direction: column; overflow: hidden; }
+.dashboard-box .client-row.dashboard-equal-cols > .activity-box .activebox {
+  background: transparent !important; border-radius: 0 !important; padding: 14px 16px 10px !important;
+  border-bottom: 1px solid var(--ds-border, #E2E6F0);
+}
+.dashboard-box .client-row.dashboard-equal-cols > .activity-box .activebox h4 {
+  color: var(--ds-ink, #1B1E3C) !important; text-align: left !important; font-family: var(--ds-font-head); font-size: 15px !important;
+}
+.dashboard-box .client-row.dashboard-equal-cols > .activity-box .doc-files {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 12px 14px !important; margin: 0 !important;
+}
+.dashboard-box .client-row.dashboard-equal-cols > .activity-box .p-docbox { margin-bottom: 12px; gap: 10px; }
+.dashboard-box .client-row.dashboard-equal-cols > .activity-box .doc-files p {
+  font-size: 14px !important; font-weight: 700 !important; padding: 0 !important; margin: 0; line-height: 1.35; color: var(--ds-ink, #1B1E3C);
+}
+.dashboard-box .client-row.dashboard-equal-cols > .activity-box .doc-files p span {
+  display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--ds-muted, #8A90A6);
+}
+.dashboard-box .client-row.dashboard-equal-cols > .activity-box .activity-fa-icon { background: var(--ds-wash, #EEF1F8); }
+
+/* Phones and tablets: the same cards, stacked */
+@media (max-width: 991.98px) {
+  .dashboard-box .client-row.dashboard-equal-cols > .dash-main-col > .data-box,
+  .dashboard-box .client-row.dashboard-equal-cols > .activity-box { margin-bottom: var(--dash-gap) !important; }
+  .dashboard-box .client-row.dashboard-equal-cols > .activity-box .doc-files { max-height: 420px; }
+}
+@media (min-width: 992px) {
+  /* Anything else inside the dashboard row (the admin layout puts its footer there) spans the full width */
+  .dashboard-box .client-row.dashboard-equal-cols > :not(.column-dashbox):not(.dash-main-col):not(.activity-box) { grid-column: 1 / -1; }
+}
+.dashboard-box .client-row.dashboard-equal-cols > .column-dashbox { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.dash-box.is-fitted > .sidebar-menu-item,
+.dash-box.is-fitted > a.sidebar-menu-item { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Recent Activities in the narrower side column (laptop widths): tighter so entries stay on one line */
+@media (min-width: 992px) and (max-width: 1599.98px) {
+  .dashboard-box .client-row.dashboard-equal-cols > .activity-box .activebox { padding: 12px 12px 9px !important; }
+  .dashboard-box .client-row.dashboard-equal-cols > .activity-box .doc-files { padding: 10px 10px !important; }
+  .dashboard-box .client-row.dashboard-equal-cols > .activity-box .p-docbox { gap: 8px; margin-bottom: 10px; }
+  .dashboard-box .client-row.dashboard-equal-cols > .activity-box .activity-fa-icon { width: 24px; height: 24px; font-size: 11px; }
+  .dashboard-box .client-row.dashboard-equal-cols > .activity-box .doc-files p { font-size: 12.5px !important; }
+  .dashboard-box .client-row.dashboard-equal-cols > .activity-box .doc-files p span { font-size: 11px; }
+}
+
+/* =========================================================================
+   Sections inside module pages: soft panels in the page's background colour
+   instead of white boxes with a border (subscription details, profiles, client
+   profile, application details...). Same tint as the dashboard header tiles.
+   ========================================================================= */
+:root { --section-panel-bg: var(--ds-bg-soft, #F5F6FA); --section-panel-radius: 12px; }
+
+.profile-data:not(.module-summary-box),
+.profile-pic,
+.profile-card-panel,
+.info-client,
+.docs-client,
+.message-box,
+.user-details,
+.app-detail-card,
+.app-documents-panel {
+  background: var(--section-panel-bg) !important;
+  border: 0 !important;
+  border-radius: var(--section-panel-radius) !important;
+  box-shadow: none !important;
+}
+/* The Wallet / Referrals summary stays a solid theme-colour panel, just without an outline */
+.profile-data.module-summary-box { border: 0 !important; border-radius: var(--section-panel-radius) !important; }
+
+/* Application detail cards: the header sits on the panel; a thin white line separates it */
+.app-detail-card .app-detail-card-header {
+  background: transparent !important;
+  border-bottom: 1px solid #fff !important;
+}
+
+/* Page card and module menu on every module page: white cards on the grey page, no outline
+   (same as the dashboard, which arranges its own columns above). */
+.dashboard-box .column-client,
+.dashboard-box .client-row:not(.dashboard-equal-cols) > .column-dashbox {
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: var(--dash-card-radius, 14px) !important;
+  box-shadow: var(--dash-card-shadow, 0 1px 2px rgba(16, 24, 40, .05), 0 2px 8px rgba(16, 24, 40, .06)) !important;
+}

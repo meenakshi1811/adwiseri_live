@@ -64,20 +64,7 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
 
 </style>
 
-  <div class="mainav-head" style="padding-top: 20px;">
-    {{-- <p class=" help-text"><img src="{{ asset('web_assets/images/callus.png') }}" width="15" height="15" alt="">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Helpline number <strong>+91-9137196317</strong> </p> --}}
-    {{-- <a href="{{ route('contactus') }}" class="contact-texthead"><img src="{{ asset('web_assets/images/contactus.png') }}" width="15" height="15" alt=""> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Contact Us</a> --}}
-    <div class="ms-auto px-3 mb-3">
-      @if(Auth::user()->user_type === 'admin')
-          <img class="px-3" @if($user->organization_logo != null) src="{{ asset('web_assets/users/user'.$user->id.'/'.$user->organization_logo) }}" @else src="{{ asset('web_assets/images/Style2_violet.png') }}?v=20261126" @endif height="30px;">
-      @else
-          <img class="px-3" @if($user->organization_logo != null) src="{{ asset('web_assets/users/user'.$user->id.'/'.$user->organization_logo) }}" @endif height="30px;">
-      @endif
-
-      
-      <p class="p-2 text-primary" style="display: inline;margin-left:auto;font-weight:550;">{{ $user->organization }}</p>
-    </div>
-</div>
+  {{-- The organisation's logo and name sit in the top bar (they had a 67px strip of their own above it). --}}
 <nav class="navbar navbar-expand-lg navbar-light app-topbar">
     <div class="container-fluid">
       <!-- <a class="navbar-brand text-white" href="{{ route('/') }}"><img width="50" @if($user->organization_logo != null) src="{{ asset('web_assets/users/user'.$user->id.'/'.$user->organization_logo) }}" @else src="{{ asset('web_assets/images/Style2.png') }}?v=20261126" @endif /></a> -->
@@ -103,6 +90,16 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
         </ul> --}}
         <form class="log-btn" style="width: 100%;margin:auto;">
           @if(isset($user))
+          @if($user->user_type !== 'admin' && (!empty($user->organization) || !empty($user->organization_logo)))
+          <span class="app-topbar-org" title="{{ $user->organization }}">
+            @if(!empty($user->organization_logo))
+            <img src="{{ asset('web_assets/users/user'.$user->id.'/'.$user->organization_logo) }}" alt="">
+            @endif
+            @if(!empty($user->organization))
+            <span class="app-topbar-org-name">{{ $user->organization }}</span>
+            @endif
+          </span>
+          @endif
           @include('partials.topbar_notifications')
           <a href="{{ route('userprofile') }}" class="btn btn-outline-success login-btn"><img src="{{ asset('web_assets/images/login.png') }}" width="20"
             height="20" alt=""> {{ $user->name }}</a>
@@ -119,6 +116,7 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
   </nav>
   <!---Navbar END-->
 <script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261122a" defer></script>
+<script src="{{ asset('web_assets/js/app-sidebar-fit.js') }}?v=20261130a" defer></script>
 @if($page != "index" and $page != "features" and $page != "membership" and $page != "about_adwiseri" and $page != "contact_us" and $page != "privacy_policy" and $page != "terms_conditions" and $page != "terms_use" and $page != "refund_policy")
   <div class="container-fluid dashboard-box mt-2 mb-3">
 

@@ -171,7 +171,7 @@
       <div class="tb" data-reveal><span class="bi"><svg class="icon"><use href="#i-zap"/></svg></span><span><b>Instant Activation</b><small>Start working in minutes</small></span></div>
       <div class="tb" data-reveal style="--d:.08s"><span class="bi"><svg class="icon"><use href="#i-lock"/></svg></span><span><b>Secure Data</b><small>Enterprise-grade security</small></span></div>
       <div class="tb" data-reveal style="--d:.16s"><span class="bi"><svg class="icon"><use href="#i-smile"/></svg></span><span><b>Easy to Use</b><small>One simple dashboard</small></span></div>
-      <div class="tb" data-reveal style="--d:.24s"><span class="bi"><svg class="icon"><use href="#i-headset"/></svg></span><span><b>Dedicated Support</b><small>Mon–Fri · 10am–6pm GMT</small></span></div>
+      <div class="tb" data-reveal style="--d:.24s"><span class="bi"><svg class="icon"><use href="#i-headset"/></svg></span><span><b>Dedicated Support</b><small>Mon–Fri · 8am–6pm GMT</small></span></div>
     </div>
     @endif
   </div>
@@ -428,7 +428,7 @@
     </div>
     <div class="why-grid">
       <div class="why-card" data-reveal><span class="wi"><svg class="icon"><use href="#i-shield"/></svg></span><h3>Data Security</h3><p>Enterprise-grade protection using the best in the industry tools &amp; solutions for every case, client and document.</p></div>
-      <div class="why-card" data-reveal style="--d:.08s"><span class="wi"><svg class="icon"><use href="#i-headset"/></svg></span><h3>Dedicated Support</h3><p>Our Support team is available Monday – Friday, 10am – 6pm GMT. Email us at <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>.</p></div>
+      <div class="why-card" data-reveal style="--d:.08s"><span class="wi"><svg class="icon"><use href="#i-headset"/></svg></span><h3>Dedicated Support</h3><p>Our Support team is available Monday – Friday, 8am – 6pm GMT. Email us at <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>.</p></div>
       <div class="why-card" data-reveal style="--d:.16s"><span class="wi"><svg class="icon"><use href="#i-card"/></svg></span><h3>Secure Payment System</h3><p>Built-in invoicing and secure payment collection, with multi-currency support for your international clients.</p></div>
       <div class="why-card" data-reveal style="--d:.24s"><span class="wi"><svg class="icon"><use href="#i-globe"/></svg></span><h3>Available in Multiple Regions</h3><p>Serving advisors across the USA, UK, Australia, Canada and beyond — on any device, anytime, anywhere.</p></div>
     </div>
@@ -531,6 +531,7 @@
                   'Analytics' => $plan->analytics === 'Yes',
                   'Multi-Device' => $plan->multi_device_support === 'Yes',
                   'Secure Environment' => $plan->secure_environment === 'Yes',
+                  'Free Data Migration' => ($plan->free_data_migration ?? 'No') === 'Yes',
                   'Multi-Currency' => $plan->multi_currency_support === 'Yes',
               ];
               $isCurrentPlan = isset($myplan) && $myplan && $plan->plan_name === $myplan->plan_name;
@@ -770,7 +771,7 @@
         <span class="faq2-help-ic"><svg class="icon"><use href="#i-headset"/></svg></span>
         <div>
           <h3>Still have questions?</h3>
-          <p>Our Support team is available Monday – Friday, 10am – 6pm GMT.</p>
+          <p>Our Support team is available Monday – Friday, 8am – 6pm GMT.</p>
         </div>
       </div>
       <a class="faq2-row" href="mailto:{{ $contactEmail }}">

@@ -36,7 +36,7 @@
         display: none;
     }
 </style>
-<a href="{{ $enquiryCloseUrl }}" class="btn btn-outline-primary enquiry-form-close" title="Close the form and go back"
+<a href="{{ $enquiryCloseUrl }}" data-enquiry-close class="btn btn-outline-primary enquiry-form-close" title="Close the form and go back"
     aria-label="Close the form and go back"><i class="fa-solid fa-xmark"></i><span class="enquiry-form-close-label">Close</span></a>
 <script>
     // Line the Close button up with the form card: just outside its right edge when there's room,
@@ -680,16 +680,48 @@ I agree to <a href="/privacy_policy" target="_blank">Privacy Policy</a> &amp; <a
 
 @if($enquiryCloseUrl)
 <div class="d-flex gap-2 mt-4">
-    <a href="{{ $enquiryCloseUrl }}" class="btn btn-outline-primary">Back</a>
+    <a href="{{ $enquiryCloseUrl }}" data-enquiry-close class="btn btn-outline-primary">Back</a>
     <button class="btn btn-primary flex-grow-1">{{ $isEdit ? 'Update Enquiry' : 'Submit Enquiry' }}</button>
 </div>
+{{-- Close at once: the browser starts loading the list when the pointer rests on Close/Back
+     (Chrome, Edge), and the form disappears the moment Close is clicked instead of waiting for the
+     list page to arrive. --}}
+<script type="speculationrules">
+{"prerender": [{"source": "list", "urls": [@json($enquiryCloseUrl)], "eagerness": "moderate"}]}
+</script>
+<style>
+    .enquiry-closing { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center;
+        gap: 10px; background: rgba(245, 246, 250, .92); color: #4B44C9; font-weight: 600; font-size: 16px; }
+    .enquiry-closing.is-on { display: flex; }
+    .enquiry-closing .spinner-border { width: 1.4rem; height: 1.4rem; border-width: .2em; }
+</style>
+<div class="enquiry-closing" aria-live="polite"><span class="spinner-border" role="status" aria-hidden="true"></span><span>Closing…</span></div>
 <script>
-    // Escape closes the form like a pop-up.
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && !document.querySelector('.modal.show, .swal2-container')) {
-            window.location.href = @json($enquiryCloseUrl);
-        }
-    });
+    (function () {
+        var closeUrl = @json($enquiryCloseUrl);
+        var overlay = document.querySelector('.enquiry-closing');
+        function closing() { overlay.classList.add('is-on'); }
+
+        document.querySelectorAll('[data-enquiry-close]').forEach(function (link) {
+            link.addEventListener('click', function (event) {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) {
+                    return; // opening in a new tab: this page stays as it is
+                }
+                closing();
+            });
+        });
+
+        // Escape closes the form like a pop-up.
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !document.querySelector('.modal.show, .swal2-container')) {
+                closing();
+                window.location.href = closeUrl;
+            }
+        });
+
+        // Coming back to the form with the browser's Back button: show it again.
+        window.addEventListener('pageshow', function () { overlay.classList.remove('is-on'); });
+    })();
 </script>
 @else
 <button class="btn btn-primary btn-fit btn-fit-sm-full d-block mx-auto mt-4">{{ $isEdit ? 'Update Enquiry' : 'Submit Enquiry' }}</button>

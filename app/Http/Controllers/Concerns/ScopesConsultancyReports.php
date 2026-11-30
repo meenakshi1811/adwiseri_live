@@ -6,10 +6,14 @@ use App\Models\User;
 
 trait ScopesConsultancyReports
 {
+    /**
+     * True when the report must be limited to the user's own consultancy: the account owner and their
+     * staff, on every plan. It used to require the Adwiseri / Adwiseri+ / Enterprise plan, so anyone
+     * else fell through to the admin branch and got figures across every consultancy.
+     */
     protected function hasConsultancyReportAccess(User $user): bool
     {
-        return in_array($user->membership, ['Adwiseri', 'Adwiseri+', 'Enterprise'], true)
-            && in_array($user->user_type, ['Subscriber', 'User'], true);
+        return $this->isConsultancyMember($user) && $this->consultancySubscriberId($user) !== null;
     }
 
     protected function isConsultancyMember(User $user): bool

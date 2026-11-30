@@ -75,6 +75,11 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         @else
                             <i class="fa fa-times icon-circle text-danger"></i>
                         @endif</span></li>
+                    <li><span class="plan-feat-label">Free Data Migration</span><span class="plan-feat-value">@if(($plan->free_data_migration ?? 'No') === 'Yes')
+                            <i class="fa fa-check icon-circle plan-check"></i>
+                        @else
+                            <i class="fa fa-times icon-circle text-danger"></i>
+                        @endif</span></li>
                     <li><span class="plan-feat-label">Multi-Currency Support</span><span class="plan-feat-value">@if($plan->multi_currency_support === 'Yes')
                             <i class="fa fa-check icon-circle plan-check"></i>
                         @else
@@ -131,6 +136,11 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                             <i class="fa fa-times icon-circle text-danger"></i>
                         @endif</span></li>
                     <li><span class="plan-feat-label">Secure Environment</span><span class="plan-feat-value">@if($plan->secure_environment === 'Yes')
+                            <i class="fa fa-check icon-circle plan-check"></i>
+                        @else
+                            <i class="fa fa-times icon-circle text-danger"></i>
+                        @endif</span></li>
+                    <li><span class="plan-feat-label">Free Data Migration</span><span class="plan-feat-value">@if(($plan->free_data_migration ?? 'No') === 'Yes')
                             <i class="fa fa-check icon-circle plan-check"></i>
                         @else
                             <i class="fa fa-times icon-circle text-danger"></i>

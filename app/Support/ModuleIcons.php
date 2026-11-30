@@ -13,6 +13,8 @@ class ModuleIcons
         'payments' => 'fas fa-dollar',
         'tax_collected' => 'fa-solid fa-percent',
         'users' => 'fas fa-user',
+        'leads_open' => 'fa-solid fa-filter',
+        'conversion_ratio' => 'fa-solid fa-arrow-trend-up',
         'communications' => 'fa-solid fa-comment',
         'meeting_notes' => 'fa-solid fa-comment',
         'associates' => 'fa-solid fa-handshake',

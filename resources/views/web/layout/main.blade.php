@@ -10,7 +10,8 @@
 @endif
 @if($usesPublicHeader)
 {{-- Keeps every public page clear of the fixed header (the homepage hero handles its own offset). --}}
-<div class="site-page{{ request()->is('/') ? ' is-home' : '' }}">
+{{-- Every page except the homepage is an "info page": one content height, the same as Contact Us. --}}
+<div class="site-page{{ request()->is('/') ? ' is-home' : ' is-info' }}">
 @endif
   @yield('main-section')
 @if($usesPublicHeader)

@@ -217,6 +217,11 @@ $effectiveLimits = $effectiveLimits ?? app(\App\Services\OfferBenefitService::cl
                                         <span class="subscription-detail-value">{{ $myplan->secure_environment }}</span>
                                     </div>
                                     <div class="subscription-detail-row">
+                                        <span class="subscription-detail-label">Free Data Migration</span>
+                                        <span class="subscription-detail-separator">:</span>
+                                        <span class="subscription-detail-value">{{ $myplan->free_data_migration ?? 'No' }}</span>
+                                    </div>
+                                    <div class="subscription-detail-row">
                                         <span class="subscription-detail-label">Multi-Currency Support</span>
                                         <span class="subscription-detail-separator">:</span>
                                         <span class="subscription-detail-value">{{ $myplan->multi_currency_support }}</span>

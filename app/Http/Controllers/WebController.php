@@ -7417,9 +7417,31 @@ class WebController extends Controller
                 : 'full_access';
             $matrixRoles = $accessRightsService->buildMatrixFromAccessType($detectedAccessType, $roles);
             $presetPermissionsForJs = $accessRightsService->presetPermissionsForJs();
-            $blockedSections = app(\App\Services\SectionAccessService::class)->blockedForForm($staff);
+            $sectionAccess = app(\App\Services\SectionAccessService::class);
+            $blockedSections = $sectionAccess->blockedForForm($staff);
+
+            // Every staff member's current rights, so changing the user selection updates the form at once.
+            $rolesByUser = UserRoles::whereIn('user_id', $siteusers->pluck('id'))->get()->groupBy('user_id');
+            $staffRights = [];
+            foreach ($siteusers as $member) {
+                $memberRoles = $rolesByUser->get($member->id, collect());
+                $type = $accessRightsService->resolveAccessTypeForUser($member, $memberRoles);
+                $perms = [];
+                foreach ($accessRightsService->buildMatrixFromAccessType($type, $memberRoles) as $row) {
+                    $perms[$row['module']] = array_map('intval', array_intersect_key($row, array_flip(['read_only', 'write_only', 'update_only', 'delete_only', 'read_write_only'])));
+                }
+                $blocked = $type === 'limited_access' ? $sectionAccess->blockedForForm($member) : [];
+                $blocked = array_filter(array_map(function ($keys) {
+                    $keys = array_values(array_unique((array) $keys));
+                    sort($keys);
+                    return $keys;
+                }, $blocked));
+                ksort($blocked);
+                $staffRights[(string) $member->id] = ['access_type' => $type, 'perms' => $perms, 'blocked' => (object) $blocked];
+            }
 
             return view('web.add_user_role', compact(
+                'staffRights',
                 'blockedSections',
                 'user',
                 'page',

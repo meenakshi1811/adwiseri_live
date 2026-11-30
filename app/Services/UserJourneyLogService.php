@@ -1387,6 +1387,11 @@ class UserJourneyLogService
             return true;
         }
 
+        // The browser loading a page ahead of a likely click (e.g. the Enquiry Form's Close) is not a visit.
+        if (str_contains(strtolower((string) $request->header('Sec-Purpose', $request->header('Purpose', ''))), 'prefetch')) {
+            return true;
+        }
+
         $path = $request->path();
 
         $skipPatterns = [

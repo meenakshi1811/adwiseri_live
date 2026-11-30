@@ -7,13 +7,10 @@
             <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('check_registration') }}">
               @csrf
                 <h3 class="mb-3 text-center">Register</h3>
-                <div class="text-center mb-4">
-                  <img src="{{ asset('web_assets/images/loginimg.png') }}" width="60" height="60" class="log-img" alt="" style="margin: 0 auto;">
-                </div>
 
                 <!-- First Row -->
                 <div class="row">
-                    <div class="col-lg-6 mb-3">
+                    <div class="col-lg-6 mb-2">
                         <input name="name" minlength="3" maxlength="100" required type="text" class="form-control @error('name') is-invalid @enderror" placeholder="Name" value="{{ old('name') }}">
                         @error('name')
                             <span class="invalid-feedback" role="alert">
@@ -21,7 +18,7 @@
                             </span>
                         @enderror
                     </div>
-                    <div class="col-lg-6 mb-3">
+                    <div class="col-lg-6 mb-2">
                         <input name="phone" type="tel" class="form-control @error('phone') is-invalid @enderror" placeholder="Phone Number" value="{{ old('phone') }}" required>
                         @error('phone')
                             <span class="invalid-feedback" role="alert">
@@ -33,7 +30,7 @@
 
                 <!-- Second Row -->
                 <div class="row">
-                    <div class="col-lg-6 mb-3">
+                    <div class="col-lg-6 mb-2">
                     <input 
                         name="email"
                         type="email"
@@ -49,7 +46,7 @@
                             </span>
                         @enderror
                     </div>
-                    <div class="col-lg-6 mb-3">
+                    <div class="col-lg-6 mb-2">
                         <select id="category" name="category" class="form-control form-select @error('category') is-invalid @enderror" required>
                             <option value="">Select Category</option>
                             @foreach($subscriber_categories as $subs_category)
@@ -66,7 +63,7 @@
 
                 <!-- Other Fields -->
                 <div class="row">
-                    <div class="col-lg-6 mb-3">
+                    <div class="col-lg-6 mb-2">
                         <select id="subcategory" name="subcategory" class="form-control form-select @error('subcategory') is-invalid @enderror" required>
                           @if(old('subcategory'))
                           <option value="{{ old('subcategory') }}">{{ old('subcategory') }}</option>
@@ -80,7 +77,7 @@
                             </span>
                         @enderror
                     </div>
-                    <div class="col-lg-6 mb-3">
+                    <div class="col-lg-6 mb-2">
                         <select name="membership" class="form-select" id="membership" aria-label="Default select example" >
                             @foreach($membership as $plan)
                               @if($splan !=null)
@@ -94,7 +91,7 @@
 
 
                     </div>
-                    <div class="col-lg-6 mb-3" id="subscription_duration_row">
+                    <div class="col-lg-6 mb-2" id="subscription_duration_row">
                         <label for="duration" class="form-label mb-1">Subscription Term</label>
                         @include('partials.subscription_duration_select', [
                             'name' => 'duration',
@@ -105,7 +102,7 @@
                         <small class="text-muted">Multi-year terms include built-in savings (up to 50% on 5 years, 30% on 4 years).</small>
                     </div>
 
-                    <div class="col-lg-6 mb-3" id="other_field" style="display: none;">
+                    <div class="col-lg-6 mb-2" id="other_field" style="display: none;">
                         <input id="other" minlength="3" maxlength="100" name="other" type="text" value="{{ old('other') }}" class="form-control @error('other') is-invalid @enderror" placeholder="Enter other category">
                         @error('other')
                             <span class="invalid-feedback" role="alert">
@@ -117,7 +114,7 @@
 
                 <!-- Password Fields -->
                 <div class="row">
-                    <div class="col-lg-6 mb-3">
+                    <div class="col-lg-6 mb-2">
                         <input id="password" name="password" type="password" class="form-control @error('password') is-invalid @enderror" required placeholder="Password">
                         @error('password')
                             <span class="invalid-feedback" role="alert">
@@ -125,20 +122,20 @@
                             </span>
                         @enderror
                     </div>
-                    <div class="col-lg-6 mb-3">
+                    <div class="col-lg-6 mb-2">
                         <input id="confirm_password" name="password_confirmation" type="password" class="form-control" required placeholder="Confirm Password">
                     </div>
                 </div>
 
                 <!-- Referral and Google Recaptcha -->
                 <div class="row">
-                    <div class="col-lg-12 mb-3">
+                    <div class="col-lg-12 mb-2">
                         <input id="referral" maxlength="100" name="referral" type="text" value="{{ $referral ?? old('referral') }}" class="form-control" placeholder="Enter Referral Code">
                         <input type="hidden" name="local_time" class="localtime" />
                     </div>
 
 
-                    <div class="col-lg-12 mb-4">
+                    <div class="col-lg-12 mb-2">
                         {!! NoCaptcha::renderJs() !!}
                         {!! NoCaptcha::display() !!}
                         {{-- @error('g-recaptcha-response')
@@ -148,7 +145,7 @@
                         @enderror --}}
                     </div>
 
-                    <div class="form-check mb-4">
+                    <div class="form-check mb-3">
                         <input class="form-check-input @error('terms') is-invalid @enderror"
                                name="terms" type="checkbox"
                              data-error="Please check this box to proceed."

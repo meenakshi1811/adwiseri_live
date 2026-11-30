@@ -43,6 +43,7 @@
         </a>
 
         <nav class="site-nav" aria-label="Primary">
+          <a href="{{ $homeUrl }}" @if(request()->is('/')) class="active" aria-current="page" @endif>Home</a>
           <div class="dd" id="ucDropdown">
             <button type="button" class="dd-toggle" aria-expanded="false" aria-controls="megaMenu">Use Cases <svg class="icon"><use href="#i-chev"/></svg></button>
             <div class="mega" id="megaMenu">
@@ -105,6 +106,7 @@
         <button type="button" class="burger" style="display:grid" data-close aria-label="Close menu"><svg class="icon"><use href="#i-x"/></svg></button>
       </div>
       <nav class="drawer-body" aria-label="Mobile">
+        <a href="{{ $homeUrl }}" data-close>Home <svg class="icon"><use href="#i-arrow"/></svg></a>
         <div class="m-acc" id="mAcc">
           <button type="button" aria-expanded="false">Use Cases <svg class="icon"><use href="#i-chev"/></svg></button>
           <div class="m-acc-panel"><div>

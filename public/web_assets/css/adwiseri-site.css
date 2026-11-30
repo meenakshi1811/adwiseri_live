@@ -851,3 +851,29 @@ html{scroll-padding-top:var(--ds-header-h)}
 .ds .term-discounts-title .icon{width:16px;height:16px;color:var(--ds-primary)}
 .ds .term-discounts-marquee .marquee-track{animation-duration:28s}
 .ds .term-chip .cc{background:var(--ds-primary);color:#fff;font-size:11.5px;padding:0 8px}
+
+/* =========================================================
+   Info pages (every public page except the homepage): one content height,
+   taken from Contact Us (title card and form, 32px above and 40px below),
+   so the footer starts in the same place on each of them. Shorter pages are
+   centred in that height; longer ones (Features, About, legal) just run on.
+   ========================================================= */
+:root{--info-page-min:640px}
+.site-page.is-info{
+  display:flex;flex-direction:column;justify-content:center;
+  min-height:calc(var(--site-nav-height,76px) + var(--info-page-min));
+  padding-bottom:40px;
+}
+.site-page.is-info>*{width:100%}
+.site-page.is-info+.ds-footer-wrap{margin-top:0}
+/* Full-screen centring the pages had before: replaced by the shared height above */
+.site-page.is-info .form-page,
+.site-page.is-info .member-mainbox.page-center,
+.site-page.is-info .page-feat.page-center{min-height:0;padding-top:32px;padding-bottom:0}
+.site-page.is-info .contact-page{padding-bottom:0}
+@media (max-width:640px){
+  .site-page.is-info{min-height:0;padding-bottom:28px}
+  .site-page.is-info .form-page,
+  .site-page.is-info .member-mainbox.page-center,
+  .site-page.is-info .page-feat.page-center{padding-top:24px}
+}

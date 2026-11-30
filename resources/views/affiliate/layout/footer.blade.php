@@ -8,7 +8,7 @@
         <h4 class="fix">adwiseri</h4>
         <p class="fix">Our Support team is available <br>
         Monday - Friday, <br>
-          10am - 6pm GMT</p>
+          8am - 6pm GMT</p>
       </div>
       <div class="col-md-4 col-lg-2 mt-0 mt-md-4">
         <ul>
