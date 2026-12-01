@@ -34,6 +34,12 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
         }
     </style>
 
+    @if(empty($myplan))
+    {{-- Visitors: exactly the Price Plans section of the homepage (cards, benefits, long-term discounts). --}}
+    <main class="ds price-plans-page">
+        @include('partials.price_plans_section', ['plans' => $membership, 'priceEyebrow' => 'Price Plans', 'priceHeadingTag' => 'h1'])
+    </main>
+    @else
     <div class="container-fluid member-mainbox page-center">
         <div class="plans-section-head text-center mb-4">
             <h1>@if(isset($user) && isset($myplan)) Upgrade Plan @else Price Plans @endif</h1>
@@ -97,7 +103,10 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                     Subscribe
                 </button> --}}
 
-                <button  class="subscribe-btn" onclick="window.location.href = '{{ route('user_register_plan',$plan->plan_name) }}';">Subscribe</button>
+                {{-- Free needs no card; paid plans have no free trial and are paid at sign-up. --}}
+                @php $isFreeCta = ($plan->price_per_year + 0) == 0; @endphp
+                <button  class="subscribe-btn" onclick="window.location.href = '{{ route('user_register_plan',$plan->plan_name) }}';">{{ $isFreeCta ? 'Start free' : 'Subscribe' }}</button>
+                <p class="plan-cta-note">{{ $isFreeCta ? 'No credit card required' : 'Fixed yearly pricing · upgrade anytime' }}</p>
 
             </div>
             @elseif($plan->plan_name != 'Free')
@@ -186,6 +195,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                 @endif
               @else
                 <button  class="subscribe-btn" onclick="window.location.href = '{{ route('user_register_plan',$plan->plan_name) }}';">Subscribe</button>
+                <p class="plan-cta-note">Fixed yearly pricing · upgrade anytime</p>
               @endif
 
             </div>
@@ -193,8 +203,12 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 
             @endforeach
         </div>
+        {{-- Same plan benefits and long-term discounts as the homepage. --}}
+        <div class="ds price-plans-extras">
+            @include('partials.price_plans_extras')
+        </div>
     </div>
-
+    @endif
 
       <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
     <script>

@@ -613,7 +613,8 @@ class SubscriberFilterController extends Controller
                 $query = $query->where('subscriber_id', request()->subid);
             }
             $clientByVisaCountry = $query->whereBetween('created_at', [$startDate, $endDate])
-                ->whereNotNull('visa_country')  // Ensures visa_country is not null
+                ->whereNotNull('visa_country')->where('visa_country', '!=', '')
+                ->whereNotNull('client_id')  // same rule as Reports > Clients > By Destination (Visa) Country
                 ->groupBy('visa_country')  // Group by visa_country
                 ->select('visa_country', DB::raw('COUNT(DISTINCT client_id) as total_clients')) // Count distinct clients per visa_country
                 ->get();

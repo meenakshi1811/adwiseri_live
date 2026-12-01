@@ -1,8 +1,9 @@
 /*
- * Module menu (left sidebar of signed-in pages): when the menu is taller than the browser window,
- * its items get shorter so the whole menu fits on screen without scrolling the page. It only ever
- * shrinks the items (never below a comfortable 30px); on a tall screen nothing changes. Phones and
- * tablets (below 992px) keep the normal menu.
+ * Module menu on the DASHBOARD only: the dashboard fits the browser window, so when the menu is
+ * taller than the window its items get shorter (never below a comfortable 30px) and the whole
+ * menu fits without scrolling. On a tall screen nothing changes. Module pages keep the normal
+ * menu, which stretches to the height of the page beside it. Phones and tablets (below 992px)
+ * keep the normal menu.
  *
  * Fires "adwiseri:sidebar-fitted" on window afterwards (the dashboard sizes itself after the menu).
  */
@@ -19,7 +20,7 @@
   }
 
   function fit() {
-    var box = document.querySelector('.dashboard-box .column-dashbox .dash-box');
+    var box = document.querySelector('.dashboard-box .client-row.dashboard-equal-cols > .column-dashbox .dash-box');
     if (!box) {
       return;
     }

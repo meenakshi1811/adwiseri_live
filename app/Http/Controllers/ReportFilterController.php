@@ -129,6 +129,27 @@ class ReportFilterController extends Controller
                     return !empty($row->country_name) ? $row->country_name : "N/A";
                 })
                 ->make(true);
+        } elseif (request()->type == "destination") {
+            // Distinct clients per destination (visa) country of their applications in the selected
+            // range; the same rule as the Analytics chart and the dashboard chart, so the figures agree.
+            $query = \App\Models\Applications::query()
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->whereNotNull('visa_country')->where('visa_country', '!=', '')
+                ->whereNotNull('client_id');
+            if ($this->hasConsultancyReportAccess($user)) {
+                $query->where('subscriber_id', $this->consultancySubscriberId($user));
+            } elseif ($user->user_type !== 'admin') {
+                $query->whereRaw('1 = 0');
+            }
+            $clientsByDestination = $query
+                ->select('visa_country as country_name', DB::raw('COUNT(DISTINCT client_id) as No_of_Clients'))
+                ->groupBy('visa_country')
+                ->orderByDesc('No_of_Clients')
+                ->get();
+
+            return DataTables::of($clientsByDestination)
+                ->addIndexColumn()
+                ->make(true);
         } elseif (request()->type == "ageGroup") {
             if ($this->hasConsultancyReportAccess($user)) {
 

@@ -116,7 +116,7 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
   </nav>
   <!---Navbar END-->
 <script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261122a" defer></script>
-<script src="{{ asset('web_assets/js/app-sidebar-fit.js') }}?v=20261130a" defer></script>
+<script src="{{ asset('web_assets/js/app-sidebar-fit.js') }}?v=20261201a" defer></script>
 @if($page != "index" and $page != "features" and $page != "membership" and $page != "about_adwiseri" and $page != "contact_us" and $page != "privacy_policy" and $page != "terms_conditions" and $page != "terms_use" and $page != "refund_policy")
   <div class="container-fluid dashboard-box mt-2 mb-3">
 

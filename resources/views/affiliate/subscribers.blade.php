@@ -20,7 +20,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($subscribers as $key => $subscriber)
+                        @foreach($subscribers as $key => $subscriber)
                             <tr>
                                 <td class="p-1 text-center">{{ $key + 1 }}</td>
                                 <td class="p-1">{{ $subscriber->name }} ({{ $subscriber->id }})</td>
@@ -35,16 +35,26 @@
                                         <span class="badge bg-danger">Inactive</span>
                                     @endif
                                 </td>
-                                <td class="p-1">{{ $subscriber->created_at ? \Carbon\Carbon::parse($subscriber->created_at)->format('d-m-Y') : '' }}</td>
+                                <td class="p-1" data-order="{{ $subscriber->created_at ? \Carbon\Carbon::parse($subscriber->created_at)->timestamp : 0 }}">{{ $subscriber->created_at ? \Carbon\Carbon::parse($subscriber->created_at)->format('d-m-Y') : '' }}</td>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="p-3 text-center text-muted">No referred subscribers yet.</td>
-                            </tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 @endsection
+
+@push('other-scripts')
+<script>
+    // Show X entries, search and sorting, like the other modules' tables. Newest subscriber first.
+    jQuery(function ($) {
+        if ($.fn.DataTable) {
+            $('#affiliateSubscribersTable').DataTable({
+                order: [[7, 'desc']],
+                language: { emptyTable: 'No referred subscribers yet.' }
+            });
+        }
+    });
+</script>
+@endpush

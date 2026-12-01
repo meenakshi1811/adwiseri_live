@@ -7875,11 +7875,13 @@ class WebController extends Controller
             'totalReferrals' => $totalReferrals,
             'totalCommission' => $totalCommission,
             'wallet' => $wallet,
+            'leadStats' => app(\App\Services\AffiliateLeadService::class)->stats((int) $user->id),
             'charts' => [
-                ['id' => 'affChartPlan', 'title' => 'Subscribers by Plan', 'data' => $byPlan],
-                ['id' => 'affChartDuration', 'title' => 'Subscribers by Plan Duration', 'data' => $byDuration],
-                ['id' => 'affChartCountry', 'title' => 'Subscribers by Country', 'data' => $byCountry],
-                ['id' => 'affChartSubCategory', 'title' => 'Subscribers by Sub-Category', 'data' => $bySubCategory],
+                // Four different chart types (affiliates have no dashboard settings to choose them).
+                ['id' => 'affChartPlan', 'title' => 'Subscribers by Plan', 'data' => $byPlan, 'type' => 'line'],
+                ['id' => 'affChartDuration', 'title' => 'Subscribers by Plan Duration', 'data' => $byDuration, 'type' => 'area'],
+                ['id' => 'affChartCountry', 'title' => 'Subscribers by Country', 'data' => $byCountry, 'type' => 'bar'],
+                ['id' => 'affChartSubCategory', 'title' => 'Subscribers by Sub-Category', 'data' => $bySubCategory, 'type' => 'pie'],
             ],
         ]);
     }
@@ -10741,7 +10743,7 @@ class WebController extends Controller
             );
 
             $affiliateSchedule = [
-                'weekly' => 'every Monday at 8:00 AM (last week)',
+                'weekly' => 'every Monday at 8:00 AM',
                 'monthly' => 'on the last day of each calendar month at 11:00 PM (that month)',
                 'quarterly' => 'on the 1st of January, April, July and October at 8:00 AM (the last 3 calendar months)',
             ][$request->frequency] ?? 'on the selected schedule';

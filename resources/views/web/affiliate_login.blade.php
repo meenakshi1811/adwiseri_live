@@ -2,7 +2,23 @@
 
 @section('main-section')
    <main>
-    <div class="container form-page">
+    {{-- Same size and look as the subscriber login (auth/login): Bootstrap's normal page width, so the
+         middle third gives the same card width, and the same field, button and link styles. --}}
+    <style>
+        .site-page .container.aff-login-page { max-width: 540px; }
+        @media (min-width: 768px) { .site-page .container.aff-login-page { max-width: 720px; } }
+        @media (min-width: 992px) { .site-page .container.aff-login-page { max-width: 960px; } }
+        @media (min-width: 1200px) { .site-page .container.aff-login-page { max-width: 1140px; } }
+        @media (min-width: 1400px) { .site-page .container.aff-login-page { max-width: 1320px; } }
+        .aff-login-page .loginouter-box { padding: 24px !important; }
+        .aff-login-page #loginform { padding: 0 !important; }
+        .aff-login-page #loginform h3 { font-size: 28px !important; font-weight: 500 !important; }
+        .aff-login-page #loginform .form-control { border-radius: 10px !important; border-color: var(--ds-border, #E2E6F0) !important; }
+        .aff-login-page #loginform button[type="submit"] { font-family: var(--ds-font-head, 'Plus Jakarta Sans', sans-serif); font-size: 16px !important; font-weight: 700 !important; border-radius: 10px !important; padding: 6px 12px !important; }
+        .aff-login-page #loginform p { font-size: 16px !important; color: var(--ds-ink-2, #1E293B) !important; }
+        .aff-login-page #loginform p a { font-size: 16px !important; color: var(--ds-primary-700, #4C3BB7) !important; }
+    </style>
+    <div class="container form-page aff-login-page">
         <div class="row">
             <div class="col-lg-4"></div>
             <div class="col-lg-4 loginouter-box">
@@ -34,7 +50,7 @@
                             <input type="password" name="password" required
                                 class="form-control @error('password') is-invalid @enderror"
                                 id="affiliate-login-password" aria-describedby="passwordHelp"
-                                value="{{ old('password') }}" placeholder="password">
+                                value="{{ old('password') }}" placeholder="Password">
                             <button type="button" class="toggle-password-visibility"
                                 style="position:absolute;top:50%;right:12px;transform:translateY(-50%);border:none;background:transparent;padding:0;cursor:pointer;font-size:18px;"
                                 aria-label="Show password" data-target="affiliate-login-password">
@@ -70,9 +86,9 @@
                     {{-- w-100: full width like the main and admin login screens (the site-wide .btn rule caps it at 140px). --}}
                     <button type="submit" class="btn btn-primary form-control w-100">Login</button>
 
-                    <p class="register-button mt-3 text-center">New here? <a style="color:#695EEE" href="{{ route('Affiliates.create') }}">Register Now</a>
+                    <p class="register-button mt-3 text-center"><strong>New here?</strong> <a style="text-decoration: none;background:none;border:none;font-weight:400;" href="{{ route('Affiliates.create') }}">Register Now</a>
                     </p>
-                    <p class="text-center"><a style="color:#695EEE; text-decoration: none;background:none;border:none;font-weight:400;"
+                    <p class="text-center"><a style="text-decoration: none;background:none;border:none;font-weight:400;"
                         href="{{ route('forget_password') }}">Forgot Password?</a></p>
 
                 </form>

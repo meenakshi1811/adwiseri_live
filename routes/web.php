@@ -381,6 +381,12 @@ Route::get('/userprofile_affiliate', [App\Http\Controllers\WebController::class,
 Route::post('/update_user_affiliate', [App\Http\Controllers\WebController::class, 'update_user_affiliate'])->name('update_user_affiliate');
 Route::get('/logout_affiliate', [App\Http\Controllers\HomeController::class, 'logout_affiliate'])->name('logout_affiliate');
 Route::get('/dashboard_affiliate', [App\Http\Controllers\WebController::class, 'dashboard_affiliate'])->name('affiliate.dashboard_affiliate');
+// Affiliate portal > Leads (Enquiries); the controller checks the affiliate owns each lead.
+Route::get('/leads_affiliate', [App\Http\Controllers\AffiliateLeadController::class, 'index'])->name('affiliate_leads');
+Route::post('/leads_affiliate', [App\Http\Controllers\AffiliateLeadController::class, 'store'])->name('affiliate_leads.store');
+Route::post('/leads_affiliate/{id}/update', [App\Http\Controllers\AffiliateLeadController::class, 'update'])->name('affiliate_leads.update');
+Route::post('/leads_affiliate/{id}/follow-up', [App\Http\Controllers\AffiliateLeadController::class, 'followUp'])->name('affiliate_leads.follow_up');
+Route::post('/leads_affiliate/{id}/delete', [App\Http\Controllers\AffiliateLeadController::class, 'destroy'])->name('affiliate_leads.delete');
 Route::get('/subscribers_affiliate', [App\Http\Controllers\WebController::class, 'subscribers_affiliate'])->name('subscribers_affiliate');
 Route::get('/commissions_affiliate', [App\Http\Controllers\WebController::class, 'commissions_affiliate'])->name('commissions_affiliate');
 Route::get('/referrals_affiliate', [App\Http\Controllers\WebController::class, 'referrals'])->name('referrals_affiliate');

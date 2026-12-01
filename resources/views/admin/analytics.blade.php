@@ -1181,6 +1181,42 @@ function sanitizeAnalyticsChartConfig(config) {
             if (scale.title) {
                 scale.title.color = '#000000';
             }
+            // Solid black, semi-bold and at least 11px, so names and numbers read clearly on screen and on paper.
+            scale.ticks.font = Object.assign({}, scale.ticks.font || {}, {
+                weight: '600',
+                size: Math.max(11, (scale.ticks.font && scale.ticks.font.size) || 11)
+            });
+        });
+    }
+
+    /* Legend (country / category names) and the value labels on points and bars: black and semi-bold too. */
+    var plugins = config.options.plugins || (config.options.plugins = {});
+    if (plugins.legend && plugins.legend.display !== false) {
+        var legendLabels = plugins.legend.labels || (plugins.legend.labels = {});
+        legendLabels.color = '#000000';
+        legendLabels.font = Object.assign({}, legendLabels.font || {}, {
+            weight: '600',
+            size: Math.max(11, (legendLabels.font && legendLabels.font.size) || 11)
+        });
+        if (typeof legendLabels.generateLabels === 'function' && !legendLabels.__blackText) {
+            var makeLabels = legendLabels.generateLabels;
+            legendLabels.generateLabels = function (chart) {
+                return makeLabels(chart).map(function (item) {
+                    return Object.assign({}, item, { fontColor: '#000000', color: '#000000' });
+                });
+            };
+            legendLabels.__blackText = true;
+        }
+    }
+    if (plugins.datalabels && plugins.datalabels.display !== false) {
+        var isRadialChart = ['pie', 'doughnut', 'polarArea'].indexOf(config.type) !== -1;
+        // Values drawn on top of a coloured slice stay white; values beside points/bars turn black.
+        if (!isRadialChart || plugins.datalabels.anchor === 'end') {
+            plugins.datalabels.color = '#000000';
+        }
+        plugins.datalabels.font = Object.assign({}, plugins.datalabels.font || {}, {
+            weight: '700',
+            size: Math.max(11, (plugins.datalabels.font && plugins.datalabels.font.size) || 11)
         });
     }
 }

@@ -150,12 +150,18 @@
             <div class="col-lg-2 column-dashbox">
                 <div class="dash-box">
                     @if (isset($user))
-                            {{-- Affiliate modules: Dashboard, Subscribers, Referrals, Wallet, Commissions, Settings, Support --}}
+                            {{-- Affiliate modules: Dashboard, Leads (Enquiries), Subscribers, Referrals, Wallet, Commissions, Settings, Support --}}
                             <a href="{{ route('affiliate.dashboard_affiliate') }}" @if($page == "dashboard") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
                                 <span class="sidebar-menu-icon">
                                     <i class="fa-solid fa-house"></i>
                                 </span>
                                 Dashboard
+                            </a>
+                            <a href="{{ route('affiliate_leads') }}" @if($page == "leads") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
+                                <span class="sidebar-menu-icon">
+                                    <i class="fa-solid fa-filter"></i>
+                                </span>
+                                Leads (Enquiries)
                             </a>
                             <a href="{{ route('subscribers_affiliate') }}" @if($page == "subscribers") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
                                 <span class="sidebar-menu-icon">

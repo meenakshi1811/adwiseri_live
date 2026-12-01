@@ -332,8 +332,12 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         .tracking-summary { margin-bottom: 48px; text-align: center; }
                         .tracking-title { color: #163c76; font-size: 24px; font-weight: 700; margin: 0 0 10px; }
                         .summary-row { color: #222; font-size: 16px; font-weight: 600; margin-bottom: 8px; text-align: center; }
-                        .flow-wrapper { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; }
-                        .flow-step { display: flex; align-items: center; gap: 14px; }
+                        /* Steps sit in rows like words in a line, so a page can end only between rows:
+                           a circle (and its arrow) is never cut across two pages, in portrait or landscape. */
+                        @page { margin: 12mm; }
+                        .flow-wrapper { display: block; text-align: center; font-size: 0; }
+                        .flow-step { display: inline-flex; align-items: center; gap: 14px; margin: 7px; vertical-align: middle; font-size: 16px; break-inside: avoid; page-break-inside: avoid; }
+                        .status-circle, .tracking-summary { break-inside: avoid; page-break-inside: avoid; }
                         .flow-arrow { width: 46px; height: 24px; color: #695EEE; flex: 0 0 auto; } .flow-arrow svg { width: 100%; height: 100%; display: block; }
                         .status-circle { width: 220px; height: 220px; border-radius: 50%; border: 0; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; justify-content: center; text-align: center; box-sizing: border-box; background: linear-gradient(135deg, var(--circle-color, #695EEE), var(--circle-color-dark, #564BB0)); color: #fff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
                         .status-circle hr { width: 100%; margin: 9px 0; border-color: rgba(255,255,255,0.42); }

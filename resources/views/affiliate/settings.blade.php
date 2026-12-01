@@ -1,7 +1,9 @@
 @extends('affiliate.layout.main')
 @section('main-section')
 
-<div class="col-lg-10 userdash-client column-client">
+{{-- Same page frame as the other affiliate pages, so the title and text sizes match. --}}
+<div class="col-lg-10 column-client">
+  <div class="client-dashboard">
     <div class="client-btn d-flex mb-4">
         <h3 class="text-primary text-center flex-grow-1 m-0">Settings</h3>
     </div>
@@ -93,6 +95,7 @@
             </form>
         </div>
     </div>
+  </div>
 </div>
 
 @endsection

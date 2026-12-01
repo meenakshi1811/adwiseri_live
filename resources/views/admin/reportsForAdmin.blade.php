@@ -249,7 +249,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     onchange="onchangeClientReport(this.value,this.options[this.selectedIndex].text)">
                                     <option value="" selected>Select Attribute</option>
                                     <option value="homeCountry">By Home Country</option>
-                                    {{-- <option value="destination">By Visa Country(Destinations)</option> --}}
+                                    <option value="destination">By Destination (Visa) Country</option>
                                     <option value="ageGroup">By Age Group</option>
                                     {{-- <option value="Gender">By Gender</option> --}}
                                     <option value="appType">By Application Type</option>
@@ -3220,6 +3220,19 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
             $('#clientReportTitle1').html('Clients By Home Country');
             dataTableSettings.columns = [{
                     title: "Country Name",
+                    data: 'country_name',
+                    name: 'country_name'
+                },
+                {
+                    title: "No. of Clients",
+                    data: 'No_of_Clients',
+                    name: 'No_of_Clients'
+                }
+            ];
+        } else if (type == 'destination') {
+            $('#clientReportTitle1').html('Clients By Destination (Visa) Country');
+            dataTableSettings.columns = [{
+                    title: "Destination (Visa) Country",
                     data: 'country_name',
                     name: 'country_name'
                 },

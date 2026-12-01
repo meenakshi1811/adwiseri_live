@@ -53,7 +53,7 @@
                     </thead>
                     <tbody>
                         @php $runningTotal = 0; @endphp
-                        @forelse($commissions as $commission)
+                        @foreach($commissions as $commission)
                             @php $runningTotal += (float) $commission->amount_added; @endphp
                             <tr>
                                 <td class="p-1 text-center">{{ $commission->id }}</td>
@@ -62,13 +62,9 @@
                                 <td class="p-1">{{ $commission->user->membership ?? 'N/A' }}</td>
                                 <td class="p-1">{{ \App\Services\AffiliateCommissionLedger::earningLabel($commission->type) === \App\Services\AffiliateCommissionLedger::SIGNUP_BONUS_TYPE ? '—' : number_format((float) $commission->total_amount, 2) }}</td>
                                 <td class="p-1">{{ number_format((float) $commission->amount_added, 2) }}</td>
-                                <td class="p-1">{{ \Carbon\Carbon::parse($commission->created_at)->format('d-m-Y') }}</td>
+                                <td class="p-1" data-order="{{ \Carbon\Carbon::parse($commission->created_at)->timestamp }}">{{ \Carbon\Carbon::parse($commission->created_at)->format('d-m-Y') }}</td>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="p-3 text-center text-muted">No commissions earned yet.</td>
-                            </tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                     @if($commissions->isNotEmpty())
                         <tfoot>
@@ -84,3 +80,17 @@
         </div>
     </div>
 @endsection
+
+@push('other-scripts')
+<script>
+    // Show X entries, search and sorting, like the other modules' tables. Newest commission first.
+    jQuery(function ($) {
+        if ($.fn.DataTable) {
+            $('#affiliateCommissionsTable').DataTable({
+                order: [[0, 'desc']],
+                language: { emptyTable: 'No commissions earned yet.' }
+            });
+        }
+    });
+</script>
+@endpush

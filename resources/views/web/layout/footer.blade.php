@@ -24,10 +24,11 @@
         <div class="foot-col">
           <h4>Product</h4>
           <ul>
+            {{-- Use Cases opens the homepage's Use Cases section; Login is already at the top right. --}}
+            <li><a href="{{ request()->is('/') ? '#use-cases' : route('/') . '#use-cases' }}">Use Cases</a></li>
             <li><a href="{{ route('features') }}">Features</a></li>
             <li><a href="{{ route('membership') }}">Pricing</a></li>
             <li><a href="{{ route('get_demo') }}">Get A Demo</a></li>
-            <li><a href="{{ route('login') }}">Login</a></li>
           </ul>
         </div>
         <div class="foot-col">
