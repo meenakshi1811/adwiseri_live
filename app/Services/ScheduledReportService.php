@@ -151,7 +151,7 @@ class ScheduledReportService
                 }
 
                 if (!$skipPersistence) {
-                    $log = ReportDispatchLog::create([
+                    $log = $this->writeDispatchLog([
                         'report_setting_id' => $setting->id,
                         'user_id' => $setting->user_id,
                         'frequency' => $setting->frequency,
@@ -180,7 +180,7 @@ class ScheduledReportService
             $failedMessage = 'Report could not be sent to recipients. Please verify recipient emails and SMTP configuration.';
 
             if (!$skipPersistence) {
-                ReportDispatchLog::create([
+                $this->writeDispatchLog([
                     'report_setting_id' => $setting->id,
                     'user_id' => $setting->user_id,
                     'frequency' => $setting->frequency,
@@ -203,7 +203,7 @@ class ScheduledReportService
             return ['status' => 'failed', 'message' => $failedMessage];
         } catch (\Exception $e) {
             if (!$skipPersistence) {
-                ReportDispatchLog::create([
+                $this->writeDispatchLog([
                     'report_setting_id' => $setting->id,
                     'user_id' => $setting->user_id,
                     'frequency' => $setting->frequency,
@@ -341,40 +341,167 @@ class ScheduledReportService
         }
     }
 
+    /** Failed sends for one period are retried at most this many times, this many minutes apart. */
+    private const MAX_FAILED_ATTEMPTS = 5;
+
+    private const RETRY_AFTER_MINUTES = 15;
+
+    /**
+     * Whether a report is due now. Each frequency has a send time (in the owner's time zone):
+     * daily 08:00, weekly Monday 08:00, monthly the last day of the month 08:00 (affiliates 23:00),
+     * quarterly the first day of the quarter 08:00. A report is due from that moment until the
+     * catch-up window closes, so a missed hour (scheduler not running, server busy, a failed send)
+     * is made up on the next run instead of the period being skipped. The send log stops a period
+     * from being sent twice; failed sends are retried a few times, spaced out.
+     */
     public function shouldRunForSetting(ReportSetting $setting)
     {
-        $timezone = $this->resolveTimezone($setting);
-        $now = now($timezone);
-        $owner = User::find($setting->user_id);
-        $isAffiliateMonthly = $this->affiliateReportSettingService->isAffiliateUser($owner)
-            && $setting->frequency === 'monthly';
-
-        if ($isAffiliateMonthly) {
-            return (int) $now->day === (int) $now->daysInMonth
-                && (int) $now->format('G') === 23;
-        }
-
-        if ((int) $now->format('G') !== 8) {
+        $now = now($this->resolveTimezone($setting));
+        $moment = $this->latestScheduledMoment($setting, $now);
+        if ($moment === null) {
             return false;
         }
 
-        if ($setting->frequency === 'daily') {
-            return true;
+        $windowEnd = $setting->frequency === 'daily'
+            ? $moment->copy()->endOfDay()
+            : $moment->copy()->addDays($setting->frequency === 'weekly' ? 3 : 5);
+        if ($now->lt($moment) || $now->gt($windowEnd)) {
+            return false;
         }
 
-        if ($setting->frequency === 'weekly') {
-            return $now->dayOfWeek === Carbon::MONDAY;
+        [$startDate, $endDate] = $this->resolveDateRange($setting->frequency, $setting);
+        $periodLogs = ReportDispatchLog::where('report_setting_id', $setting->id)
+            ->where('period_start', $startDate->toDateString())
+            ->where('period_end', $endDate->toDateString())
+            ->get();
+
+        if ($periodLogs->contains('status', 'sent')) {
+            return false;
+        }
+        foreach ($periodLogs->where('status', 'failed') as $failed) {
+            if ((int) ($failed->attempts ?? 1) >= self::MAX_FAILED_ATTEMPTS) {
+                return false;
+            }
+            if ($failed->updated_at && Carbon::parse($failed->updated_at)->gt(now()->subMinutes(self::RETRY_AFTER_MINUTES))) {
+                return false;
+            }
         }
 
-        if ($setting->frequency === 'monthly') {
-            return (int) $now->day === (int) $now->daysInMonth;
+        return true;
+    }
+
+    /**
+     * The most recent send time for the setting's frequency, at or before $now (owner's time zone).
+     */
+    public function latestScheduledMoment(ReportSetting $setting, Carbon $now): ?Carbon
+    {
+        $owner = User::find($setting->user_id);
+        $hour = ($this->affiliateReportSettingService->isAffiliateUser($owner) && $setting->frequency === 'monthly') ? 23 : 8;
+
+        switch ($setting->frequency) {
+            case 'daily':
+                $moment = $now->copy()->startOfDay()->setTime($hour, 0);
+                return $now->lt($moment) ? $moment->subDay() : $moment;
+            case 'weekly':
+                $moment = $now->copy()->startOfWeek(Carbon::MONDAY)->setTime($hour, 0);
+                return $now->lt($moment) ? $moment->subWeek() : $moment;
+            case 'monthly':
+                $moment = $now->copy()->endOfMonth()->startOfDay()->setTime($hour, 0);
+                return $now->lt($moment) ? $now->copy()->startOfMonth()->subDay()->startOfDay()->setTime($hour, 0) : $moment;
+            case 'quarterly':
+                $moment = $now->copy()->startOfQuarter()->setTime($hour, 0);
+                return $now->lt($moment) ? $moment->subMonthsNoOverflow(3) : $moment;
         }
 
-        if ($setting->frequency === 'quarterly') {
-            return $now->day === 1 && in_array($now->month, [1, 4, 7, 10], true);
+        return null;
+    }
+
+    /** The next send time after $now, for the status report. */
+    public function nextScheduledMoment(ReportSetting $setting, Carbon $now): ?Carbon
+    {
+        $latest = $this->latestScheduledMoment($setting, $now);
+        if ($latest === null) {
+            return null;
+        }
+        switch ($setting->frequency) {
+            case 'daily':
+                return $latest->copy()->addDay();
+            case 'weekly':
+                return $latest->copy()->addWeek();
+            case 'monthly':
+                return $this->latestScheduledMoment($setting, $latest->copy()->addDays(2)->endOfMonth());
+            case 'quarterly':
+                return $latest->copy()->addMonthsNoOverflow(3);
         }
 
-        return false;
+        return null;
+    }
+
+    /**
+     * Logs a scheduled send that failed before it reached the mail step (report data or PDF), so the
+     * retry limit applies to it too.
+     */
+    public function recordScheduledFailure(ReportSetting $setting, string $message): void
+    {
+        [$startDate, $endDate] = $this->resolveDateRange($setting->frequency, $setting);
+        $modules = (array) $setting->modules;
+        sort($modules);
+
+        $this->writeDispatchLog([
+            'report_setting_id' => $setting->id,
+            'user_id' => $setting->user_id,
+            'frequency' => $setting->frequency,
+            'delivery_mode' => $setting->delivery_mode,
+            'modules_hash' => md5(json_encode($modules)),
+            'period_start' => $startDate->toDateString(),
+            'period_end' => $endDate->toDateString(),
+            'file_name' => null,
+            'recipients' => json_encode([]),
+            'status' => 'failed',
+            'triggered_by' => 'scheduled',
+            'error_message' => mb_substr($message, 0, 1000),
+        ]);
+        $setting->last_sent_status = 'failed';
+        $setting->last_sent_message = mb_substr($message, 0, 250);
+        $setting->save();
+    }
+
+    /**
+     * Saves the dispatch log for a report period. The table allows one row per period (setting,
+     * dates, modules, delivery mode), so a retry updates that row instead of adding one: adding one
+     * hit the unique index, and that error stopped the whole scheduled run (and, after a successful
+     * retry, left no "sent" record, so the report kept being re-sent). Failed tries are counted.
+     */
+    private function writeDispatchLog(array $values): ReportDispatchLog
+    {
+        $keys = [
+            'report_setting_id' => $values['report_setting_id'] ?? null,
+            'period_start' => $values['period_start'] ?? null,
+            'period_end' => $values['period_end'] ?? null,
+            'modules_hash' => $values['modules_hash'] ?? null,
+            'delivery_mode' => $values['delivery_mode'] ?? null,
+        ];
+        $log = ReportDispatchLog::firstOrNew($keys);
+        $wasFailed = $log->exists && $log->status === 'failed';
+        $log->fill($values);
+        static $hasAttempts = null;
+        $hasAttempts ??= Schema::hasColumn('report_dispatch_logs', 'attempts');
+        if (($values['status'] ?? null) === 'failed') {
+            if ($hasAttempts) {
+                $log->attempts = $wasFailed ? ((int) $log->attempts + 1) : 1;
+            }
+            $log->sent_at = null;
+        } elseif (($values['status'] ?? null) === 'sent') {
+            $log->error_message = $values['error_message'] ?? null;
+        }
+        $log->save();
+
+        return $log;
+    }
+
+    public function timezoneFor(ReportSetting $setting): string
+    {
+        return $this->resolveTimezone($setting);
     }
 
     private function resolveDateRange($frequency, ReportSetting $setting)

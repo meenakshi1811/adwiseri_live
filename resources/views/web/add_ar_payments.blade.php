@@ -11,7 +11,7 @@
                     </form>
                 </div>
                 <div class="col">
-                    <form id="registration_form" class="register-box login-box" method="POST"
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST"
                         action="{{ route('payment_received') }}">
                         @csrf
                         {{-- <input type="hidden" name="id" value="{{ old('id }}" /> --}}

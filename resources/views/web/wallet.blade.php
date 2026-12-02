@@ -35,7 +35,7 @@
                             <div class="detail-pair">
                                 <span class="detail-pair-label">Referral Code</span>
                                 <span class="detail-pair-sep">:</span>
-                                <span class="detail-pair-value">{{ $user->referral }}</span>
+                                <span class="detail-pair-value">{{ $subscriber->referral ?? $user->referral }}</span>
                             </div>
                         </div>
                     </div>

@@ -80,7 +80,7 @@
                     <dt>Address</dt>
                     <dd>{{ $user->address_line ?: '—' }}</dd>
                     <dt>Website</dt>
-                    <dd>@if(!empty($user->website))<a class="btn btn-link p-0 align-baseline profile-field-link" href="{{ \App\Support\BrandedMail::normalizeWebsiteUrl($user->website) }}" target="_blank" rel="noopener">{{ $user->website }}</a>@else — @endif</dd>
+                    <dd>@if(!empty($user->website))<a class="btn btn-link p-0 align-baseline profile-field-link" href="{{ \App\Support\BrandedMail::normalizeWebsiteUrl($user->website) }}" target="_blank" rel="noopener">{{ \App\Support\BrandedMail::displayWebsite($user->website) }}</a>@else — @endif</dd>
                     <dt>Postcode</dt>
                     <dd>{{ $user->pincode ?: '—' }}</dd>
                     <dt>Timezone</dt>
@@ -194,10 +194,14 @@
                             required type="text" class="form-control" id="exampleInputEmail1"
                             aria-describedby="emailHelp" placeholder="Address line">
                     </div>
+                    {{-- https:// is filled in already; type the rest (e.g. www.example.com). A pasted full address works too. --}}
                     <div class="mb-4">
-                        <input name="website" maxlength="255" value="{{ $user->website ?? '' }}"
-                            type="url" class="form-control" id="profile_website_input"
-                            aria-describedby="emailHelp" placeholder="Website (https://example.com)">
+                        <div class="input-group profile-website-group">
+                            <span class="input-group-text" id="profile_website_prefix">https://</span>
+                            <input name="website" maxlength="240" value="{{ \App\Support\BrandedMail::displayWebsite($user->website ?? '') }}"
+                                type="text" inputmode="url" autocomplete="url" class="form-control" id="profile_website_input"
+                                aria-describedby="profile_website_prefix" placeholder="Website (www.example.com)">
+                        </div>
                     </div>
                     <div class="mb-4">
                         <select name="country" id="country" required class="form-select"

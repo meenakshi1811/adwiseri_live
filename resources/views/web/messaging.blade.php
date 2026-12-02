@@ -18,9 +18,25 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 @push('css')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
+  .messaging-panel {
+    max-width: 920px;
+    margin: 16px auto 0;
+    padding: 20px 26px 22px;
+    background: var(--section-panel-bg, var(--ds-bg-soft, #F5F6FA));
+    border: 0;
+    border-radius: 14px;
+  }
   #message_form {
     border: none !important;
-    padding: 0.75rem;
+    padding: 0;
+    background: transparent !important;
+  }
+  #message_form .form-select,
+  #message_form .form-control:not(#message_form) { background-color: #fff; }
+  @media (min-width: 768px) {
+    /* Labels in a fixed column, right-aligned, 14px from their field */
+    #message_form .msg-row > .msg-label { flex: 0 0 210px !important; max-width: 210px !important; text-align: right; padding-right: 14px !important; }
+    #message_form .msg-row > .msg-field { flex: 1 1 0 !important; max-width: none !important; }
   }
   #message_form .msg-row {
     display: flex;
@@ -164,8 +180,9 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                   </div>
               @include('partials.communication_tabs', ['activeTab' => 'messaging'])
 
-              <div class="col mt-3 p-2 messaging" style="border: 2px solid lightgrey; border-radius:7px;">
-                <h4 class="text-center pb-3">Send Message</h4>
+              {{-- Same soft panel and label layout as the other entry forms (no bordered box). --}}
+              <div class="col mt-3 messaging messaging-panel">
+                <h4 class="text-primary text-center pb-3">Send Message</h4>
                 @php $noMessageRecipients = $user->user_type == "Subscriber" && !($siteusers && $siteusers->count()); @endphp
                 <form id="message_form" class="form-control" method="POST" action="{{route('communicate')}}" enctype="multipart/form-data">
                     @csrf

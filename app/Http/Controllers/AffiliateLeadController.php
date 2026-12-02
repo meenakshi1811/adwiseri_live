@@ -141,6 +141,44 @@ class AffiliateLeadController extends Controller
         return redirect()->route('affiliate_leads')->with('lead_saved', 'Lead updated.');
     }
 
+    /**
+     * Quick status change from the dropdown in the Leads table (no page reload). The change is
+     * logged in the lead's follow-up history, like a status change made through Edit.
+     */
+    public function status(Request $request, $id)
+    {
+        $user = $this->portalUser();
+        if (!$user) {
+            return response()->json(['ok' => false, 'message' => 'Your session has ended. Please sign in again.'], 401);
+        }
+        $lead = $this->ownedLead($user, $id);
+        $validator = validator($request->all(), [
+            'lead_status' => ['required', 'string', Rule::in(AffiliateLeadService::STATUSES)],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['ok' => false, 'message' => 'Please choose a valid status.'], 422);
+        }
+
+        $before = $lead->lead_status ?: 'Open';
+        $after = $request->input('lead_status');
+        $entry = null;
+        if ($before !== $after) {
+            $lead->lead_status = $after;
+            $lead->last_worked_at = now();
+            $lead->save();
+            $followUp = AffiliateLeadFollowUp::create(['affiliate_lead_id' => $lead->id, 'user_id' => $user->id, 'status' => $after, 'note' => 'Status changed from ' . $before . ' to ' . $after . '.']);
+            $entry = ['status' => $after, 'note' => $followUp->note, 'at' => \Carbon\Carbon::parse($followUp->created_at)->format('d-m-Y H:i')];
+        }
+
+        return response()->json([
+            'ok' => true,
+            'lead_status' => $lead->lead_status,
+            'last_worked' => $lead->last_worked_at ? $lead->last_worked_at->format('d-m-Y H:i') : '-',
+            'history_entry' => $entry,
+            'stats' => $this->leads->stats((int) $user->id),
+        ]);
+    }
+
     public function followUp(Request $request, $id)
     {
         $user = $this->portalUser();

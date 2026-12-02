@@ -746,7 +746,10 @@
     // the screen and the charts take whatever height the stat cards leave. On a very short window
     // the charts keep a readable minimum and the page scrolls a little instead.
     var rowTop = row.getBoundingClientRect().top + (global.scrollY || global.pageYOffset || 0);
-    var target = Math.max(MIN_DASH_HEIGHT, Math.floor(global.innerHeight - rowTop - DASH_BOTTOM_SPACE));
+    // Room for the copyright line, which stays at the foot of the window.
+    var footer = document.querySelector('.last-footer');
+    var footerSpace = footer ? footer.getBoundingClientRect().height : 0;
+    var target = Math.max(MIN_DASH_HEIGHT, Math.floor(global.innerHeight - rowTop - footerSpace - DASH_BOTTOM_SPACE));
 
     fitDashCharts(mainCol, target);
 

@@ -5,7 +5,7 @@
     <div class="col-lg-10 column-client">
         <h3 class="text-primary text-center px-2">Edit Invoice <small class="text-secondary">({{ $invoice->id }})</small></h3>
         <div class="col">
-            <form class="register-box login-box" method="POST" action="{{ route('update_associate_invoice') }}" autocomplete="off">
+            <form class="register-box login-box entry-form" method="POST" action="{{ route('update_associate_invoice') }}" autocomplete="off">
                 @csrf
                 <input type="hidden" name="id" value="{{ $invoice->id }}" />
                 <div class="row">

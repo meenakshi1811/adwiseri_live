@@ -36,10 +36,23 @@
         gap: 0.6rem;
     }
 
-    /* EB Log sits at the right end of the Compose Broadcast header. */
+    /* Credits badge and EB Log sit at the right end of the Compose Broadcast header. */
+    .eb-card-header .eb-credits-badge {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.2rem 0.7rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .eb-card-header .eb-credits-badge b { font-weight: 800; }
     .eb-card-header .eb-log-btn {
         /* Negative vertical margins: the button doesn't make this header taller than Delivery Details'. */
-        margin: -0.3rem 0 -0.3rem auto;
+        margin: -0.3rem 0 -0.3rem 0;
         min-height: 0;
         padding: 0.3rem 0.85rem;
         background: #fff;

@@ -40,31 +40,76 @@
             background: #f5f5f5;
         }
 
+        /* Folder tree, like Windows Explorer: each section is a folder (bold), its documents the files in it. */
         .section-block {
-            margin-bottom: 18px;
-            page-break-inside: avoid;
+            margin-bottom: 14px;
         }
 
         .section-title {
             font-weight: bold;
+            font-size: 13px;
             margin: 0 0 4px;
             text-align: left;
         }
 
-        .section-rule {
-            border: 0;
-            border-top: 1px solid #111;
-            margin: 0 0 10px;
+        .section-title img {
+            width: 16px;
+            height: 13px;
+            vertical-align: -1px;
+            margin-right: 6px;
         }
 
-        .doc-item {
-            margin: 0 0 14px 0;
+        .section-count {
+            font-weight: normal;
+            color: #555;
+            font-size: 11px;
+        }
+
+        .tree-files {
+            border-collapse: collapse;
+            margin-left: 7px;
+        }
+
+        .tree-files tr {
             page-break-inside: avoid;
         }
 
+        /* The branch column: a vertical line down the folder, with a short tick to each file. */
+        .tree-branch {
+            width: 16px;
+            padding: 0;
+            vertical-align: top;
+            border-left: 1px solid #8A90A6;
+        }
+
+        .tree-branch.is-last {
+            border-left: 0;
+        }
+
+        .tree-tick {
+            width: 13px;
+            height: 15px;
+            border-bottom: 1px solid #8A90A6;
+        }
+
+        .tree-branch.is-last .tree-tick {
+            border-left: 1px solid #8A90A6;
+        }
+
+        .tree-file {
+            padding: 2px 0 3px 4px;
+            vertical-align: top;
+        }
+
+        .tree-file img.tree-icon {
+            width: 11px;
+            height: 13px;
+            vertical-align: -2px;
+            margin-right: 6px;
+        }
+
         .doc-label {
-            font-weight: bold;
-            margin-bottom: 6px;
+            font-weight: normal;
         }
 
         .doc-preview-image {
@@ -111,21 +156,29 @@
         </tr>
     </table>
 
+    @php
+        $folderIcon = 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="13" viewBox="0 0 16 13"><polygon points="0,1 1,0 6,0 7.5,2 0,2" fill="#C98A0E"/><rect x="0" y="2" width="16" height="11" fill="#E8A317"/></svg>');
+        $fileIcon = 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" width="11" height="13" viewBox="0 0 11 13"><polygon points="0.5,0.5 7,0.5 10.5,4 10.5,12.5 0.5,12.5" fill="#FFFFFF" stroke="#4F6FC4" stroke-width="1"/><polyline points="7,0.5 7,4 10.5,4" fill="none" stroke="#4F6FC4" stroke-width="1"/><line x1="2.5" y1="7" x2="8.5" y2="7" stroke="#4F6FC4" stroke-width="1"/><line x1="2.5" y1="9.5" x2="8.5" y2="9.5" stroke="#4F6FC4" stroke-width="1"/></svg>');
+    @endphp
     @foreach ($sections as $section)
+        @php $sectionItems = array_values($section['items'] ?? []); @endphp
         <div class="section-block">
-            <div class="section-title">{{ $section['title'] }}</div>
-            <hr class="section-rule">
-
-            @foreach ($section['items'] as $item)
-                <div class="doc-item">
-                    <div class="doc-label">{{ $item['label'] }}</div>
-                    @if(($item['preview_type'] ?? null) === 'image' && !empty($item['preview_src']))
-                        <img src="{{ $item['preview_src'] }}" class="doc-preview-image" alt="{{ $item['label'] }}">
-                    @elseif(($item['preview_type'] ?? null) === 'pdf' && !empty($item['file_label']))
-                        <div class="doc-pdf-note">Uploaded file: {{ $item['file_label'] }}</div>
-                    @endif
-                </div>
-            @endforeach
+            <div class="section-title"><img src="{{ $folderIcon }}" alt="">{{ $section['title'] }} <span class="section-count">({{ count($sectionItems) }})</span></div>
+            <table class="tree-files">
+                @foreach ($sectionItems as $index => $item)
+                    <tr>
+                        <td class="tree-branch{{ $index === count($sectionItems) - 1 ? ' is-last' : '' }}"><div class="tree-tick"></div></td>
+                        <td class="tree-file">
+                            <img src="{{ $fileIcon }}" class="tree-icon" alt=""><span class="doc-label">{{ $item['label'] }}</span>
+                            @if(($item['preview_type'] ?? null) === 'image' && !empty($item['preview_src']))
+                                <img src="{{ $item['preview_src'] }}" class="doc-preview-image" alt="{{ $item['label'] }}">
+                            @elseif(($item['preview_type'] ?? null) === 'pdf' && !empty($item['file_label']))
+                                <div class="doc-pdf-note">Uploaded file: {{ $item['file_label'] }}</div>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </table>
         </div>
     @endforeach
 

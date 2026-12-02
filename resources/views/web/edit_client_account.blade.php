@@ -14,7 +14,7 @@
         </div>
 
         <div class="col">
-            <form id="client_account_form" class="register-box login-box" method="POST" action="{{ route('update_client_account', $account->id) }}">
+            <form id="client_account_form" class="register-box login-box entry-form" method="POST" action="{{ route('update_client_account', $account->id) }}">
                 @csrf
                 <input type="hidden" name="local_time" class="localtime" />
 

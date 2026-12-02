@@ -62,51 +62,57 @@ use App\Models\User;
                         @endforeach
                     <tbody>
                 </table> --}}
-                <table class="fl-table table table-hover p-0 m-0" id="userTable">
+                {{-- One row per subscriber who signed up with this referral code (purchase commission or not). --}}
+                @php
+                    $refTotalCommission = array_sum(array_column($referralRows, 'commission'));
+                    $refActive = count(array_filter($referralRows, fn ($r) => $r['status'] === 'Active'));
+                    $refStatusClass = ['Active' => 'bg-success', 'Lapsed' => 'bg-warning text-dark', 'Deactivated' => 'bg-secondary'];
+                @endphp
+                <p class="aff-ref-summary">
+                    <b>{{ number_format(count($referralRows)) }}</b> referred {{ count($referralRows) === 1 ? 'subscriber' : 'subscribers' }}
+                    &middot; <b>{{ number_format($refActive) }}</b> active
+                    &middot; <b>$ {{ number_format($refTotalCommission, 2) }}</b> commission earned
+                </p>
+                <table class="fl-table table table-hover p-0 m-0" id="affReferralsTable" width="100%">
                     <thead>
                     <tr>
                         <th class="p-1 text-center">Sr.No.</th>
-                        <th class="p-1 text-center">Referred By (ID)</th>
-                        <th class="p-1 text-center">Referred To (Sub_ID)</th>
-                        <th class="p-1 text-center">Referral Code</th>
+                        <th class="p-1 text-center">Subscriber (ID)</th>
+                        <th class="p-1 text-center">Email</th>
                         <th class="p-1 text-center">Plan_Name</th>
-                        <th class="p-1 text-center">Purchase (USD)</th>
                         <th class="p-1 text-center">DOS</th>
+                        <th class="p-1 text-center">Purchase (USD)</th>
                         <th class="p-1 text-center">Commission (USD)</th>
+                        <th class="p-1 text-center">Status</th>
                         <th class="p-1 text-center">ReferredDate</th>
                     </tr>
                     </thead>
                     <tbody>
-                    @php $totalCommission = 0; @endphp
-                    @foreach($referrals as $key => $ref)
+                    @foreach($referralRows as $i => $ref)
                     <tr>
-                        <td class="p-1 text-center">{{ $key+1 }}</td>
-                        <td class="p-1">{{ User::where('referral',$ref->referral_code)->first()->name }} ({{User::where('referral',$ref->referral_code)->first()->id}})</td>
-                        <td class="p-1">{{ $ref->user_name }} ({{$ref->userid}})</td>
-                        <td class="p-1">{{ $ref->referral_code }}</td>
-                        <td class="p-1">{{ $ref->user ? $ref->user->membership : '' }}</td>
-                        <td class="p-1">{{ $ref->total_amount }}</td>
-                        <td class="p-1">
-                            {{ $ref->user && $ref->user->membership_start_date && $ref->user->membership_expiry_date
-                                ? (\Carbon\Carbon::parse($ref->user->membership_start_date)->diffInYears(\Carbon\Carbon::parse($ref->user->membership_expiry_date)) > 0
-                                    ? \Carbon\Carbon::parse($ref->user->membership_start_date)->diffInYears(\Carbon\Carbon::parse($ref->user->membership_expiry_date)) . ' year' . (\Carbon\Carbon::parse($ref->user->membership_start_date)->diffInYears(\Carbon\Carbon::parse($ref->user->membership_expiry_date)) > 1 ? 's' : '')
-                                    : '')
-                                : '' }}
-                        </td>
-                        <td class="p-1">{{ $ref->amount_added }}</td>
-                        @php $totalCommission += $ref->amount_added; @endphp
-                        <td class="p-1">{{ \Carbon\Carbon::parse($ref->created_at)->format('d-m-Y') }}</td>
+                        <td class="p-1 text-center">{{ $i + 1 }}</td>
+                        <td class="p-1 text-center">{{ $ref['name'] }} ({{ $ref['id'] }})</td>
+                        <td class="p-1 text-center">{{ $ref['email'] }}</td>
+                        <td class="p-1 text-center">{{ $ref['plan'] }}</td>
+                        <td class="p-1 text-center">{{ $ref['years'] }}</td>
+                        <td class="p-1 text-center" data-order="{{ $ref['purchase'] }}">{{ number_format($ref['purchase'], 2) }}</td>
+                        <td class="p-1 text-center" data-order="{{ $ref['commission'] }}">{{ number_format($ref['commission'], 2) }}</td>
+                        <td class="p-1 text-center"><span class="badge {{ $refStatusClass[$ref['status']] ?? 'bg-light text-dark' }}">{{ $ref['status'] }}</span></td>
+                        <td class="p-1 text-center" data-order="{{ $ref['referred_at'] ? $ref['referred_at']->timestamp : 0 }}">{{ $ref['referred_at'] ? $ref['referred_at']->format('d-m-Y') : '-' }}</td>
                     </tr>
                     @endforeach
                     </tbody>
                     <tfoot>
                     <tr>
-                        <td colspan="7" class="p-1 text-end"><strong>Total Commission:</strong></td>
-                        <td class="p-1"><strong>{{ $totalCommission }}</strong></td>
-                        <td></td>
+                        <td colspan="6" class="p-1 text-end"><strong>Total Commission:</strong></td>
+                        <td class="p-1 text-center"><strong>{{ number_format($refTotalCommission, 2) }}</strong></td>
+                        <td colspan="2"></td>
                     </tr>
                     </tfoot>
                 </table>
+                @if(empty($referralRows))
+                    <p class="p-3 text-center text-muted m-0">No referrals yet. Share your referral link above; subscribers who sign up with it appear here.</p>
+                @endif
 
             </div>
 
@@ -130,7 +136,19 @@ use App\Models\User;
 
 
 
+    @push('css')
+    <style>
+        .aff-ref-summary { text-align: center; margin: 4px 0 10px; font-size: 14px; color: var(--ds-ink-2, #3F4463); }
+        .aff-ref-summary b { color: var(--ds-ink, #1F2240); }
+        #affReferralsTable td { vertical-align: middle; }
+    </style>
+    @endpush
     @push('other-scripts')
-        <script></script>
+        <script>
+            // Show X entries + Search, like the other module tables (newest referral first).
+            if (window.jQuery && jQuery.fn.DataTable && document.querySelectorAll('#affReferralsTable tbody tr').length) {
+                jQuery('#affReferralsTable').DataTable({ order: [[8, 'desc']], pageLength: 10 });
+            }
+        </script>
     @endpush
 @stop

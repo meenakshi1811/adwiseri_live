@@ -24,14 +24,14 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                 @else
                 <button type="button" @if($communication_roles->write_only == 1 or $communication_roles->read_write_only == 1) id="add_new_zero" @endif class="btn btn-info text-white">Add New</button>
                 @endif
-                <button type="button" id="back" class="btn btn-info text-white" style="display: none;">Back</button>
                 </div>
             </div>
             @include('partials.communication_tabs', ['activeTab' => 'meeting_notes'])
 
             <div style="display: none;" id="new_discussion" class="col">
-                <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('post_client_discussion') }}">
+                <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('post_client_discussion') }}">
                     @csrf
+                    <h4 class="text-primary text-center mb-3">Add Meeting Note</h4>
                     <input type="hidden" name="local_time" class="localtime" />
                     <div class="row">
                         <div class="col-md-4 p-1">
@@ -102,10 +102,9 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                 </span>
                             @enderror
                         </div>
-                        <div class="col-md-4 p-1">
-                         </div>
-                        <div class="col-md-8 text-left p-1">
-                            <button type="submit" class="form-control btn btn-primary" style="width: fit-content;">Submit</button>
+                        <div class="col-12 p-1 mt-2 d-flex justify-content-center gap-2">
+                            <button type="button" id="back" class="btn btn-outline-primary">Back</button>
+                            <button type="submit" class="btn btn-primary">Submit</button>
                         </div>
                     </div>
                 </form>
@@ -240,7 +239,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
         $("#add_new").click(function(){
             setCurrentCommunicationDate();
             $("#add_new").css('display','none');
-            $("#back").css('display','block');
+            $("#back").css('display','');
             $("#new_discussion").css('display','block');
             $("#discussions").css('display','none');
         });

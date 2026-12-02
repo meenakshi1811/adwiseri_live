@@ -4,7 +4,7 @@
 <div class="col-lg-10 column-client">
     <h3 class="text-primary px-2">Add Subscription</h3>
     <div class="col">
-        <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('post_membership') }}">
+        <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('post_membership') }}">
             @csrf
             <div class="row">
                 <div class="col-md-4 p-1">

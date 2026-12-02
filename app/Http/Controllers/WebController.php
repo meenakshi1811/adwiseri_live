@@ -1746,7 +1746,8 @@ class WebController extends Controller
         $data->membership_start_date = $user->membership_start_date;
         $data->membership_expiry_date = $user->membership_expiry_date;
         $data->wallet = 0;
-        $data->referral = $user->referral;
+        // Staff have no referral code of their own: they share the owner's, read from the owner.
+        $data->referral = null;
         $data->organization = $user->organization;
         $data->designation = $request['designation'];
         $data->employee_strength = $user->employee_strength;
@@ -1928,7 +1929,7 @@ class WebController extends Controller
                 $user_update->designation = $request['designation'];
                 $user_update->employee_strength = $request['employee_strength'];
                 $user_update->address_line = $request['address_line'];
-                $user_update->website = trim((string) ($request['website'] ?? ''));
+                $user_update->website = \App\Support\BrandedMail::storeWebsite($request['website'] ?? '');
                 $user_update->country = $country->country_name;
                 $user_update->state = $request['state'];
                 $user_update->city = $request['city'];
@@ -1970,7 +1971,7 @@ class WebController extends Controller
                 $user_update->designation = $request['designation'];
                 $user_update->employee_strength = $request['employee_strength'];
                 $user_update->address_line = $request['address_line'];
-                $user_update->website = trim((string) ($request['website'] ?? ''));
+                $user_update->website = \App\Support\BrandedMail::storeWebsite($request['website'] ?? '');
                 $user_update->country = $country->country_name;
                 $user_update->state = $request['state'];
                 $user_update->city = $request['city'];
@@ -2075,7 +2076,7 @@ class WebController extends Controller
                 $user_update->designation = $request['designation'];
                 $user_update->employee_strength = $request['employee_strength'];
                 $user_update->address_line = $request['address_line'];
-                $user_update->website = trim((string) ($request['website'] ?? ''));
+                $user_update->website = \App\Support\BrandedMail::storeWebsite($request['website'] ?? '');
                 $user_update->country = $country->country_name;
                 $user_update->state = $request['state'];
                 $user_update->city = $request['city'];
@@ -4068,20 +4069,12 @@ class WebController extends Controller
             return redirect()->route('login');
         }
 
-        if ($user->user_type == 'Subscriber' || $user->user_type == 'admin') {
-            $subscriber = $user;
-        } else {
-            $subscriber = User::find($user->added_by);
+        // The whole consultancy's data: only the account owner (the Subscriber login) may download it.
+        // Staff never can, whatever their access rights; the button is shown to the Subscriber only too.
+        if (!in_array($user->user_type, ['Subscriber', 'admin'], true)) {
+            return back()->with('download_error', 'Only the account owner can download all consultancy data.');
         }
-
-        if (!$subscriber) {
-            return back()->with('download_error', 'Unable to identify subscriber for export.');
-        }
-
-        $visibility = app(ApplicationVisibilityService::class);
-        if ($user->user_type === 'User' && !$visibility->hasSubscriberLevelApplicationsAccess($user)) {
-            return back()->with('download_error', 'You do not have permission to export all consultancy data.');
-        }
+        $subscriber = $user;
 
         $timestamp = now()->format('Ymd_His');
         $baseDir = storage_path('app/temp_exports/' . $subscriber->id . '_' . $timestamp);
@@ -4356,7 +4349,9 @@ class WebController extends Controller
                     ->make(true);
             }
             if ($user->type_user == 'affiliate') {
-                return view('affiliate.referrals', compact('user', 'page', 'subscriber', 'referrals'));
+                // Every referred subscriber (not only those with a purchase commission).
+                $referralRows = $this->affiliateReferralRows($subscriber);
+                return view('affiliate.referrals', compact('user', 'page', 'subscriber', 'referrals', 'referralRows'));
             } else {
                 return view('web.referrals', compact('user', 'page', 'subscriber', 'referrals'));
             }
@@ -7829,6 +7824,111 @@ class WebController extends Controller
     /**
      * Affiliate Dashboard: headline totals and charts of the subscribers the affiliate has referred.
      */
+    /**
+     * Churn ratio for an affiliate: of the subscribers they referred, the share who have left:
+     * deactivated, or past the 30-day lapse term without renewing.
+     *
+     * @return array{total: int, churned: int, ratio_label: string}
+     */
+    /**
+     * Returns fn(User): string giving a subscriber's country: the saved one, else the country of the
+     * phone number's dialling code, else 'Not set'.
+     */
+    private function subscriberCountryResolver(): \Closure
+    {
+        $isoToName = [];
+        try {
+            Countries::query()->whereNotNull('country_code')->where('country_code', '!=', '')
+                ->get(['country_code', 'country_name'])
+                ->each(function ($c) use (&$isoToName) {
+                    $iso = strtolower(trim((string) $c->country_code));
+                    $iso = $iso === 'uk' ? 'gb' : $iso;
+                    if (!isset($isoToName[$iso]) && trim((string) $c->country_name) !== '') {
+                        $isoToName[$iso] = trim((string) $c->country_name);
+                    }
+                });
+        } catch (\Throwable $e) {
+            $isoToName = [];
+        }
+
+        return function ($s) use ($isoToName) {
+            $saved = trim((string) ($s->country ?? ''));
+            if ($saved !== '') {
+                return $saved;
+            }
+            $iso = \App\Support\PhoneNumber::countryIso($s->phone ?? null);
+
+            return ($iso && isset($isoToName[$iso])) ? $isoToName[$iso] : 'Not set';
+        };
+    }
+
+    /** Plan length in whole years ("1 Year", "2 Years"), or 'Not set'. */
+    private function planYearsLabel($s): string
+    {
+        if (empty($s->membership_start_date) || empty($s->membership_expiry_date)) {
+            return 'Not set';
+        }
+        $years = max(1, (int) round(\Carbon\Carbon::parse($s->membership_start_date)->floatDiffInYears(\Carbon\Carbon::parse($s->membership_expiry_date))));
+
+        return $years . ' ' . ($years === 1 ? 'Year' : 'Years');
+    }
+
+    /**
+     * Affiliate Referrals table: one row per subscriber who signed up with the affiliate's referral
+     * code (newest first), with what they paid and the commission earned on them (purchase, renewal
+     * and sign-up bonus rows of the commission ledger).
+     */
+    private function affiliateReferralRows(User $affiliateUser): array
+    {
+        $code = (string) $affiliateUser->referral;
+        if ($code === '') {
+            return [];
+        }
+        $ledgerRows = app(\App\Services\AffiliateCommissionLedger::class)->earningsQuery($code)->get()->groupBy('userid');
+        $purchaseTypes = ['Referral Commission', \App\Services\RenewalCommissionService::TYPE];
+
+        return User::where('user_type', 'Subscriber')->where('referral_code', $code)
+            ->orderByDesc('created_at')->get()
+            ->map(function ($s) use ($ledgerRows, $purchaseTypes) {
+                $rows = $ledgerRows->get($s->id, collect());
+                $active = $s->status === 'true' || $s->status === true || (string) $s->status === '1';
+                $years = $this->planYearsLabel($s);
+
+                return [
+                    'id' => $s->id,
+                    'name' => trim((string) $s->name) !== '' ? $s->name : $s->email,
+                    'email' => $s->email,
+                    'plan' => $s->membership ?: '-',
+                    'years' => $years === 'Not set' ? '-' : $years,
+                    'purchase' => round((float) $rows->whereIn('type', $purchaseTypes)->sum('total_amount'), 2),
+                    'commission' => round((float) $rows->sum('amount_added'), 2),
+                    'status' => !$active ? 'Deactivated' : (\App\Services\SubscriptionTermPricing::isSubscriptionLapsed($s) ? 'Lapsed' : 'Active'),
+                    'referred_at' => $s->created_at ? \Carbon\Carbon::parse($s->created_at) : null,
+                ];
+            })->values()->all();
+    }
+
+    /** Whether a referred subscriber has left: deactivated, or past the 30-day lapse term. */
+    private function subscriberHasLeft($s): bool
+    {
+        $active = $s->status === 'true' || $s->status === true || (string) $s->status === '1';
+
+        return !$active || \App\Services\SubscriptionTermPricing::isSubscriptionLapsed($s);
+    }
+
+    private function affiliateChurn($subscribers): array
+    {
+        $total = $subscribers->count();
+        $churned = $subscribers->filter(fn ($s) => $this->subscriberHasLeft($s))->count();
+        $ratio = $total > 0 ? round($churned / $total * 100, 1) : 0.0;
+
+        return [
+            'total' => $total,
+            'churned' => $churned,
+            'ratio_label' => rtrim(rtrim(number_format($ratio, 1, '.', ''), '0'), '.') . '%',
+        ];
+    }
+
     public function dashboard_affiliate()
     {
         $affiliateUser = Auth::guard('affiliates')->user();
@@ -7857,15 +7957,29 @@ class WebController extends Controller
         };
 
         $byPlan = $countBy($subscribers, fn ($s) => $s->membership ?: 'Not set');
-        $byDuration = $countBy($subscribers, function ($s) {
-            if (empty($s->membership_start_date) || empty($s->membership_expiry_date)) {
-                return 'Not set';
-            }
-            $years = max(1, (int) round(\Carbon\Carbon::parse($s->membership_start_date)->floatDiffInYears(\Carbon\Carbon::parse($s->membership_expiry_date))));
-            return $years . ' ' . ($years === 1 ? 'Year' : 'Years');
-        });
-        $byCountry = $countBy($subscribers, fn ($s) => $s->country ?: 'Not set');
+        $durationLabel = fn ($s) => $this->planYearsLabel($s);
+        $byDuration = $countBy($subscribers, $durationLabel);
+        // Sign-up does not ask for a country, so most new subscribers have none saved: fall back to the
+        // country of their phone number's dialling code (+44 -> United Kingdom).
+        $countryLabel = $this->subscriberCountryResolver();
+        $byCountry = $countBy($subscribers, $countryLabel);
         $bySubCategory = $countBy($subscribers, fn ($s) => $s->sub_category ?: 'Not set');
+
+        // Right-hand panel: the 10 most recent referrals (newest sign-up first).
+        $recentReferrals = $subscribers
+            ->sortByDesc(fn ($s) => $s->created_at ?: $s->membership_start_date)
+            ->take(10)
+            ->map(function ($s) use ($durationLabel) {
+                $joined = $s->created_at ?: $s->membership_start_date;
+                $duration = $durationLabel($s);
+                return [
+                    'name' => trim((string) $s->name) !== '' ? $s->name : $s->email,
+                    'plan' => $s->membership ?: 'No plan',
+                    'years' => $duration === 'Not set' ? null : $duration,
+                    'date' => $joined ? \Carbon\Carbon::parse($joined)->format('d-m-Y') : null,
+                ];
+            })
+            ->values();
 
         return view('affiliate.dashboard_affiliate', [
             'user' => $user,
@@ -7876,6 +7990,8 @@ class WebController extends Controller
             'totalCommission' => $totalCommission,
             'wallet' => $wallet,
             'leadStats' => app(\App\Services\AffiliateLeadService::class)->stats((int) $user->id),
+            'churn' => $this->affiliateChurn($subscribers),
+            'recentReferrals' => $recentReferrals,
             'charts' => [
                 // Four different chart types (affiliates have no dashboard settings to choose them).
                 ['id' => 'affChartPlan', 'title' => 'Subscribers by Plan', 'data' => $byPlan, 'type' => 'line'],
@@ -7890,19 +8006,10 @@ class WebController extends Controller
     {
         return view('web.affiliate_forget');
     }
+    /** A new unique referral code (see ReferralCode). */
     public function get_referral()
     {
-        $ch = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        $ref = "";
-        for ($i = 0; $i < 8; $i++) {
-            $ref = $ref . $ch[rand(0, strlen($ch) - 1)];
-        }
-        $referal = User::where('referral', '=', $ref)->first();
-        if ($referal) {
-            $this->get_referral();
-        } else {
-            return $ref;
-        }
+        return \App\Support\ReferralCode::generate();
     }
     public function save_dashboard_settings(Request $request)
     {

@@ -474,7 +474,8 @@ class BrandedMail
             'organization' => $organization,
             'name' => $name !== '' ? $name : $organization,
             'address' => implode(', ', $addressParts),
-            'website' => $website,
+            // Shown as www.example.com; the link still opens https://www.example.com.
+            'website' => self::displayWebsite($website),
             'website_url' => $websiteUrl,
             'email' => $email,
             'phone' => $phone,
@@ -506,6 +507,26 @@ class BrandedMail
         }
 
         return $url;
+    }
+
+    /**
+     * A website as typed in the profile (with or without http:// or https://), stored as https://...
+     * so links always work; empty stays empty.
+     */
+    public static function storeWebsite(?string $website): string
+    {
+        $bare = self::displayWebsite($website);
+
+        return $bare === '' ? '' : 'https://' . $bare;
+    }
+
+    /** The website without http:// or https:// and without a trailing slash, for showing in footers and pages. */
+    public static function displayWebsite(?string $website): string
+    {
+        $website = trim((string) $website);
+        $website = preg_replace('#^https?://#i', '', $website);
+
+        return rtrim(trim((string) $website), '/');
     }
 
     public static function normalizeWebsiteUrl(?string $website): string

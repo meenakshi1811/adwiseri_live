@@ -53,7 +53,8 @@
                             <label style="font-weight:550;">SUB-Referral_Code</label>
                         </div>
                         <div class="col-6 p-2 border">
-                            {{ $vuser->referral }}
+                            {{-- Staff have no code of their own; they share their owner's. --}}
+                            {{ $vuser->referral ?: (!empty($vuser->added_by) ? optional(\App\Models\User::find($vuser->added_by))->referral : '') }}
                         </div>
                         <div class="col-6 p-2 border">
                             <label style="font-weight:550;">Category</label>

@@ -3,12 +3,15 @@
 @push('css')
 <style>
     /* Affiliate Dashboard: headline totals in theme colours, then four charts of referred subscribers. */
-    .aff-dash-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .aff-dash-tile { border-radius: 12px; padding: 16px; color: #fff; display: flex; align-items: center; gap: 14px; min-width: 0; }
-    .aff-dash-tile .aff-dash-icon { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .2); display: grid; place-items: center; font-size: 18px; }
+    /* Six headline tiles in one row on desktop: icon + label on top, the value below, so large amounts fit. */
+    .aff-dash-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .aff-dash-tile { border-radius: 12px; padding: 10px 12px; color: #fff; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .aff-dash-tile .aff-dash-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .aff-dash-tile .aff-dash-icon { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .2); display: grid; place-items: center; font-size: 13px; }
     .aff-dash-tile h4, .aff-dash-tile p { color: #fff !important; margin: 0; }
-    .aff-dash-tile h4 { font-size: 24px; font-weight: 800; line-height: 1.1; }
-    .aff-dash-tile p { font-size: 13px; font-weight: 700; opacity: .92; }
+    .aff-dash-tile h4 { font-size: 20px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .aff-dash-tile p { font-size: 12.5px; font-weight: 700; opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .aff-dash-tile--churn { background: #695EEE; }
     .aff-dash-tile--subscribers { background: #4C3BB7; }
     .aff-dash-tile--referrals { background: #695EEE; }
     .aff-dash-tile--commission { background: #15803D; }
@@ -24,7 +27,26 @@
     .aff-dash-chart .aff-dash-canvas { width: 100%; height: 280px; }
     /* The chart library's credits link would otherwise pick up the purple link-button style. */
     .aff-dash-chart .anychart-credits { display: none !important; }
-    @media (max-width: 1199.98px) { .aff-dash-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* Charts on the left, Recent Referrals panel on the right, as tall as the charts (its list scrolls if longer). */
+    .aff-dash-body { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 12px; align-items: stretch; }
+    .aff-recent { position: relative; min-height: 0; background: var(--section-panel-bg, var(--ds-bg-soft, #F5F6FA)); border-radius: 12px; }
+    .aff-recent-inner { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 12px 14px; }
+    .aff-recent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .aff-recent-head h5 { margin: 0; font-size: 14px !important; font-weight: 700; color: var(--ds-primary-700, #4C3BB7) !important; }
+    .aff-recent-all { font-size: 12.5px; font-weight: 600; color: var(--ds-primary, #695EEE); cursor: pointer; }
+    .aff-recent-all:hover, .aff-recent-all:focus { text-decoration: underline; filter: none; outline: none; }
+    .aff-recent-list { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .aff-recent-list li { display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; margin-bottom: 4px; background: #fff; border-radius: 8px; line-height: 1.25; }
+    .aff-recent-list li:last-child { margin-bottom: 0; }
+    .aff-recent-list strong { font-size: 13.5px; font-weight: 700; color: var(--ds-ink, #1F2240); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .aff-recent-list span { font-size: 12.5px; color: var(--ds-ink-2, #3F4463); }
+    .aff-recent-empty { margin: 8px 0 0; font-size: 13px; color: var(--ds-ink-2, #3F4463); }
+    @media (max-width: 1199.98px) {
+        .aff-dash-body { grid-template-columns: 1fr; }
+        .aff-recent-inner { position: static; }
+    }
+    @media (max-width: 1199.98px) { .aff-dash-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 767.98px) { .aff-dash-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 767.98px) { .aff-dash-charts { grid-template-columns: 1fr; } }
     @media (max-width: 479.98px) { .aff-dash-tiles { grid-template-columns: 1fr; } }
 </style>
@@ -39,39 +61,66 @@
 
             <div class="aff-dash-tiles">
                 <div class="aff-dash-tile aff-dash-tile--subscribers">
-                    <span class="aff-dash-icon"><i class="fa-solid fa-users"></i></span>
-                    <div><h4>{{ number_format($totalSubscribers) }}</h4><p>{{ $totalSubscribers === 1 ? 'Subscriber' : 'Subscribers' }}</p></div>
+                    <div class="aff-dash-head"><span class="aff-dash-icon"><i class="fa-solid fa-users"></i></span><p>{{ $totalSubscribers === 1 ? 'Subscriber' : 'Subscribers' }}</p></div>
+                    <h4>{{ number_format($totalSubscribers) }}</h4>
                 </div>
-                <div class="aff-dash-tile aff-dash-tile--referrals">
-                    <span class="aff-dash-icon"><i class="fa-solid fa-handshake"></i></span>
-                    <div><h4>{{ number_format($totalReferrals) }}</h4><p>{{ $totalReferrals === 1 ? 'Referral' : 'Referrals' }}</p></div>
+                {{-- Churn: of the subscribers referred, the share who have left (deactivated, or past the 30-day lapse term). --}}
+                <div class="aff-dash-tile aff-dash-tile--churn" title="{{ $churn['churned'] }} of {{ $churn['total'] }} referred subscribers have left (deactivated, or not renewed within the 30-day lapse term)">
+                    <div class="aff-dash-head"><span class="aff-dash-icon"><i class="fa-solid fa-person-walking-arrow-right"></i></span><p>Churn Ratio</p></div>
+                    <h4>{{ $churn['ratio_label'] }}</h4>
                 </div>
                 {{-- Leads: still in the pipeline, and the share that subscribed (matched by email). --}}
                 <div class="aff-dash-tile aff-dash-tile--leads aff-dash-tile--link" role="link" tabindex="0" data-href="{{ route('affiliate_leads') }}">
-                    <span class="aff-dash-icon"><i class="fa-solid fa-filter"></i></span>
-                    <div><h4>{{ number_format($leadStats['open']) }}</h4><p>Leads (Open)</p></div>
+                    <div class="aff-dash-head"><span class="aff-dash-icon"><i class="fa-solid fa-filter"></i></span><p>Leads (Open)</p></div>
+                    <h4>{{ number_format($leadStats['open']) }}</h4>
                 </div>
                 <div class="aff-dash-tile aff-dash-tile--conversion aff-dash-tile--link" role="link" tabindex="0" data-href="{{ route('affiliate_leads') }}">
-                    <span class="aff-dash-icon"><i class="fa-solid fa-arrow-trend-up"></i></span>
-                    <div><h4>{{ $leadStats['ratio_label'] }}</h4><p>Conversion Ratio</p></div>
+                    <div class="aff-dash-head"><span class="aff-dash-icon"><i class="fa-solid fa-arrow-trend-up"></i></span><p>Conversion Ratio</p></div>
+                    <h4>{{ $leadStats['ratio_label'] }}</h4>
                 </div>
                 <div class="aff-dash-tile aff-dash-tile--commission">
-                    <span class="aff-dash-icon"><i class="fa-solid fa-coins"></i></span>
-                    <div><h4>$ {{ number_format($totalCommission, 2) }}</h4><p>Total Commission</p></div>
+                    <div class="aff-dash-head"><span class="aff-dash-icon"><i class="fa-solid fa-coins"></i></span><p>Total Commission</p></div>
+                    <h4>$ {{ number_format($totalCommission, 2) }}</h4>
                 </div>
                 <div class="aff-dash-tile aff-dash-tile--wallet">
-                    <span class="aff-dash-icon"><i class="fa-solid fa-wallet"></i></span>
-                    <div><h4>$ {{ number_format($wallet, 2) }}</h4><p>Wallet Balance</p></div>
+                    <div class="aff-dash-head"><span class="aff-dash-icon"><i class="fa-solid fa-wallet"></i></span><p>Wallet Balance</p></div>
+                    <h4>$ {{ number_format($wallet, 2) }}</h4>
                 </div>
             </div>
 
-            <div class="aff-dash-charts">
-                @foreach($charts as $chart)
-                    <section class="aff-dash-chart" aria-label="{{ $chart['title'] }}">
-                        <h5>{{ $chart['title'] }}</h5>
-                        <div id="{{ $chart['id'] }}" class="aff-dash-canvas"></div>
-                    </section>
-                @endforeach
+            <div class="aff-dash-body">
+                <div class="aff-dash-charts">
+                    @foreach($charts as $chart)
+                        <section class="aff-dash-chart" aria-label="{{ $chart['title'] }}">
+                            <h5>{{ $chart['title'] }}</h5>
+                            <div id="{{ $chart['id'] }}" class="aff-dash-canvas"></div>
+                        </section>
+                    @endforeach
+                </div>
+
+                {{-- Last 10 referrals: name, then plan · years · sign-up date. --}}
+                <aside class="aff-recent" aria-label="Recent referrals">
+                    <div class="aff-recent-inner">
+                        <div class="aff-recent-head">
+                            <h5>Recent Referrals</h5>
+                            @if($recentReferrals->isNotEmpty())
+                                <span class="aff-recent-all aff-dash-tile--link" role="link" tabindex="0" data-href="{{ route('subscribers_affiliate') }}">View all</span>
+                            @endif
+                        </div>
+                        @if($recentReferrals->isEmpty())
+                            <p class="aff-recent-empty">No referrals yet. Subscribers who sign up with your referral code will appear here.</p>
+                        @else
+                            <ol class="aff-recent-list">
+                                @foreach($recentReferrals as $ref)
+                                    <li>
+                                        <strong>{{ $ref['name'] }}</strong>
+                                        <span>{{ implode(' - ', array_filter([$ref['plan'], $ref['years'], $ref['date']])) }}</span>
+                                    </li>
+                                @endforeach
+                            </ol>
+                        @endif
+                    </div>
+                </aside>
             </div>
         </div>
     </div>
@@ -93,36 +142,39 @@
         var drawn = [];
 
         /*
-         * Charts end level with the module menu on desktop: each chart area gets an equal share of the
-         * height left beside the menu, between 190px (still readable) and 320px.
+         * The whole dashboard fits the window on desktop, ending just above the copyright line: each
+         * chart area gets an equal share of the height left, between 120px and 520px.
          */
         function fitChartsToMenu() {
             var areas = Array.prototype.slice.call(document.querySelectorAll('.aff-dash-canvas'));
             areas.forEach(function (a) { a.style.height = ''; });
-            var menu = document.querySelector('.column-dashbox');
             var grid = document.querySelector('.aff-dash-charts');
-            if (!menu || !grid || !areas.length || window.matchMedia('(max-width: 991.98px)').matches) {
+            if (!grid || !areas.length || window.matchMedia('(max-width: 991.98px)').matches) {
                 return;
             }
-            var prev = menu.style.alignSelf;
-            menu.style.alignSelf = 'flex-start';
-            var menuBottom = menu.getBoundingClientRect().bottom;
-            menu.style.alignSelf = prev;
+            // Bottom of the space: just above the copyright line, which stays at the foot of the window.
+            var footer = document.querySelector('.last-footer');
+            var footerHeight = footer ? footer.getBoundingClientRect().height : 0;
+            var menuBottom = window.innerHeight - footerHeight - 14;
 
             var rows = Math.ceil(areas.length / 2);
-            var gridTop = grid.getBoundingClientRect().top;
+            // Where the charts start on the page (the first screen is what has to fit).
+            var gridTop = grid.getBoundingClientRect().top + window.scrollY;
             var overhead = grid.getBoundingClientRect().height - areas.reduce(function (sum, a, i) {
                 return i % 2 === 0 ? sum + a.getBoundingClientRect().height : sum;
             }, 0);
             var container = grid.closest('.client-dashboard');
-            var below = container ? (container.getBoundingClientRect().bottom - grid.getBoundingClientRect().bottom) : 0;
+            // Space under the charts row. When the Recent Referrals panel sits below the charts (narrower
+            // screens), the charts still fill the first screen and the panel follows on scroll.
+            var body = grid.closest('.aff-dash-body') || grid;
+            var below = container ? (container.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom) : 0;
             var each = Math.floor((menuBottom - gridTop - overhead - below) / rows);
-            each = Math.max(190, Math.min(320, each));
+            each = Math.max(120, Math.min(520, each));
             areas.forEach(function (a) { a.style.height = each + 'px'; });
         }
 
         // One chart per type: line, area, bar (horizontal, for long country names) and pie.
-        function buildChart(type, rows) {
+        function buildChart(type, rows, width) {
             var hasCartesian = typeof anychart.line === 'function' && typeof anychart.bar === 'function' && typeof anychart.area === 'function';
             if (type === 'pie' || !hasCartesian) {
                 var pie = anychart.pie();
@@ -143,6 +195,7 @@
                 return chart;
             }
             var series;
+            var isBar = false;
             var points = rows.map(function (r) { return { x: r.x, value: r.value }; });
             if (type === 'line') {
                 series = chart.line(points);
@@ -154,8 +207,10 @@
                 series.stroke({ color: '#695EEE', thickness: 2 });
                 series.markers().enabled(true).type('circle').size(4).fill('#695EEE').stroke('#ffffff');
             } else {
+                // Each country its own colour (rows carry a fill), with a colour key below the bars.
                 series = chart.bar(rows);
                 series.stroke(null);
+                isBar = true;
             }
             series.name('Subscribers');
             series.labels().enabled(true).format('{%Value}').fontColor('#1B1E3C').fontSize(11);
@@ -167,7 +222,22 @@
             });
             chart.xAxis().labels().fontSize(11).fontColor('#5B6178');
             chart.yGrid().enabled(true).stroke({ color: '#EEF0F6', dash: '3 3' });
-            chart.legend().enabled(false);
+            if (isBar) {
+                var legend = chart.legend();
+                // Key on the right, one country per line: on a laptop the chart is short, and a key under
+                // the bars would squeeze them flat. A long list pages inside the key.
+                legend.enabled(true).position('right').align('center').itemsLayout('vertical')
+                    .fontSize(11).fontColor('#1B1E3C').iconSize(10).itemsSpacing(2).padding([0, 0, 0, 8]).maxWidth('45%');
+                // In a narrow chart (laptop) the key already names each country, so the bars drop their own names.
+                if (width && width < 520) {
+                    chart.xAxis().labels().enabled(false);
+                }
+                legend.items(rows.map(function (r) {
+                    return { text: r.x + ' (' + r.value + ')', iconType: 'square', iconFill: r.fill, iconStroke: 'none' };
+                }));
+            } else {
+                chart.legend().enabled(false);
+            }
             return chart;
         }
 
@@ -181,7 +251,8 @@
                     var rows = Object.keys(def.data || {}).map(function (label, i) {
                         return { x: label, value: def.data[label], fill: palette[i % palette.length] };
                     });
-                    var chart = buildChart(def.type, rows);
+                    var box = document.getElementById(def.id);
+                    var chart = buildChart(def.type, rows, box ? box.clientWidth : 0);
                     chart.background().enabled(false); // the panel's colour shows through
                     chart.credits().enabled(false);
                     chart.container(def.id);

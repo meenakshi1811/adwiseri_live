@@ -85,6 +85,12 @@ $broadcastErrorMessage = session('broadcast_error');
                     <div class="eb-card-header">
                         <i class="fa-solid fa-envelope-open-text"></i>
                         Compose Broadcast
+                        {{-- Email credits left of the plan's total (this term), beside EB Log. --}}
+                        <span class="eb-credits-badge" title="Email broadcast credits left this term"
+                            aria-label="{{ number_format((int) $emailBroadcastUsage['remaining']) }} of {{ number_format((int) $emailBroadcastUsage['limit']) }} email credits left">
+                            <i class="fa-solid fa-coins" aria-hidden="true"></i>
+                            Credits: <b>{{ number_format((int) $emailBroadcastUsage['remaining']) }}</b> / {{ number_format((int) $emailBroadcastUsage['limit']) }} left
+                        </span>
                         {{-- In the header's empty right end, so it doesn't take a row above the page. --}}
                         <button type="button"
                             class="btn btn-sm eb-log-btn"

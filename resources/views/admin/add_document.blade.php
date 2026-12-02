@@ -11,7 +11,7 @@
                     </form>
                 </div>
                 <div class="col">
-                    <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('upload_document') }}" enctype="multipart/form-data">
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('upload_document') }}" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" name="id" value="{{ $document->id }}" />
                         <div class="row">
@@ -120,7 +120,7 @@
                     </form>
                 </div>
                 <div class="col">
-                    <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('upload_document') }}" enctype="multipart/form-data">
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('upload_document') }}" enctype="multipart/form-data">
                         @csrf
                         <div class="row">
                             <div class="col-md-4 p-1">

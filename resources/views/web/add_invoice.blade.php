@@ -12,7 +12,7 @@
                     </div>
                 </div>
                 <div class="col px-0">
-                    <form id="registration_form" class="register-box login-box invoice-edit-form" method="POST"
+                    <form id="registration_form" class="register-box login-box invoice-edit-form entry-form" method="POST"
                         action="{{ route('create_new_invoice') }}" onsubmit="document.getElementById('invoice_submit').setAttribute('disabled','true');">
                         @csrf
                         <input type="hidden" name="local_time" class="localtime" />

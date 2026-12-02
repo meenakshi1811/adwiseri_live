@@ -643,20 +643,6 @@ class AdminController extends Controller
     {
         // print_r($request->all());
         // exit();
-        function get_referral()
-        {
-            $ch = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-            $ref = "";
-            for ($i = 0; $i < 8; $i++) {
-                $ref = $ref . $ch[rand(0, strlen($ch) - 1)];
-            }
-            $referal = User::where('referral', '=', $ref)->first();
-            if ($referal) {
-                get_referral();
-            } else {
-                return $ref;
-            }
-        }
         $membership = Membership::where('plan_name', $request['membership'])->first();
         $validityDuration = $membership ? $membership->validity : null;
         $user = Auth::user();
@@ -752,7 +738,7 @@ class AdminController extends Controller
             $data->membership_start_date = new DateTime("now");
             $data->membership_expiry_date = (new DateTime("now"))->modify("+" .  $membership->validity . " Days");
             $data->wallet = 0;
-            $data->referral = get_referral();
+            $data->referral = \App\Support\ReferralCode::generate();
             $data->organization = $request['organization'];
             $data->designation = $request['designation'];
             $data->dob = null;
@@ -1185,7 +1171,8 @@ class AdminController extends Controller
             $data->membership_start_date = $subscriber->membership_start_date;
             $data->membership_expiry_date = $subscriber->membership_expiry_date;
             $data->wallet = $subscriber->wallet;
-            $data->referral = $subscriber->referral;
+            // Staff have no referral code of their own: they share the owner's, read from the owner.
+            $data->referral = null;
             $data->organization = $subscriber->organization;
             $data->designation = $request['designation'];
             $data->employee_strength = $subscriber->employee_strength;

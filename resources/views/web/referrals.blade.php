@@ -29,12 +29,13 @@ use App\Models\User;
                             <div class="detail-pair">
                                 <span class="detail-pair-label">Referral Code</span>
                                 <span class="detail-pair-sep">:</span>
-                                <span class="detail-pair-value">{{ $user->referral }}</span>
+                                {{-- Staff share the owner's code, so it is read from the owner (subscriber). --}}
+                                <span class="detail-pair-value">{{ $subscriber->referral ?? $user->referral }}</span>
                             </div>
                             <div class="detail-pair">
                                 <span class="detail-pair-label">Referral Link</span>
                                 <span class="detail-pair-sep">:</span>
-                                <span class="detail-pair-value">{{ route('user_register', $user->referral) }}</span>
+                                <span class="detail-pair-value">{{ route('user_register', $subscriber->referral ?? $user->referral) }}</span>
                             </div>
                         </div>
                     </div>

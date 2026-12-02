@@ -103,6 +103,41 @@
     </div>
 </div>
 
+<style>
+    /* Documents List as a folder tree (sections = folders, documents = files). */
+    .doc-tree-tools { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-bottom: 6px; font-size: 13px; color: #9AA0B4; }
+    .doc-tree-tools .btn-link { font-size: 13px; font-weight: 600; color: var(--ds-primary, #695EEE) !important; background: none !important; border: 0 !important; box-shadow: none !important; min-width: 0; height: auto; text-decoration: none; }
+    .doc-tree-tools .btn-link:hover { text-decoration: underline; }
+    .doc-tree { text-align: left; }
+    .doc-tree-folder { margin: 0 0 4px; }
+    .doc-tree-folder > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; user-select: none; color: var(--ds-ink, #1F2240); }
+    .doc-tree-folder > summary::-webkit-details-marker { display: none; }
+    .doc-tree-folder > summary:hover { background: var(--ds-bg-soft, #F5F6FA); }
+    .doc-tree-folder > summary strong { font-weight: 700; font-size: 15px; }
+    .doc-tree-chevron { font-size: 11px; width: 12px; color: #6B7185; transition: transform .15s ease; }
+    .doc-tree-folder[open] > summary .doc-tree-chevron { transform: rotate(90deg); }
+    .doc-tree-folder-icon { color: #E8A317; font-size: 17px; }
+    .doc-tree-folder-icon--open, .doc-tree-folder[open] .doc-tree-folder-icon--closed { display: none; }
+    .doc-tree-folder[open] .doc-tree-folder-icon--open { display: inline-block; }
+    .doc-tree-count { margin-left: 4px; font-size: 12px; font-weight: 600; color: #6B7185; background: var(--ds-bg-soft, #F0F1F7); border-radius: 999px; padding: 1px 8px; }
+    /* Files hang off a vertical line under the folder, each with a short branch, as in Explorer's tree. */
+    .doc-tree-files { list-style: none; margin: 0 0 6px 21px; padding: 0 0 0 18px; border-left: 1px dotted #B8BDD0; }
+    .doc-tree-files li { position: relative; display: flex; align-items: center; gap: 8px; padding: 3px 0; color: var(--ds-ink-2, #3F4463); font-size: 14px; }
+    .doc-tree-files li::before { content: ''; position: absolute; left: -18px; top: 50%; width: 12px; border-top: 1px dotted #B8BDD0; }
+    .doc-tree-files li:last-child::after { content: ''; position: absolute; left: -19px; top: calc(50% + 1px); bottom: -4px; width: 3px; background: #fff; }
+    .doc-tree-files li i { color: #5B7FD6; font-size: 14px; width: 14px; text-align: center; }
+</style>
+<script>
+    // Expand all / Collapse all in the Documents List tree.
+    document.addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-doc-tree]');
+        if (!btn) { return; }
+        var open = btn.getAttribute('data-doc-tree') === 'open';
+        var box = btn.closest('.modal-body') || document;
+        box.querySelectorAll('.doc-tree-folder').forEach(function (d) { d.open = open; });
+    });
+</script>
+
 @php
     $dcStaffMembers = ($staffMembers ?? collect())->filter();
     $dcStaffByDesignation = $dcStaffMembers->groupBy(function ($staff) {

@@ -385,7 +385,8 @@ Route::get('/dashboard_affiliate', [App\Http\Controllers\WebController::class, '
 Route::get('/leads_affiliate', [App\Http\Controllers\AffiliateLeadController::class, 'index'])->name('affiliate_leads');
 Route::post('/leads_affiliate', [App\Http\Controllers\AffiliateLeadController::class, 'store'])->name('affiliate_leads.store');
 Route::post('/leads_affiliate/{id}/update', [App\Http\Controllers\AffiliateLeadController::class, 'update'])->name('affiliate_leads.update');
-Route::post('/leads_affiliate/{id}/follow-up', [App\Http\Controllers\AffiliateLeadController::class, 'followUp'])->name('affiliate_leads.follow_up');
+Route::post('/leads_affiliate/{id}/status', [App\Http\Controllers\AffiliateLeadController::class, 'status'])->name('affiliate_leads.status');
+Route::post('/leads_affiliate/{id}/follow-up',[App\Http\Controllers\AffiliateLeadController::class, 'followUp'])->name('affiliate_leads.follow_up');
 Route::post('/leads_affiliate/{id}/delete', [App\Http\Controllers\AffiliateLeadController::class, 'destroy'])->name('affiliate_leads.delete');
 Route::get('/subscribers_affiliate', [App\Http\Controllers\WebController::class, 'subscribers_affiliate'])->name('subscribers_affiliate');
 Route::get('/commissions_affiliate', [App\Http\Controllers\WebController::class, 'commissions_affiliate'])->name('commissions_affiliate');

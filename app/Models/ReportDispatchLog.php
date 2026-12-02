@@ -23,5 +23,6 @@ class ReportDispatchLog extends Model
         'triggered_by',
         'sent_at',
         'error_message',
+        'attempts',
     ];
 }

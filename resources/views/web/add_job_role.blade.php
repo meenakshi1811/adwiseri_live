@@ -5,7 +5,7 @@
         <div class="col-lg-10 column-client">
             <h3 class="text-primary px-2">Add Job Role</h3>
             <div class="col">
-                <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('add_new_job_role') }}">
+                <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('add_new_job_role') }}">
                     @csrf
                     <input type="hidden" name="local_time" class="localtime" />
                     <div class="row">

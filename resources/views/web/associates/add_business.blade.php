@@ -5,7 +5,7 @@
     <div class="col-lg-10 column-client">
         <h3 class="text-primary text-center px-2">Add New Business Entry</h3>
         <div class="col">
-            <form class="register-box login-box" method="POST" action="{{ route('store_associate_business') }}" autocomplete="off">
+            <form class="register-box login-box entry-form" method="POST" action="{{ route('store_associate_business') }}" autocomplete="off">
                 @csrf
                 <div class="row">
                     <div class="col-md-4 p-1"><label>Select Associate<span class="text-danger" style="font-size:18px;">*</span></label></div>

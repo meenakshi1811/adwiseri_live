@@ -11,7 +11,7 @@
                     </form>
                 </div>
                 <div class="col">
-                    <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('post_app_assignment') }}" enctype="multipart/form-data">
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('post_app_assignment') }}" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" value="{{ $assignment->id }}" name="id" />
                         <div class="row">
@@ -78,7 +78,7 @@
                     </form>
                 </div>
                 <div class="col">
-                    <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('post_app_assignment') }}" enctype="multipart/form-data">
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('post_app_assignment') }}" enctype="multipart/form-data">
                         @csrf
                         <div class="row">
                             <div class="col-md-4 p-1">

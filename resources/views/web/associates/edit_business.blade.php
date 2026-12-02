@@ -5,7 +5,7 @@
     <div class="col-lg-10 column-client">
         <h3 class="text-primary text-center px-2">Edit Business Entry</h3>
         <div class="col">
-            <form class="register-box login-box" method="POST" action="{{ route('update_associate_business') }}" autocomplete="off">
+            <form class="register-box login-box entry-form" method="POST" action="{{ route('update_associate_business') }}" autocomplete="off">
                 @csrf
                 <input type="hidden" name="id" value="{{ $business->id }}" />
                 <div class="row">

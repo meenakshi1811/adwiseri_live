@@ -12,7 +12,7 @@
                     </div>
                 </div>
                 <div class="col px-0">
-                    <form id="registration_form" class="register-box login-box invoice-edit-form" method="POST" action="{{ route('admin_new_invoice_post') }}" onsubmit="document.getElementById('invoice_submit').setAttribute('disabled','true');">
+                    <form id="registration_form" class="register-box login-box invoice-edit-form entry-form" method="POST" action="{{ route('admin_new_invoice_post') }}" onsubmit="document.getElementById('invoice_submit').setAttribute('disabled','true');">
                         @csrf
                         <div class="row">
                             <div class="col-md-4 p-1">

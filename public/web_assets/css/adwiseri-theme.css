@@ -1045,3 +1045,71 @@ button.dt-button:hover { border-color: rgba(105, 94, 238, .45) !important; color
 
 /* Reassurance line under the plan buttons ("No credit card required" on Free) */
 .plan-cta-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--ds-muted, #6B7185); text-align: center; }
+
+/* =========================================================================
+   Entry forms (add / edit pages, marked .entry-form): a set width, labels close
+   to their fields, and the form on a soft panel instead of a white bordered box.
+   ========================================================================= */
+form.entry-form {
+  width: 100% !important;
+  max-width: 920px !important;
+  margin: 8px auto 16px !important;
+  padding: 20px 26px 22px !important;
+  background: var(--section-panel-bg, var(--ds-bg-soft, #F5F6FA)) !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+form.entry-form .form-control,
+form.entry-form .form-select,
+form.entry-form .iti input,
+form.entry-form textarea { background-color: #fff; }
+form.entry-form label { font-weight: 600; color: var(--ds-ink-2, #1E293B); }
+/* Labels above fields (e.g. Add Client): a small, even gap */
+form.entry-form label.form-label,
+form.entry-form .mb-3 > label { margin-bottom: 6px; }
+
+/* Labels to the left of fields: a fixed label column, right-aligned, 14px from its field */
+@media (min-width: 768px) {
+  form.entry-form .row > [class*="col-md-"]:has(> label):not(:has(input, select, textarea)) {
+    flex: 0 0 210px !important;
+    width: 210px !important;
+    max-width: 210px !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: right;
+    padding-right: 14px !important;
+    min-height: 46px;
+  }
+  form.entry-form .row > [class*="col-md-"]:has(> label):not(:has(input, select, textarea)) + [class*="col-md-"] {
+    flex: 0 0 calc(100% - 210px) !important;
+    width: calc(100% - 210px) !important;
+    max-width: calc(100% - 210px) !important;
+  }
+  form.entry-form .row > [class*="col-md-"]:has(> label):not(:has(input, select, textarea)) > label { margin: 0; }
+  /* Next to a tall text box the label lines up with its top line */
+  form.entry-form .row > [class*="col-md-"]:has(> label):not(:has(input, select, textarea)):has(+ [class*="col-md-"] textarea) { align-items: flex-start; padding-top: 10px !important; }
+}
+@media (max-width: 767.98px) {
+  form.entry-form { padding: 16px 14px !important; }
+  form.entry-form .row > [class*="col-md-"]:has(> label):not(:has(input, select, textarea)) { padding-bottom: 0 !important; }
+}
+
+/* Copyright line on signed-in pages (subscriber/staff, admin, affiliate): always visible at the foot of
+   the window, whatever the page length. The dashboards size themselves to end just above it. */
+footer.last-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  margin: 0 !important;
+  background: var(--ds-bg-soft, #F5F6FA);
+  border-top: 1px solid var(--ds-border, #E2E6F0);
+}
+footer.last-footer p { padding: 8px 0 !important; margin: 0 !important; }
+/* style.css hides sideways overflow on html and body with "hidden", which turns body into its own
+   scroll box and stops the line above sticking to the window. "clip" hides the same overflow
+   without creating a scroll box. */
+@supports (overflow-x: clip) {
+  html, body { overflow-x: clip !important; }
+}

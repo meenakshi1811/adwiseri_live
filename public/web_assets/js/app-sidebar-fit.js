@@ -39,7 +39,9 @@
     }
 
     var top = box.getBoundingClientRect().top + (global.scrollY || global.pageYOffset || 0);
-    var available = global.innerHeight - top - BOTTOM_SPACE;
+    var footer = document.querySelector('.last-footer');
+    var footerSpace = footer ? footer.getBoundingClientRect().height : 0;
+    var available = global.innerHeight - top - footerSpace - BOTTOM_SPACE;
     var natural = box.scrollHeight;
     if (natural <= available) {
       notify();

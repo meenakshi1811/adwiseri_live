@@ -8,7 +8,7 @@
             @endphp
             <h3 class="text-primary px-2">{{ $isEdit ? 'Update ADMIN User (Staff)' : 'Add ADMIN User (Staff)' }}</h3>
             <div class="col">
-                <form id="registration_form" class="register-box login-box" method="POST" action="{{ $isEdit ? route('admin_update_staff') : route('admin_new_staff') }}" autocomplete="off">
+                <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ $isEdit ? route('admin_update_staff') : route('admin_new_staff') }}" autocomplete="off">
                     @csrf
                     @if($isEdit)
                         <input type="hidden" name="id" value="{{ $staffUser->id }}">

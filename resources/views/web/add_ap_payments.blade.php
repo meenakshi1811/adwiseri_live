@@ -11,7 +11,7 @@
                     </form>
                 </div>
                 <div class="col">
-                    <form id="registration_form" class="register-box login-box" method="POST"
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST"
                         action="{{ route('advance_payment') }}">
                         @csrf
                         <input type="hidden" name="local_time" class="localtime" />

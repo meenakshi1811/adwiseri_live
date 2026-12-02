@@ -20,6 +20,37 @@
     <p style="margin:0 0 12px 0;">{!! nl2br(e($data['custom_message'])) !!}</p>
 @endif
 
+{{-- The checklist itself, as a folder tree like the PDF: section (folder, bold) then its documents. --}}
+@php
+    $emailSections = collect($data['sections'] ?? [])->map(function ($section) {
+        $labels = collect($section['items'] ?? [])->pluck('label')->map(fn ($l) => trim((string) $l))->filter()->values();
+        return ['title' => trim((string) ($section['title'] ?? '')) ?: 'Documents', 'labels' => $labels];
+    })->filter(fn ($s) => $s['labels']->isNotEmpty())->values();
+@endphp
+@if($emailSections->isNotEmpty())
+    <p style="margin:0 0 6px 0;font-weight:700;color:#111827;">Documents required:</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:0 0 12px 0;">
+        @foreach($emailSections as $section)
+            <tr>
+                <td style="padding:8px 0 3px 0;font-size:14px;font-weight:700;color:#111827;">&#128193;&nbsp;{{ $section['title'] }} <span style="font-weight:400;color:#6B7280;">({{ $section['labels']->count() }})</span></td>
+            </tr>
+            <tr>
+                <td style="padding:0 0 2px 8px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                        <tr>
+                            <td style="border-left:1px solid #C7CBD8;padding:0 0 0 14px;">
+                                @foreach($section['labels'] as $label)
+                                    <div style="padding:2px 0;font-size:14px;line-height:1.5;color:#374151;">&#128196;&nbsp;{{ $label }}</div>
+                                @endforeach
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        @endforeach
+    </table>
+@endif
+
 @if($uploadUrl !== '')
     @include('emails.partials.document_checklist_upload', [
         'uploadUrl' => $uploadUrl,

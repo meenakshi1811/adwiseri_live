@@ -3616,25 +3616,35 @@
                 $('#cc-doc-list-view-country').text(entry.country || '—');
                 $('#cc-doc-list-view-category').text(entry.visa_category || '—');
 
+                // Folder tree, like Windows Explorer: each section is a folder (bold, opens and closes),
+                // its documents are the files inside it.
+                const sections = (Array.isArray(entry.sections) && entry.sections.length)
+                    ? entry.sections
+                    : [{ title: 'Documents', documents: entry.documents || [] }];
                 let html = '';
-                if (Array.isArray(entry.sections) && entry.sections.length) {
-                    entry.sections.forEach(function (section) {
-                        html += `<div class="mb-3"><h6 class="mb-2">${escapeHtml(section.title || 'Section')}</h6><ul class="mb-0">`;
-                        (section.documents || []).forEach(function (doc) {
-                            html += `<li>${escapeHtml(doc)}</li>`;
-                        });
-                        html += '</ul></div>';
+                sections.forEach(function (section) {
+                    const docs = (section.documents || []).filter(function (doc) { return String(doc || '').trim() !== ''; });
+                    if (!docs.length) {
+                        return;
+                    }
+                    html += '<details class="doc-tree-folder" open><summary>'
+                        + '<i class="fa-solid fa-chevron-right doc-tree-chevron" aria-hidden="true"></i>'
+                        + '<i class="fa-solid fa-folder doc-tree-folder-icon doc-tree-folder-icon--closed" aria-hidden="true"></i>'
+                        + '<i class="fa-solid fa-folder-open doc-tree-folder-icon doc-tree-folder-icon--open" aria-hidden="true"></i>'
+                        + `<strong>${escapeHtml(section.title || 'Section')}</strong>`
+                        + `<span class="doc-tree-count">${docs.length}</span></summary><ul class="doc-tree-files">`;
+                    docs.forEach(function (doc) {
+                        html += `<li><i class="fa-regular fa-file-lines" aria-hidden="true"></i><span>${escapeHtml(doc)}</span></li>`;
                     });
-                } else {
-                    html = '<ul class="mb-0">';
-                    (entry.documents || []).forEach(function (doc) {
-                        html += `<li>${escapeHtml(doc)}</li>`;
-                    });
-                    html += '</ul>';
-                }
+                    html += '</ul></details>';
+                });
 
-                if (!html || html === '<ul class="mb-0"></ul>') {
+                if (!html) {
                     html = '<p class="text-muted mb-0">No documents configured for this list.</p>';
+                } else {
+                    html = '<div class="doc-tree-tools"><button type="button" class="btn btn-link btn-sm p-0" data-doc-tree="open">Expand all</button>'
+                        + '<span aria-hidden="true">·</span><button type="button" class="btn btn-link btn-sm p-0" data-doc-tree="close">Collapse all</button></div>'
+                        + '<div class="doc-tree">' + html + '</div>';
                 }
 
                 $('#cc-doc-list-view-content').html(html);

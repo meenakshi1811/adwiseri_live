@@ -37,7 +37,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $schedule->command('export:cron')->monthlyOn(date("t"), '23:00:00');
-        $schedule->command('reports:dispatch-scheduled')->everyMinute();
+        // withoutOverlapping: a slow run (many PDFs) must not overlap the next minute's run and send twice.
+        $schedule->command('reports:dispatch-scheduled')->everyMinute()->withoutOverlapping(30);
         $schedule->command('notifications:outstanding-closed-apps')->everyMinute();
         $schedule->command('subscriptions:send-reminders')->dailyAt('00:00');
         // 30-day lapse term: wallet and offers cleared after 30 days, lost business after 60.

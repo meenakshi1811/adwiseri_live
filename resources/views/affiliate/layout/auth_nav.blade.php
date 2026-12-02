@@ -78,19 +78,8 @@
 
 </style>
 
-<div class="mainav-head" style="padding-top: 20px;">
-    {{-- <p class=" help-text"><img src="{{ asset('web_assets/images/callus.png') }}" width="15" height="15" alt="">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Helpline number <strong>+91-9137196317</strong> </p> --}}
-    {{-- <a href="{{ route('contactus') }}" class="contact-texthead"><img src="{{ asset('web_assets/images/contactus.png') }}" width="15" height="15" alt=""> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Contact Us</a> --}}
-    <div class="ms-auto px-3 mb-3">
-        <img class="px-3"
-           @if($affiliate->type != 'Individual')
-            @if ($user->organization_logo != null) src="{{ asset('web_assets/users/user' . $user->id . '/' . $user->organization_logo) }}" @else src="{{ asset('web_assets/images/Style2_violet.png') }}?v=20261126" @endif
-            height="30px;">
-            @endif
-        <p class="p-2 text-primary" style="display: inline;margin-left:auto;font-weight:550;">{{ $user->name }}
-        </p>
-    </div>
- </div>
+{{-- The white strip above the bar (logo + name) was removed: it took ~67px of every affiliate page and
+     the subscriber pages have no such strip. A business affiliate's organisation shows inside the bar instead. --}}
 <nav class="navbar navbar-expand-lg navbar-light app-topbar">
     <div class="container-fluid">
         <a class="navbar-brand text-white" href="{{ route('/') }}"><img class="app-logo" src="{{ asset('web_assets/images/Style2_white.png') }}?v=20261126" alt="adwiseri" /></a>
@@ -115,6 +104,16 @@
         </ul> --}}
             <form class="log-btn" style="width: 100%;margin:auto;">
                 @if (isset($user))
+                    @if (optional($affiliate)->type !== 'Individual' && (!empty($user->organization) || !empty($user->organization_logo)))
+                        <span class="app-topbar-org" title="{{ $user->organization }}">
+                            @if (!empty($user->organization_logo))
+                                <img src="{{ asset('web_assets/users/user' . $user->id . '/' . $user->organization_logo) }}" alt="">
+                            @endif
+                            @if (!empty($user->organization))
+                                <span class="app-topbar-org-name">{{ $user->organization }}</span>
+                            @endif
+                        </span>
+                    @endif
                     @include('partials.topbar_notifications')
                     <a href="{{ route('userprofile_affiliate') }}" class="btn btn-outline-success login-btn"><img
                             src="{{ asset('web_assets/images/login.png') }}" width="20" height="20"

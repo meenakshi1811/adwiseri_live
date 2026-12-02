@@ -10,7 +10,7 @@
                     </form>
                 </div>
                 <div class="col">
-                    <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('upload_client_document') }}" enctype="multipart/form-data">
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('upload_client_document') }}" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" name="local_time" class="localtime" />
                         <input type="hidden" name="id" value="{{ $document->id }}" />

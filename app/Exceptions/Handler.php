@@ -49,7 +49,11 @@ class Handler extends ExceptionHandler
     public function register()
     {
         $this->reportable(function (Throwable $e) {
-            app(ErrorLogService::class)->log($e, request());
+            $log = app(ErrorLogService::class)->log($e, request());
+            // The error page shows this as a reference number the client can quote to support.
+            if ($log && isset($log->id)) {
+                app()->instance('adwiseri.error_reference', $log->id);
+            }
         });
     }
 
@@ -112,13 +116,45 @@ class Handler extends ExceptionHandler
         }
 
         if (view()->exists('errors.generic')) {
-            return response()->view('errors.generic', [
-                'statusCode' => $statusCode,
-                'message' => $message,
-            ], $statusCode);
+            try {
+                return response()->view('errors.generic', array_merge([
+                    'statusCode' => $statusCode,
+                    'message' => $message,
+                    'showDetail' => !$this->isClientFacingRequest($request),
+                    'reference' => $statusCode >= 500 && app()->bound('adwiseri.error_reference') ? app('adwiseri.error_reference') : null,
+                ], $this->errorPageLinks()), $statusCode);
+            } catch (Throwable $pageError) {
+                // The error page itself failed (e.g. no database): fall through to the plain response.
+            }
         }
 
         return parent::render($request, $e);
+    }
+
+    /**
+     * Where the error page's main button goes: the signed-in person's dashboard, or the home page.
+     * Guarded, because the error may be the database itself.
+     */
+    private function errorPageLinks(): array
+    {
+        $links = ['homeUrl' => url('/'), 'homeLabel' => 'Go to Home', 'signedIn' => false];
+        try {
+            $user = Auth::user();
+            if ($user) {
+                $isAdmin = strtolower((string) $user->user_type) === 'admin';
+                $links = [
+                    'homeUrl' => $isAdmin ? route('admin_dashboard') : route('dashboard'),
+                    'homeLabel' => 'Go to Dashboard',
+                    'signedIn' => true,
+                ];
+            } elseif (Auth::guard('affiliates')->check()) {
+                $links = ['homeUrl' => route('affiliate.dashboard_affiliate'), 'homeLabel' => 'Go to Dashboard', 'signedIn' => true];
+            }
+        } catch (Throwable $e) {
+            // Keep the home page link.
+        }
+
+        return $links;
     }
 
     /**

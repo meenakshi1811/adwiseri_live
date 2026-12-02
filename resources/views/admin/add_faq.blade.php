@@ -11,7 +11,7 @@
                     </form>
                 </div>
                 <div class="col">
-                    <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('register_faq') }}">
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('register_faq') }}">
                         @csrf
                         <input type="hidden" name="id" value="{{ $faq->id }}" />
                         <div class="row">
@@ -53,7 +53,7 @@
                     </form>
                 </div>
                 <div class="col">
-                    <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('register_faq') }}">
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('register_faq') }}">
                         @csrf
                         <div class="row">
                             <div class="col-md-4 p-1">

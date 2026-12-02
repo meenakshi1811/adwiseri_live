@@ -9,7 +9,7 @@
                     <h3 class="text-primary text-center flex-grow-1 text-center m-0">Update Application Assignment</h3>
                 </div>
                 <div class="col">
-                    <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('user_app_assignment') }}" enctype="multipart/form-data">
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('user_app_assignment') }}" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" name="local_time" class="localtime" />
                         <input type="hidden" value="{{ $assignment->id }}" name="id" />
