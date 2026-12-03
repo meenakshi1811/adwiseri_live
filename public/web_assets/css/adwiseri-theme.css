@@ -548,12 +548,12 @@ button.dt-button:hover { border-color: rgba(105, 94, 238, .45) !important; color
    lines it up with the centre of the sidebar menu box below. */
 .navbar.app-topbar .navbar-brand { display: flex; align-items: center; align-self: center; padding: 0; line-height: 0; }
 .navbar.app-topbar .navbar-brand img.app-logo { display: block; height: 33px; width: auto !important; max-width: none !important; }
-/* Desktop: start the logo centred over the menu (menu column = 1/6 of the 12px-padded page; logo is
-   about 134px wide), so it is aligned even before app-topbar-logo.js measures and fine-tunes it. */
+/* Desktop: the logo's left edge lines up with the module menu's left edge (page gutter 12px + the
+   column's 12px gutter), so it is aligned even before app-topbar-logo.js measures and fine-tunes it. */
 @media (min-width: 992px) {
   /* The bar's own 30px side padding is dropped, so its content lines up with the page's 12px gutter. */
   .navbar.app-topbar { padding-left: 0 !important; padding-right: 0 !important; }
-  .navbar.app-topbar .navbar-brand { margin-left: max(0px, calc((100vw - 24px) / 12 - 73px)); }
+  .navbar.app-topbar .navbar-brand { margin-left: 12px; }
 }
 
 /* Top bar — deep brand gradient instead of the flat violet fill */
@@ -860,6 +860,49 @@ button.dt-button:hover { border-color: rgba(105, 94, 238, .45) !important; color
 .app-topbar .app-topbar-org img { height: 24px; width: auto; max-width: 70px; object-fit: contain; border-radius: 4px; background: #fff; padding: 1px; }
 .app-topbar .app-topbar-org-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 991.98px) { .app-topbar .app-topbar-org { max-width: 100%; margin: 0 0 8px; } }
+
+/* Signed-in top bar (subscriber, staff, admin, affiliate) is responsive. It holds only actions, so it
+   has no hamburger (navbar-expand): logo left, actions right, one row at every width. On phones the
+   profile/logout labels drop to icons (their title and aria-label keep the text). These rules
+   outrank the older .log-btn rules in style.css, adwiseri-responsive.css and topbar-notifications.css,
+   which stretched the buttons full-width and centred them on a second row. */
+.navbar.app-topbar { flex-wrap: nowrap; }
+.navbar.app-topbar > .container-fluid { flex-wrap: nowrap; gap: 12px; }
+.navbar.app-topbar .navbar-brand { flex: 0 0 auto; margin-right: 0; }
+.navbar.app-topbar .navbar-collapse { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
+.navbar.app-topbar .log-btn {
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 8px;
+  width: auto !important; min-width: 0; margin: 0 0 0 auto !important;
+}
+.navbar.app-topbar .log-btn .adw-topbar-actions { flex: 0 0 auto; margin-right: 0; }
+.navbar.app-topbar .log-btn .btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 0 !important; white-space: nowrap;
+}
+.navbar.app-topbar .log-btn .login-btn { flex-shrink: 1; min-width: 0; max-width: 240px; }
+.navbar.app-topbar .topbar-btn-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.navbar.app-topbar .app-topbar-org { flex: 0 1 auto; min-width: 0; }
+@media (max-width: 991.98px) {
+  .navbar.app-topbar { padding-left: 0 !important; padding-right: 0 !important; }
+  .navbar.app-topbar > .container-fluid { padding-left: 16px; padding-right: 16px; }
+  .navbar.app-topbar .app-topbar-org { max-width: 180px; margin: 0; }
+}
+@media (max-width: 767.98px) {
+  .navbar.app-topbar .topbar-btn-label,
+  .navbar.app-topbar .app-topbar-org-name { display: none; }
+  .navbar.app-topbar .log-btn .btn { width: 40px; height: 40px; padding: 0; }
+  .navbar.app-topbar .app-topbar-org { height: 40px; padding: 0 8px; }
+  .navbar.app-topbar .app-topbar-org:not(:has(img)) { display: none; }
+  .navbar.app-topbar .navbar-brand img.app-logo { height: 28px; }
+}
+@media (max-width: 400px) {
+  .navbar.app-topbar > .container-fluid { padding-left: 10px; padding-right: 10px; gap: 8px; }
+  .navbar.app-topbar .log-btn { gap: 6px; }
+  .navbar.app-topbar .adw-topbar-icon,
+  .navbar.app-topbar .log-btn .btn { width: 34px; height: 34px; }
+  .navbar.app-topbar .app-topbar-org { display: none; }
+  .navbar.app-topbar .navbar-brand img.app-logo { height: 22px; }
+}
 
 /* Module menu compacted to fit the window (app-sidebar-fit.js) */
 .dash-box.is-fitted > .sidebar-menu-item,

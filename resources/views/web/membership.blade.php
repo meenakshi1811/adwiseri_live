@@ -105,7 +105,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 
                 {{-- Free needs no card; paid plans have no free trial and are paid at sign-up. --}}
                 @php $isFreeCta = ($plan->price_per_year + 0) == 0; @endphp
-                <button  class="subscribe-btn" onclick="window.location.href = '{{ route('user_register_plan',$plan->plan_name) }}';">{{ $isFreeCta ? 'Start free' : 'Subscribe' }}</button>
+                <button  class="subscribe-btn" onclick="window.location.href = '{{ route('user_register_plan',$plan->plan_name) }}';">{{ $isFreeCta ? 'Try for Free' : 'Subscribe' }}</button>
                 <p class="plan-cta-note">{{ $isFreeCta ? 'No credit card required' : 'Fixed yearly pricing · upgrade anytime' }}</p>
 
             </div>

@@ -1,7 +1,8 @@
 /*
- * App top bar: centre the adwiseri logo over the sidebar menu box below it (desktop only).
- * The sidebar's position depends on page margins and screen width, so it is measured rather than
- * guessed; on tablets and phones the sidebar stacks below the content and the logo keeps its CSS spot.
+ * App top bar: line the adwiseri logo's left edge up with the left edge of the module menu (the
+ * sidebar box) below it, on desktop, so the two read as one column. The sidebar's position depends
+ * on page margins and screen width, so it is measured rather than guessed; on tablets and phones the
+ * sidebar stacks below the content and the logo keeps its CSS spot.
  */
 (function () {
     'use strict';
@@ -24,9 +25,12 @@
             return;
         }
 
+        // The visible menu box (.dash-box) sits inside the column's gutter padding.
+        var menu = side.querySelector('.dash-box') || side;
+        var menuLeft = menu.getBoundingClientRect().left;
+
         brand.style.marginLeft = '0px';
-        var brandRect = brand.getBoundingClientRect();
-        var offset = (sideRect.left + sideRect.width / 2) - (brandRect.left + brandRect.width / 2);
+        var offset = menuLeft - brand.getBoundingClientRect().left;
         brand.style.marginLeft = Math.max(0, Math.round(offset)) + 'px';
     }
 

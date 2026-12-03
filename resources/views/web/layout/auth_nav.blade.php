@@ -65,14 +65,11 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
 </style>
 
   {{-- The organisation's logo and name sit in the top bar (they had a 67px strip of their own above it). --}}
-<nav class="navbar navbar-expand-lg navbar-light app-topbar">
+  {{-- Actions only (alerts, profile, logout): no hamburger, one row at every width; labels drop to icons on phones. --}}
+<nav class="navbar navbar-expand navbar-light app-topbar">
     <div class="container-fluid">
       <!-- <a class="navbar-brand text-white" href="{{ route('/') }}"><img width="50" @if($user->organization_logo != null) src="{{ asset('web_assets/users/user'.$user->id.'/'.$user->organization_logo) }}" @else src="{{ asset('web_assets/images/Style2.png') }}?v=20261126" @endif /></a> -->
        <a class="navbar-brand text-white" href="{{ route('/') }}"><img class="logo-fix app-logo" src="{{ asset('web_assets/images/Style2_white.png') }}?v=20261126" alt="adwiseri" /></a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
       <div class="collapse navbar-collapse text-end" id="navbarSupportedContent">
         {{-- <ul class="navbar-nav me-auto mb-1 mb-lg-0">
           <li class="nav-item">
@@ -101,10 +98,10 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
           </span>
           @endif
           @include('partials.topbar_notifications')
-          <a href="{{ route('userprofile') }}" class="btn btn-outline-success login-btn"><img src="{{ asset('web_assets/images/login.png') }}" width="20"
-            height="20" alt=""> {{ $user->name }}</a>
-          <a href="{{ route('logout') }}" class="btn btn-outline-success demo-btn"><img src="{{ asset('web_assets/images/logout.png') }}" width="20"
-            height="20" alt=""> Logout</a>
+          <a href="{{ route('userprofile') }}" class="btn btn-outline-success login-btn" title="{{ $user->name }}" aria-label="My profile: {{ $user->name }}"><img src="{{ asset('web_assets/images/login.png') }}" width="20"
+            height="20" alt=""> <span class="topbar-btn-label">{{ $user->name }}</span></a>
+          <a href="{{ route('logout') }}" class="btn btn-outline-success demo-btn" title="Logout" aria-label="Logout"><img src="{{ asset('web_assets/images/logout.png') }}" width="20"
+            height="20" alt=""> <span class="topbar-btn-label">Logout</span></a>
           @else
           <a href="{{ route('login') }}" class="btn btn-outline-success login-btn"><img src="{{ asset('web_assets/images/login.png') }}" width="20"
             height="20" alt=""> Login</a>
@@ -115,7 +112,7 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
     </div>
   </nav>
   <!---Navbar END-->
-<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261122a" defer></script>
+<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261203a" defer></script>
 <script src="{{ asset('web_assets/js/app-sidebar-fit.js') }}?v=20261202a" defer></script>
 @if($page != "index" and $page != "features" and $page != "membership" and $page != "about_adwiseri" and $page != "contact_us" and $page != "privacy_policy" and $page != "terms_conditions" and $page != "terms_use" and $page != "refund_policy")
   <div class="container-fluid dashboard-box mt-2 mb-3">

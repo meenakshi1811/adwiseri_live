@@ -19,8 +19,8 @@
       }
     @endphp
     @if(count($termDiscounts))
-    <div class="term-discounts" data-reveal aria-label="Long-term discounts">
-      <p class="term-discounts-title"><svg class="icon"><use href="#i-percent"/></svg>Long-term discounts</p>
+    <div class="term-discounts" data-reveal aria-label="Loyalty Discounts">
+      <p class="term-discounts-title">Loyalty Discounts</p>
       <div class="marquee term-discounts-marquee">
         <div class="marquee-track" data-marquee-track>
           @foreach($termDiscounts as $d)

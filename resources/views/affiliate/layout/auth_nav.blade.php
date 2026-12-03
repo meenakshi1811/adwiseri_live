@@ -80,13 +80,11 @@
 
 {{-- The white strip above the bar (logo + name) was removed: it took ~67px of every affiliate page and
      the subscriber pages have no such strip. A business affiliate's organisation shows inside the bar instead. --}}
-<nav class="navbar navbar-expand-lg navbar-light app-topbar">
+{{-- The bar holds only actions (alerts, profile, logout), so it never collapses behind a hamburger:
+     it stays one row at every width and the button labels drop to icons on phones (adwiseri-theme.css). --}}
+<nav class="navbar navbar-expand navbar-light app-topbar">
     <div class="container-fluid">
         <a class="navbar-brand text-white" href="{{ route('/') }}"><img class="app-logo" src="{{ asset('web_assets/images/Style2_white.png') }}?v=20261126" alt="adwiseri" /></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
         <div class="collapse navbar-collapse text-end" id="navbarSupportedContent">
             {{-- <ul class="navbar-nav me-auto mb-1 mb-lg-0">
           <li class="nav-item">
@@ -104,23 +102,25 @@
         </ul> --}}
             <form class="log-btn" style="width: 100%;margin:auto;">
                 @if (isset($user))
-                    @if (optional($affiliate)->type !== 'Individual' && (!empty($user->organization) || !empty($user->organization_logo)))
-                        <span class="app-topbar-org" title="{{ $user->organization }}">
-                            @if (!empty($user->organization_logo))
-                                <img src="{{ asset('web_assets/users/user' . $user->id . '/' . $user->organization_logo) }}" alt="">
-                            @endif
-                            @if (!empty($user->organization))
-                                <span class="app-topbar-org-name">{{ $user->organization }}</span>
-                            @endif
-                        </span>
-                    @endif
+                    {{-- Like the subscriber bar's organisation pill: affiliates have no organisation field,
+                         so the pill carries the affiliate's name (and a business affiliate's logo, if uploaded). --}}
+                    @php
+                        $topbarName = $user->organization ?: (optional($affiliate)->name ?: $user->name);
+                        $topbarLogo = optional($affiliate)->type !== 'Individual' ? $user->organization_logo : null;
+                    @endphp
+                    <span class="app-topbar-org" title="{{ $topbarName }}">
+                        @if (!empty($topbarLogo))
+                            <img src="{{ asset('web_assets/users/user' . $user->id . '/' . $topbarLogo) }}" alt="">
+                        @endif
+                        <span class="app-topbar-org-name">{{ $topbarName }}</span>
+                    </span>
                     @include('partials.topbar_notifications')
-                    <a href="{{ route('userprofile_affiliate') }}" class="btn btn-outline-success login-btn"><img
+                    <a href="{{ route('userprofile_affiliate') }}" class="btn btn-outline-success login-btn" title="{{ $user->name }}" aria-label="My profile: {{ $user->name }}"><img
                             src="{{ asset('web_assets/images/login.png') }}" width="20" height="20"
-                            alt=""> {{ $user->name }}</a>
-                    <a href="{{ route('logout_affiliate') }}" class="btn btn-outline-success demo-btn"><img
+                            alt=""> <span class="topbar-btn-label">{{ $user->name }}</span></a>
+                    <a href="{{ route('logout_affiliate') }}" class="btn btn-outline-success demo-btn" title="Logout" aria-label="Logout"><img
                             src="{{ asset('web_assets/images/logout.png') }}" width="20" height="20"
-                            alt=""> Logout</a>
+                            alt=""> <span class="topbar-btn-label">Logout</span></a>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-outline-success login-btn"><img
                             src="{{ asset('web_assets/images/login.png') }}" width="20" height="20"
@@ -132,7 +132,7 @@
     </div>
 </nav>
 <!---Navbar END-->
-<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261122a" defer></script>
+<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261203a" defer></script>
 @if (
     $page != 'index' and
         $page != 'features' and

@@ -52,27 +52,18 @@
     {{-- <p class=" help-text"><img src="{{ asset('web_assets/images/callus.png') }}" width="15" height="15" alt="">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Helpline number <strong>+91-9137196317 </strong> </p> --}}
     <!-- <a href="{{ route('contactus') }}" class="contact-texthead"><img src="{{ asset('web_assets/images/contactus.png') }}" width="15" height="15" alt=""> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Contact Us</a> -->
 {{-- </div> --}}
-<nav class="navbar navbar-expand-lg navbar-light app-topbar">
+{{-- Actions only (alerts, profile, logout): no hamburger, one row at every width; labels drop to icons on phones. --}}
+<nav class="navbar navbar-expand navbar-light app-topbar">
     <div class="container-fluid">
       <a class="navbar-brand text-white" href="{{ route('admin') }}"><img class="logo-fix app-logo" src="{{ asset('web_assets/images/Style2_white.png') }}?v=20261126" alt="adwiseri" /></a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav me-auto mb-1 mb-lg-0">
-
-          <!-- <li class="nav-item">
-            <a href="{{ ('contactus') }}" class="contact-texthead li-contact"><img src="{{ asset('web_assets/images/contactus.png') }}" width="15" height="15" alt=""> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Contact Us</a>
-          </li> -->
-        </ul>
         <form class="log-btn" style="margin-top:auto;margin-bottom:auto;">
           @if(isset($user))
           @include('partials.topbar_notifications')
-          <a href="{{ route('admin_profile') }}" class="btn btn-outline-success login-btn"><img src="{{ asset('web_assets/images/login.png') }}" width="20"
-            height="20" alt=""> {{ $user->name }}</a>
-          <a href="{{ route('logout') }}" class="btn btn-outline-success demo-btn"><img src="{{ asset('web_assets/images/logout.png') }}" width="20"
-            height="20" alt=""> Logout</a>
+          <a href="{{ route('admin_profile') }}" class="btn btn-outline-success login-btn" title="{{ $user->name }}" aria-label="My profile: {{ $user->name }}"><img src="{{ asset('web_assets/images/login.png') }}" width="20"
+            height="20" alt=""> <span class="topbar-btn-label">{{ $user->name }}</span></a>
+          <a href="{{ route('logout') }}" class="btn btn-outline-success demo-btn" title="Logout" aria-label="Logout"><img src="{{ asset('web_assets/images/logout.png') }}" width="20"
+            height="20" alt=""> <span class="topbar-btn-label">Logout</span></a>
           @else
           <a href="{{ route('login') }}" class="btn btn-outline-success login-btn"><img src="{{ asset('web_assets/images/login.png') }}" width="20"
             height="20" alt=""> Login</a>
@@ -83,7 +74,7 @@
     </div>
   </nav>
   <!---Navbar END-->
-<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261122a" defer></script>
+<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261203a" defer></script>
 <script src="{{ asset('web_assets/js/app-sidebar-fit.js') }}?v=20261202a" defer></script>
   <div class="container-fluid dashboard-box mt-3 mb-3">
 

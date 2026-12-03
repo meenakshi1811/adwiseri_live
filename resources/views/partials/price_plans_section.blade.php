@@ -91,7 +91,7 @@
             <div class="plan-cta">
             @if(empty($myplan))
               {{-- Free needs no card; paid plans have no free trial and are paid at sign-up. --}}
-              <a class="{{ $btnClass }}" href="{{ route('user_register_plan', $plan->plan_name) }}">{{ $free ? 'Start free' : 'Subscribe' }}</a>
+              <a class="{{ $btnClass }}" href="{{ route('user_register_plan', $plan->plan_name) }}">{{ $free ? 'Try for Free' : 'Subscribe' }}</a>
               <p class="plan-cta-note">{{ $free ? 'No credit card required' : 'Fixed yearly pricing · upgrade anytime' }}</p>
             @elseif(isset($user))
               @if($isCurrentPlan)
@@ -108,7 +108,7 @@
                 <a class="btn btn-primary" @if($user->user_type == "Subscriber") href="{{ route('upgrade_membership', $plan->plan_name) }}" @else href="javascript:void(0)" @endif>Upgrade <svg class="icon icon-arrow"><use href="#i-arrow"/></svg></a>
               @endif
             @else
-              <a class="{{ $btnClass }}" href="{{ route('user_register_plan', $plan->plan_name) }}">{{ $free ? 'Start free' : 'Subscribe' }}</a>
+              <a class="{{ $btnClass }}" href="{{ route('user_register_plan', $plan->plan_name) }}">{{ $free ? 'Try for Free' : 'Subscribe' }}</a>
               <p class="plan-cta-note">{{ $free ? 'No credit card required' : 'Fixed yearly pricing · upgrade anytime' }}</p>
             @endif
             </div>

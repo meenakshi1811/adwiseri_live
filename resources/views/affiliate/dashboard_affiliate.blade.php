@@ -194,50 +194,58 @@
                 chart.noData().label().enabled(true).text('No subscribers yet').fontSize(14);
                 return chart;
             }
+            // Every category (plan, duration, country) has its own colour, as in the pie, and a colour
+            // key names each one with its count. Line and area keep one brand-coloured line and colour
+            // their points; the bar chart colours each bar.
             var series;
-            var isBar = false;
-            var points = rows.map(function (r) { return { x: r.x, value: r.value }; });
-            if (type === 'line') {
-                series = chart.line(points);
-                series.stroke({ color: '#695EEE', thickness: 3 });
-                series.markers().enabled(true).type('circle').size(5).fill('#695EEE').stroke('#ffffff');
-            } else if (type === 'area') {
-                series = chart.area(points);
-                series.fill(['#695EEE 0.45', '#695EEE 0.05'], -90);
-                series.stroke({ color: '#695EEE', thickness: 2 });
-                series.markers().enabled(true).type('circle').size(4).fill('#695EEE').stroke('#ffffff');
+            if (type === 'line' || type === 'area') {
+                var points = rows.map(function (r) {
+                    return { x: r.x, value: r.value, marker: { enabled: true, type: 'circle', size: 6, fill: r.fill, stroke: { color: '#ffffff', thickness: 1.5 } } };
+                });
+                series = type === 'line' ? chart.line(points) : chart.area(points);
+                if (type === 'area') {
+                    series.fill(['#695EEE 0.35', '#695EEE 0.04'], -90);
+                    series.stroke({ color: '#695EEE', thickness: 2 });
+                } else {
+                    series.stroke({ color: '#695EEE', thickness: 3 });
+                }
+                series.markers().enabled(true).type('circle').size(6).stroke('#ffffff');
             } else {
-                // Each country its own colour (rows carry a fill), with a colour key below the bars.
                 series = chart.bar(rows);
                 series.stroke(null);
-                isBar = true;
             }
             series.name('Subscribers');
             series.labels().enabled(true).format('{%Value}').fontColor('#1B1E3C').fontSize(11);
+            if (type !== 'bar') {
+                // Counts sit just above their point, not on top of it.
+                series.labels().anchor('center-bottom').offsetY(6);
+            }
             series.tooltip().format('Subscribers: {%Value}');
             chart.yScale().minimum(0);
+            // Whole-number steps (about five of them), so the count axis is never left with only "0".
+            var maxValue = rows.reduce(function (m, r) { return Math.max(m, Number(r.value) || 0); }, 0);
+            chart.yScale().ticks().interval(Math.max(1, Math.ceil(maxValue / 5)));
             // Counts are whole subscribers: hide any in-between (fractional) axis steps.
             chart.yAxis().labels().fontSize(11).fontColor('#5B6178').format(function () {
                 return Math.round(this.value) === this.value ? this.value : '';
             });
-            chart.xAxis().labels().fontSize(11).fontColor('#5B6178');
-            chart.yGrid().enabled(true).stroke({ color: '#EEF0F6', dash: '3 3' });
-            if (isBar) {
-                var legend = chart.legend();
-                // Key on the right, one country per line: on a laptop the chart is short, and a key under
-                // the bars would squeeze them flat. A long list pages inside the key.
-                legend.enabled(true).position('right').align('center').itemsLayout('vertical')
-                    .fontSize(11).fontColor('#1B1E3C').iconSize(10).itemsSpacing(2).padding([0, 0, 0, 8]).maxWidth('45%');
-                // In a narrow chart (laptop) the key already names each country, so the bars drop their own names.
-                if (width && width < 520) {
-                    chart.xAxis().labels().enabled(false);
-                }
-                legend.items(rows.map(function (r) {
-                    return { text: r.x + ' (' + r.value + ')', iconType: 'square', iconFill: r.fill, iconStroke: 'none' };
-                }));
-            } else {
-                chart.legend().enabled(false);
+            // Category names stay on the axis (for the bar chart that is the vertical axis: the countries).
+            chart.xAxis().labels().enabled(true).fontSize(11).fontColor('#5B6178');
+            if (type !== 'bar') {
+                // In a narrow chart, crowded names go onto two staggered lines instead of being dropped.
+                chart.xAxis().staggerMode(true);
             }
+            chart.yGrid().enabled(true).stroke({ color: '#EEF0F6', dash: '3 3' });
+
+            // Colour key on the right, one category per line: on a laptop the chart is short, and a key
+            // under the plot would squeeze it flat. A long list pages inside the key.
+            var legend = chart.legend();
+            legend.enabled(true).position('right').align('center').itemsLayout('vertical')
+                .fontSize(11).fontColor('#1B1E3C').iconSize(10).itemsSpacing(2).padding([0, 0, 0, 8])
+                .maxWidth(type === 'bar' || (width && width < 520) ? '45%' : '35%');
+            legend.items(rows.map(function (r) {
+                return { text: r.x + ' (' + r.value + ')', iconType: 'square', iconFill: r.fill, iconStroke: 'none' };
+            }));
             return chart;
         }
 
