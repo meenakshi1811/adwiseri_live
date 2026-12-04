@@ -10,6 +10,8 @@
     }
     .column-client .email-sub-status.is-on, .column-client a.email-sub-status.is-on:hover { background: #15803D !important; }
     .column-client .email-sub-status.is-off, .column-client a.email-sub-status.is-off:hover { background: #B91C1C !important; }
+    /* Confirmation link sent, owner has not clicked it yet (double opt-in). */
+    .column-client .email-sub-status.is-pending { background: #B45309 !important; }
     #emailSubscriberTable td.email-sub-email { max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 

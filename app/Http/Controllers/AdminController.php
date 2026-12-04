@@ -540,6 +540,11 @@ class AdminController extends Controller
             ->editColumn('email', fn ($row) => e($row->email))
             ->editColumn('created_at', fn ($row) => $row->created_at ? $row->created_at->format('d-m-Y H:i:s') : '-')
             ->addColumn('status_html', function ($row) use ($canChange) {
+                // Waiting for its owner to click the confirmation link: not on the list, and only the
+                // owner can confirm it.
+                if ($row->isPending()) {
+                    return '<span class="email-sub-status is-pending" title="Confirmation link sent; waiting for the owner to confirm">Pending Confirmation</span>';
+                }
                 $subscribed = $row->isSubscribed();
                 $label = $subscribed ? 'Subscribed' : 'Unsubscribed';
                 $class = $subscribed ? 'email-sub-status is-on' : 'email-sub-status is-off';
@@ -565,8 +570,9 @@ class AdminController extends Controller
             'email' => 'required|valid_email|max:255',
         ]);
 
+        // Same double opt-in as the website form: the email joins the list once its owner confirms.
         try {
-            app(\App\Services\EmailSubscriptionService::class)->subscribe($validated['email']);
+            $result = app(\App\Services\EmailSubscriptionService::class)->requestSubscription($validated['email']);
         } catch (\Throwable $exception) {
             report($exception);
 
@@ -575,7 +581,12 @@ class AdminController extends Controller
                 ->with('error', 'Could not add email subscriber. ' . $exception->getMessage());
         }
 
-        return back()->with('subscriber_added', 'Email subscriber added successfully.');
+        if ($result === \App\Services\EmailSubscriptionService::RESULT_ALREADY_SUBSCRIBED) {
+            return back()->with('subscriber_added', 'This email is already subscribed.');
+        }
+
+        return back()->with('subscriber_added', 'A confirmation link has been sent to ' . strtolower(trim($validated['email']))
+            . '. It will be added to the subscribers list once the owner confirms it.');
     }
 
     public function email_subscription_status($id = null)
@@ -592,6 +603,10 @@ class AdminController extends Controller
         $subscription = EmailSubscriptions::find($id);
         if (!$subscription) {
             return back()->with('error', 'Email subscriber not found.');
+        }
+
+        if ($subscription->isPending()) {
+            return back()->with('error', 'This email has not been confirmed by its owner yet.');
         }
 
         if ($subscription->isSubscribed()) {
@@ -631,7 +646,7 @@ class AdminController extends Controller
             }
         }
         $subscriber_categories = Subscriber_Categories::get();
-        $subscriber_subcategories = Subscriber_Sub_Categories::get();
+        $subscriber_subcategories = \App\Services\SubscriberSubCategoryCatalog::sortForDisplay(Subscriber_Sub_Categories::get());
         $membership = Membership::get();
         $tzlist = DateTimeZone::listIdentifiers(DateTimeZone::ALL);
         $user = Auth::user();
@@ -2174,79 +2189,82 @@ class AdminController extends Controller
     public function app_assignment_update($id)
     {
         $assignment = Application_assignments::find($id);
-        $client = Clients::find($assignment->client_id);
+        $client = $assignment ? Clients::find($assignment->client_id) : null;
+        if (!$client) {
+            return redirect()->route('application_management');
+        }
         $applications = Applications::where('client_id', '=', $client->id)->get();
         $advisors = User::where('designation', 'Consultant/Advisor')
             ->where('added_by', '=', $client->subscriber_id)
             ->orderBy('name')
             ->get();
+        $assignedUserIds = app(\App\Services\ApplicationAssignmentService::class)
+            ->assignedUserIds((string) $assignment->application_id);
+        $missing = array_diff($assignedUserIds, $advisors->pluck('id')->map(fn ($id) => (int) $id)->all());
+        if (!empty($missing)) {
+            $advisors = $advisors->concat(
+                User::whereIn('id', $missing)->where('added_by', $client->subscriber_id)->get()
+            )->sortBy('name')->values();
+        }
         $user = Auth::user();
         $page = "applications";
-        return view('admin.add_assignment', compact('assignment', 'user', 'advisors', 'page', 'client', 'applications'));
+        return view('admin.add_assignment', compact('assignment', 'user', 'advisors', 'page', 'client', 'applications', 'assignedUserIds'));
     }
 
     public function post_app_assignment(Request $request)
     {
         $user = Auth::user();
-        if ($user) {
-            $assignment = Application_assignments::find($request->id);
-            if ($assignment) {
-                $u = User::find($request->user_id);
-                if (!$u) {
-                    return redirect()->back()->withInput()->withErrors(['user_id' => 'Please select a valid User/Advisor.']);
-                }
-                // Client & application stay locked; only reassign advisor/counsellor
-                $assignment->user_id = $request['user_id'];
-                $assignment->subscriber_id = $u->added_by ?: $assignment->subscriber_id;
-                $assignment->user_name = $u->name;
-                $assignment->save();
-                $app = Applications::where('application_id', '=', $assignment->application_id)->first();
-                if ($app) {
-                    $app->assign_to = $u->id;
-                    $app->save();
-                }
-                app(\App\Services\OperationalNotificationService::class)
-                    ->notifyApplicationAssigned($u, $app, Clients::find($assignment->client_id));
-                $activity = new Activities();
-                $activity->user_id = $user->id;
-                $activity->user_name = $user->name;
-                $activity->activity_name = "Application Assign Updated";
-                $activity->activity_detail = "Application Assign updated by " . $user->name . " at " . date('d M, Y H:i:s');
-                $activity->activity_icon = "user.png";
-                $activity->save();
-                return redirect()->route('application_management')->with('assignment_updated', "Application assignment updated.");
-            } else {
-                $client = Clients::find($request->client_id);
-                if ($client) {
-                    $assignment = new Application_assignments();
-                    $u = User::find($request->user_id);
-                    $assignment->client_id = $request['client_id'];
-                    $assignment->application_id = $request['application_id'];
-                    $assignment->user_id = $request['user_id'];
-                    $assignment->subscriber_id = $u->added_by;
-                    $assignment->user_name = $u->name;
-                    $assignment->save();
-                    $app = Applications::where('application_id', '=', $request->application_id)->first();
-                    $app->assign_to = $u->id;
-                    $app->save();
-                    app(\App\Services\OperationalNotificationService::class)
-                        ->notifyApplicationAssigned($u, $app, $client);
-                    $activity = new Activities();
-                    $activity->client_id = $client->id;
-                    $activity->user_id = $user->id;
-                    $activity->user_name = $user->name;
-                    $activity->activity_name = "Assignment Added";
-                    $activity->activity_detail = "New Assignment added by " . $user->name . " at " . date('d M, Y H:i:s');
-                    $activity->activity_icon = "user.png";
-                    $activity->save();
-                    return redirect()->route('application_management')->with('assignment_added', "Application assigned successfully.");
-                } else {
-                    return back();
-                }
-            }
-        } else {
+        if (!$user) {
             return redirect()->route('admin');
         }
+        // This route has no middleware; subscribers have their own (owner-checked) user_app_assignment.
+        if ($user->user_type !== 'admin') {
+            return redirect()->route('user_applications');
+        }
+
+        $service = app(\App\Services\ApplicationAssignmentService::class);
+        $assignment = $request->filled('id') ? Application_assignments::find($request->id) : null;
+        $isUpdate = (bool) $assignment;
+
+        // Client & application stay locked on an update; only the advisors change.
+        $client = Clients::find($isUpdate ? $assignment->client_id : $request->client_id);
+        if (!$client) {
+            return back();
+        }
+        $application = Applications::where('application_id', '=', $isUpdate ? $assignment->application_id : $request->application_id)
+            ->where('client_id', $client->id)
+            ->first();
+        if (!$application) {
+            return redirect()->back()->withInput()->withErrors(['application_id' => 'Please select a valid Application.']);
+        }
+
+        $picked = (array) $request->input('user_ids', $request->filled('user_id') ? [$request->input('user_id')] : []);
+        $users = $service->eligibleUsers($client, $picked);
+        if ($users->isEmpty()) {
+            return redirect()->back()->withInput()->withErrors(['user_ids' => 'Please select at least one User/Advisor.']);
+        }
+
+        $result = $service->sync($application, $client, $users, $isUpdate);
+
+        $notifier = app(\App\Services\OperationalNotificationService::class);
+        foreach ($result['added'] as $u) {
+            $notifier->notifyApplicationAssigned($u, $application, $client);
+        }
+
+        $activity = new Activities();
+        $activity->client_id = $client->id;
+        $activity->user_id = $user->id;
+        $activity->user_name = $user->name;
+        $activity->activity_name = $isUpdate ? "Application Assign Updated" : "Assignment Added";
+        $activity->activity_detail = ($isUpdate ? "Application Assign updated" : "New Assignment added")
+            . " (" . $application->application_id . " → " . $users->pluck('name')->implode(', ') . ") by "
+            . $user->name . " at " . date('d M, Y H:i:s');
+        $activity->activity_icon = "user.png";
+        $activity->save();
+
+        return $isUpdate
+            ? redirect()->route('application_management')->with('assignment_updated', "Application assignment updated.")
+            : redirect()->route('application_management')->with('assignment_added', "Application assigned successfully.");
     }
 
     public function view_user($id = null)
@@ -2964,7 +2982,7 @@ class AdminController extends Controller
         } else {
             $client_jobs = Client_jobs::where('category', '=', $subscriber->category)->where('sub_category', '=', $subscriber->sub_category)->get();
         }
-        $visa_categories = Subscriber_Sub_Categories::where('category_name', '=', 'Visas & Immigration Advisory')->get();
+        $visa_categories = \App\Services\SubscriberSubCategoryCatalog::sortForDisplay(Subscriber_Sub_Categories::where('category_name', '=', 'Visas & Immigration Advisory')->get());
         $law_categories = Subscriber_Sub_Categories::where('category_name', '=', 'Law Firm')->get();
         $countries = Countries::get();
         $total_apps = array();
@@ -3849,11 +3867,24 @@ class AdminController extends Controller
             $user = Auth::user();
             if ($user) {
                 $assignment = Application_assignments::find($id);
+                if (!$assignment) {
+                    return back();
+                }
+                // Subscribers and their staff may only remove their own consultancy's assignments.
+                if ($user->user_type !== 'admin') {
+                    $ownerId = $user->user_type === 'Subscriber' ? $user->id : $user->added_by;
+                    $ownerOf = optional(Clients::find($assignment->client_id))->subscriber_id ?: $assignment->subscriber_id;
+                    if ((int) $ownerOf !== (int) $ownerId) {
+                        return back();
+                    }
+                }
                 $app_id = $assignment->application_id;
                 $assignment->delete();
                 $app = Applications::where('application_id', '=', $app_id)->first();
-                $app->assign_to = "";
-                $app->save();
+                if ($app) {
+                    // Other advisors may still hold the application; it only becomes unassigned once none do.
+                    app(\App\Services\ApplicationAssignmentService::class)->refreshPrimaryAssignee($app);
+                }
                 $activity = new Activities();
                 $activity->user_id = $user->id;
                 $activity->user_name = $user->name;
@@ -4539,23 +4570,22 @@ class AdminController extends Controller
     public function get_user(Request $request)
     {
         // print_r($request->all());
-        $client = Clients::find($request->id);
-        if (!$client) {
-            echo '<option value="">Select User/Advisor</option>';
-            return;
-        }
-        $users = User::where('designation', 'Consultant/Advisor')
-            ->where('added_by', '=', $client->subscriber_id)
-            ->orderBy('name')
-            ->get();
-        ?>
-        <option value="">Select User/Advisor</option>
-        <?php
-        foreach ($users as $u) {
-        ?>
-            <option value="<?php echo $u->id; ?>"><?php echo $u->name . " (" . $u->id . ")"; ?></option>
-<?php
-        }
+        // The admin New Application Assignment form shows these as a check-box list.
+        // The route has no middleware, so only admins get a consultancy's staff names.
+        $client = optional(Auth::user())->user_type === 'admin' ? Clients::find($request->id) : null;
+        $users = $client
+            ? User::where('designation', 'Consultant/Advisor')
+                ->where('added_by', '=', $client->subscriber_id)
+                ->orderBy('name')
+                ->get()
+            : collect();
+
+        return view('partials.assignment_user_checklist', [
+            'users' => $users,
+            'emptyText' => $client
+                ? 'No Users/Advisors have been created yet for this consultancy.'
+                : 'Select a client to see its Users/Advisors.',
+        ]);
     }
 
     public function settings()

@@ -485,7 +485,12 @@
           <span class="go">Book a demo <svg class="icon"><use href="#i-arrow"/></svg></span>
         </a>
       @endforeach
+      {{-- "Don't see your practice?" card: hidden while there are 12 use cases (a full 4 x 3 grid).
+           Set $showPracticeCta to true to bring it back once 3 more use cases fill out a 16-box grid. --}}
+      @php $showPracticeCta = false; @endphp
+      @if ($showPracticeCta)
       <a class="uc cta" data-type="all" href="{{ route('contactus') }}" data-reveal style="--d:.15s"><span class="ui"><svg class="icon"><use href="#i-message"/></svg></span><b>Don't see your practice?</b><p>Tell us how you work and we'll show you how adwiseri fits.</p><span class="go">Contact us <svg class="icon"><use href="#i-arrow"/></svg></span></a>
+      @endif
     </div>
   </div>
 </section>

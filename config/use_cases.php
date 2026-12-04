@@ -24,7 +24,7 @@ return [
         'icon' => 'globe',
     ],
     [
-        'name' => 'Study Abroad (Student) Visa Consultants',
+        'name' => 'Study Abroad (Student Visa) Consultants',
         'short' => 'Study Abroad Consultants',
         'definition' => 'A consultant helping students with university/college admissions and student visas for studying abroad.',
         'type' => 'practice',
@@ -64,6 +64,13 @@ return [
         'definition' => 'A registered migration agent (MARA) advising on Australian visas and migration.',
         'type' => 'region',
         'code' => 'AU',
+    ],
+    [
+        'name' => 'NZ - IAA Advisors',
+        'short' => 'NZ IAA Advisors',
+        'definition' => 'A licensed immigration adviser regulated by the Immigration Advisers Authority (IAA), advising on New Zealand visas and immigration.',
+        'type' => 'region',
+        'code' => 'NZ',
     ],
     [
         'name' => 'Canada - ICCRC Advisors',

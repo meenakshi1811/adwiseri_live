@@ -260,6 +260,20 @@ $broadcastErrorMessage = session('broadcast_error');
                                 @enderror
                             </div>
 
+                            @if(!empty($broadcastTemplates))
+                            {{-- Ready-made emails (Settings > Email Templates holds the subscriber's own wording). --}}
+                            <div class="eb-form-group">
+                                <label class="eb-form-label" for="broadcast_template">Start from a Template</label>
+                                <select id="broadcast_template" class="eb-select" @if(!$canSend) disabled @endif>
+                                    <option value="">Write my own email</option>
+                                    @foreach($broadcastTemplates as $broadcastTemplate)
+                                        <option value="{{ $broadcastTemplate['key'] }}">{{ $broadcastTemplate['name'] }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="eb-form-hint">Fills in the subject and body below. Replace the text in [square brackets] with your own details before sending. You can reword these templates in Settings &gt; Email Templates.</div>
+                            </div>
+                            @endif
+
                             <div class="eb-form-group">
                                 <label class="eb-form-label" for="broadcast_subject">Email Subject <span class="required">*</span></label>
                                 <input type="text" id="broadcast_subject" class="eb-input" name="subject" value="{{ old('subject') }}" maxlength="200" placeholder="Enter a clear, concise subject line" required @if(!$canSend) disabled @endif>
@@ -706,6 +720,71 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // ---- Ready-made templates (New Visa Category, Promotions, Anniversary Offer) ----
+    const broadcastTemplates = @json($broadcastTemplates ?? []);
+    const templateSelect = document.getElementById('broadcast_template');
+    const subjectField = document.getElementById('broadcast_subject');
+    const placeholderPattern = /\[[^\[\]<>]{1,80}\]/g;
+    // Every [placeholder] the templates use: none may be left when the broadcast is sent.
+    const templatePlaceholders = Array.from(new Set(broadcastTemplates.reduce(function (all, t) {
+        return all.concat((t.subject + ' ' + t.body).match(placeholderPattern) || []);
+    }, [])));
+
+    function currentBroadcastBody() {
+        return window.emailBroadcastEditor ? window.emailBroadcastEditor.getData() : (bodyField ? bodyField.value : '');
+    }
+
+    function unfilledTemplatePlaceholders() {
+        const text = (subjectField ? subjectField.value : '') + ' ' + currentBroadcastBody();
+        const left = templatePlaceholders.filter(function (p) { return text.indexOf(p) !== -1; });
+        return left.length > 5 ? left.slice(0, 5).concat(['…']) : left;
+    }
+
+    function applyBroadcastTemplate(template) {
+        subjectField.value = template.subject;
+        subjectField.dispatchEvent(new Event('input', { bubbles: true }));
+        if (window.emailBroadcastEditor) {
+            window.emailBroadcastEditor.setData(template.body);
+        } else if (bodyField) {
+            bodyField.value = template.body;
+            bodyField.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    }
+
+    if (templateSelect) {
+        let lastTemplateKey = '';
+        templateSelect.addEventListener('change', function () {
+            const template = broadcastTemplates.find(function (t) { return t.key === templateSelect.value; });
+            if (!template) {
+                lastTemplateKey = '';
+                return;
+            }
+            const plainBody = currentBroadcastBody().replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+            const hasDraft = (subjectField.value.trim() !== '') || plainBody !== '';
+            if (!hasDraft) {
+                applyBroadcastTemplate(template);
+                lastTemplateKey = template.key;
+                return;
+            }
+            // Don't overwrite what has been written without asking.
+            Swal.fire({
+                icon: 'question',
+                title: 'Replace Your Email?',
+                text: 'The "' + template.name + '" template will replace the subject and body you have written.',
+                showCancelButton: true,
+                confirmButtonText: 'Use Template',
+                cancelButtonText: 'Keep My Email'
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    applyBroadcastTemplate(template);
+                    lastTemplateKey = template.key;
+                } else {
+                    templateSelect.value = lastTemplateKey;
+                }
+            });
+        });
+    }
+
     const form = document.getElementById('email_broadcast_form');
     if (form) {
         form.addEventListener('submit', function (e) {
@@ -773,6 +852,19 @@ document.addEventListener('DOMContentLoaded', function () {
                     title: 'Recipient Limit Exceeded',
                     text: 'This broadcast allows up to ' + maxRecipients.toLocaleString()
                         + ' recipients. Please reduce your selection or split it into smaller broadcasts.'
+                });
+                return;
+            }
+
+            // A template's [placeholders] must all be filled in before anything is sent.
+            const unfilled = unfilledTemplatePlaceholders();
+            if (unfilled.length) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'warning',
+                    customClass: { icon: 'adwiseri-oops-icon' },
+                    title: 'Please Complete the Template',
+                    text: 'Replace the text in square brackets with your own details before sending: ' + unfilled.join(', ')
                 });
                 return;
             }

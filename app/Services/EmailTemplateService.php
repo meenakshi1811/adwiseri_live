@@ -47,7 +47,39 @@ class EmailTemplateService
         'payment_reminder',
         'document_reminder',
         'application_reminder',
+        // Marketing emails sent from Email Broadcast (App\Support\BroadcastEmailTemplates).
+        'new_visa_category',
+        'promotions',
+        'anniversary_offer',
     ];
+
+    /**
+     * The marketing templates offered in Email Broadcast, as the subscriber has them (their own
+     * edited copy, else the default), with {{subscriber_name}} filled with the business name.
+     *
+     * @return list<array{key: string, name: string, subject: string, body: string}>
+     */
+    public function broadcastTemplatesFor(User $subscriber): array
+    {
+        $businessName = \App\Support\BrandedMail::businessName($subscriber);
+        $templates = [];
+
+        foreach (\App\Support\BroadcastEmailTemplates::KEYS as $key) {
+            $template = $this->getTemplateForUser($subscriber, 'subscriber', $key);
+            if (!$template || trim((string) $template->body) === '') {
+                continue;
+            }
+            $fill = fn ($text) => str_replace('{{subscriber_name}}', e($businessName), (string) $text);
+            $templates[] = [
+                'key' => $key,
+                'name' => (string) $template->template_name,
+                'subject' => html_entity_decode($fill($template->subject), ENT_QUOTES),
+                'body' => $fill($template->body),
+            ];
+        }
+
+        return $templates;
+    }
 
     /**
      * Retired templates, no longer listed anywhere. "Other" was never sent by anything; it is

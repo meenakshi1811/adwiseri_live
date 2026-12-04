@@ -27,9 +27,10 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                     'unassignedApplicationsCount' => $unassignedApplicationsCount ?? 0,
                 ])
 
+                {{-- Same width and soft panel as the Update Application Assignment screen (.entry-form). --}}
                 <div style="display: none;" id="new_assignment" class="col">
-                  <h5 class="text-primary text-center fw-bold" style="font-weight:700; margin: 2.5em 0;">New Application Assignment</h5>
-                    <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('user_app_assignment') }}" enctype="multipart/form-data">
+                    <h3 class="text-primary text-center m-0 entry-form-title">New Application Assignment</h3>
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('user_app_assignment') }}" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" name="local_time" class="localtime" />
                         <div class="row">
@@ -66,17 +67,10 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                 <label>User/Advisor<span class="text-danger" style="font-size: 18px;">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
-                                <select name="user_id" id="user_id" class="form-control form-select @error('user_id') is-invalid @enderror" aria-describedby="emailHelp" required>
-                                    <option value="">Select User/Advisor</option>
-                                    @foreach($siteusers as $u)
-                                    <option value="{{ $u->id }}">{{ $u->name }} ({{ $u->id }})</option>
-                                    @endforeach
-                                </select>
-                                @error('user_id')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
+                                <div class="assign-user-field @error('user_ids') is-invalid @enderror" data-assign-users>
+                                    @include('partials.assignment_user_checklist', ['users' => $siteusers, 'selected' => old('user_ids', [])])
+                                    <div class="assign-user-error" role="alert">{{ $errors->first('user_ids') ?: 'Please select at least one User/Advisor.' }}</div>
+                                </div>
                             </div>
                             <div class="col-md-4 p-1"></div>
                             <div class="col-md-8 p-1">
@@ -185,8 +179,13 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
   </script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js">
   </script>
+  <script src="{{ asset('web_assets/js/assignment-user-checklist.js') }}?v=20261204a"></script>
   <script>
       $(document).ready(() => {
+        @if ($errors->has('user_ids') || $errors->has('application_id'))
+        // A rejected submission comes back with the form open, not the table.
+        setTimeout(function () { $("#new_assign").trigger('click'); }, 0);
+        @endif
 
         $("#new_assign_zero").click(function(){
             Swal.fire({

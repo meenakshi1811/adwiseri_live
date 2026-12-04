@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\EmailTemplate;
 use App\Support\BrandedMail;
+use App\Support\BroadcastEmailTemplates;
 use Illuminate\Database\Seeder;
 
 class EmailTemplateSeeder extends Seeder
@@ -32,6 +33,11 @@ class EmailTemplateSeeder extends Seeder
             ['audience' => 'admin', 'template_key' => 'wallet_debit_alert', 'template_name' => 'Wallet Debit Alert', 'subject' => 'Wallet Debit Alert', 'body' => '<p><strong>Dear {{name}},</strong></p><p>Your Adwiseri wallet was debited.</p><p><strong>Amount:</strong> USD {{credit_amount}}<br><strong>Description:</strong> {{description}}<br><strong>Wallet balance:</strong> USD {{wallet_balance}}</p>' . $signature],
             ['audience' => 'admin', 'template_key' => 'reports', 'template_name' => 'Reports', 'subject' => 'Adwiseri Reports', 'body' => '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:100%;"><tr><td style="padding:0;word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;"><p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#1f2937;"><strong>Hello {{name}},</strong></p></td></tr><tr><td style="padding:0;word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;"><p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#1f2937;">Your {{consultancy_name}}\'s Report(s) are ready.</p><p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#1f2937;">Please find attached file or use the secure download link below.</p></td></tr><tr><td style="padding:0;">' . $signature . '</td></tr></table>'],
         ];
+
+        // Marketing emails a subscriber sends from Email Broadcast (New Visa Category, Promotions, Anniversary Offer).
+        foreach (BroadcastEmailTemplates::defaults() as $broadcastTemplate) {
+            $templates[] = array_merge(['audience' => 'subscriber'], $broadcastTemplate);
+        }
 
         foreach ($templates as $template) {
             EmailTemplate::updateOrCreate(

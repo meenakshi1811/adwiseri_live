@@ -115,9 +115,7 @@
                         <span class="app-topbar-org-name">{{ $topbarName }}</span>
                     </span>
                     @include('partials.topbar_notifications')
-                    <a href="{{ route('userprofile_affiliate') }}" class="btn btn-outline-success login-btn" title="{{ $user->name }}" aria-label="My profile: {{ $user->name }}"><img
-                            src="{{ asset('web_assets/images/login.png') }}" width="20" height="20"
-                            alt=""> <span class="topbar-btn-label">{{ $user->name }}</span></a>
+                    <a href="{{ route('userprofile_affiliate') }}" class="btn btn-outline-success login-btn" title="{{ $user->name }}" aria-label="My profile: {{ $user->name }}">@include('partials.topbar_user_avatar') <span class="topbar-btn-label">{{ $user->name }}</span></a>
                     <a href="{{ route('logout_affiliate') }}" class="btn btn-outline-success demo-btn" title="Logout" aria-label="Logout"><img
                             src="{{ asset('web_assets/images/logout.png') }}" width="20" height="20"
                             alt=""> <span class="topbar-btn-label">Logout</span></a>
@@ -132,7 +130,7 @@
     </div>
 </nav>
 <!---Navbar END-->
-<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261203a" defer></script>
+<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261204a" defer></script>
 @if (
     $page != 'index' and
         $page != 'features' and

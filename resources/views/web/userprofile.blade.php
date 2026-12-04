@@ -62,7 +62,12 @@
                     <dt>Phone Number</dt>
                     <dd>@include('partials.phone_display', ['phone' => $user->phone])</dd>
                     <dt>Email ID</dt>
-                    <dd>{{ $user->email }}</dd>
+                    <dd>{{ $user->email }}
+                        {{-- Shown until the email is verified (see partials.email_verify_prompt). --}}
+                        @if (app(\App\Services\EmailVerificationService::class)->needsVerification($user))
+                            <a href="#" class="email-verify-link" data-email-verify title="Your email address is not verified yet. Click to verify it.">&#10036; Verify</a>
+                        @endif
+                    </dd>
                     <dt>Organization</dt>
                     <dd>{{ $user->organization ?: '—' }}</dd>
                     <dt>Designation</dt>

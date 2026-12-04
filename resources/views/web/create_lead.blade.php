@@ -683,12 +683,9 @@ I agree to <a href="/privacy_policy" target="_blank">Privacy Policy</a> &amp; <a
     <a href="{{ $enquiryCloseUrl }}" data-enquiry-close class="btn btn-outline-primary">Back</a>
     <button class="btn btn-primary flex-grow-1">{{ $isEdit ? 'Update Enquiry' : 'Submit Enquiry' }}</button>
 </div>
-{{-- Close at once: the browser starts loading the list when the pointer rests on Close/Back
-     (Chrome, Edge), and the form disappears the moment Close is clicked instead of waiting for the
-     list page to arrive. --}}
-<script type="speculationrules">
-{"prerender": [{"source": "list", "urls": [@json($enquiryCloseUrl)], "eagerness": "moderate"}]}
-</script>
+{{-- Close / Back / Escape leave the form straight away: a "Closing…" screen covers it at once and the
+     list page is opened directly. (The list used to be preloaded in the background on hover — Chrome's
+     prerender — which could leave the form stuck behind the "Closing…" screen; that preload is gone.) --}}
 <style>
     .enquiry-closing { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center;
         gap: 10px; background: rgba(245, 246, 250, .92); color: #4B44C9; font-weight: 600; font-size: 16px; }
@@ -700,27 +697,39 @@ I agree to <a href="/privacy_policy" target="_blank">Privacy Policy</a> &amp; <a
     (function () {
         var closeUrl = @json($enquiryCloseUrl);
         var overlay = document.querySelector('.enquiry-closing');
-        function closing() { overlay.classList.add('is-on'); }
+        var safetyTimer = null;
+
+        // Cover the form and open the list page. If, for any reason, the page has not changed a few
+        // seconds later, the cover is taken away again so the form is never left stuck behind it.
+        function closeForm() {
+            overlay.classList.add('is-on');
+            clearTimeout(safetyTimer);
+            safetyTimer = setTimeout(function () { overlay.classList.remove('is-on'); }, 6000);
+            window.location.assign(closeUrl);
+        }
 
         document.querySelectorAll('[data-enquiry-close]').forEach(function (link) {
             link.addEventListener('click', function (event) {
                 if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) {
                     return; // opening in a new tab: this page stays as it is
                 }
-                closing();
+                event.preventDefault();
+                closeForm();
             });
         });
 
         // Escape closes the form like a pop-up.
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && !document.querySelector('.modal.show, .swal2-container')) {
-                closing();
-                window.location.href = closeUrl;
+                closeForm();
             }
         });
 
         // Coming back to the form with the browser's Back button: show it again.
-        window.addEventListener('pageshow', function () { overlay.classList.remove('is-on'); });
+        window.addEventListener('pageshow', function () {
+            clearTimeout(safetyTimer);
+            overlay.classList.remove('is-on');
+        });
     })();
 </script>
 @else

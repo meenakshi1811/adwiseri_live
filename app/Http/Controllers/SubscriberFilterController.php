@@ -59,33 +59,22 @@ class SubscriberFilterController extends Controller
     use ScopesConsultancyReports;
 
     /**
-     * Age buckets shared by Clients / Users By Age Group analytics charts.
-     * Returns [labelsSqlFragment, caseSqlExpression] for TIMESTAMPDIFF age.
+     * Age buckets shared by Clients / Users By Age Group analytics charts (see AgeGroupSql).
+     * Returns [labelsSqlFragment, caseSqlExpression, orderSqlList].
      */
     private function ageGroupBucketSql(string $dobColumn = 'dob'): array
     {
-        $ageExpr = "TIMESTAMPDIFF(YEAR, {$dobColumn}, CURDATE())";
+        $labelsSql = '(' . implode(' UNION ALL ', array_map(
+            fn ($label, $i) => "SELECT '{$label}'" . ($i === 0 ? ' AS age_group' : ''),
+            \App\Support\AgeGroupSql::labels(),
+            array_keys(\App\Support\AgeGroupSql::labels())
+        )) . ') AS age_groups';
 
-        $labelsSql = '(SELECT "Under 18" AS age_group UNION ALL
-            SELECT "18-24" UNION ALL
-            SELECT "25-34" UNION ALL
-            SELECT "35-44" UNION ALL
-            SELECT "45-55" UNION ALL
-            SELECT "55 +" ) AS age_groups';
-
-        /* 45-55 = ages 45..54; 55+ = ages 55 and above (no double-count at 55). */
-        $caseSql = "
-            CASE
-                WHEN {$ageExpr} < 18 THEN 'Under 18'
-                WHEN {$ageExpr} BETWEEN 18 AND 24 THEN '18-24'
-                WHEN {$ageExpr} BETWEEN 25 AND 34 THEN '25-34'
-                WHEN {$ageExpr} BETWEEN 35 AND 44 THEN '35-44'
-                WHEN {$ageExpr} BETWEEN 45 AND 54 THEN '45-55'
-                ELSE '55 +'
-            END
-        ";
-
-        return [$labelsSql, $caseSql];
+        return [
+            $labelsSql,
+            \App\Support\AgeGroupSql::caseSql($dobColumn),
+            \App\Support\AgeGroupSql::orderSql('age_groups.age_group'),
+        ];
     }
 
     private function applyAgeGroupConsultancyScope($query, User $user, string $column)
@@ -661,7 +650,7 @@ class SubscriberFilterController extends Controller
 
             return response()->json(['data' => $rows]);
         } elseif (request()->type == "byAgeGroupClient") {
-            [$labelsSql, $caseSql] = $this->ageGroupBucketSql('dob');
+            [$labelsSql, $caseSql, $orderSql] = $this->ageGroupBucketSql('dob');
 
             $query = Clients::query();
             $query = $this->applyAgeGroupConsultancyScope($query, $user, 'subscriber_id');
@@ -669,10 +658,6 @@ class SubscriberFilterController extends Controller
             $clientsAgeGroup = DB::table(DB::raw($labelsSql))
                 ->leftJoinSub(
                     $query->whereBetween('created_at', [$startDate, $endDate])
-                        ->whereNotNull('dob')
-                        ->where('dob', '!=', '')
-                        ->where('dob', '!=', '0000-00-00')
-                        ->whereRaw('dob REGEXP ?', ['^[0-9]{4}-[0-9]{2}-[0-9]{2}'])
                         ->selectRaw("{$caseSql} AS age_group, COUNT(*) AS count")
                         ->groupBy('age_group'),
                     'clients',
@@ -681,9 +666,7 @@ class SubscriberFilterController extends Controller
                     'clients.age_group'
                 )
                 ->select('age_groups.age_group', DB::raw('COALESCE(clients.count, 0) AS count'))
-                ->orderByRaw("
-                        FIELD(age_groups.age_group, 'Under 18', '18-24', '25-34', '35-44', '45-55', '55 +')
-                    ")
+                ->orderByRaw($orderSql)
                 ->get();
 
                 // ✅ Check if all counts are 0, and return empty if so
@@ -1556,7 +1539,7 @@ class SubscriberFilterController extends Controller
 
             return response()->json(['data' => $roles]);
         } elseif (request()->type == "byUserAgeGroupChart") {
-            [$labelsSql, $caseSql] = $this->ageGroupBucketSql('dob');
+            [$labelsSql, $caseSql, $orderSql] = $this->ageGroupBucketSql('dob');
 
             $query = User::query()->where('user_type', 'User');
             $query = $this->applyAgeGroupConsultancyScope($query, $user, 'added_by');
@@ -1564,10 +1547,6 @@ class SubscriberFilterController extends Controller
             $byUserAgeGroup = DB::table(DB::raw($labelsSql))
                 ->leftJoinSub(
                     $query->whereBetween('created_at', [$startDate, $endDate])
-                        ->whereNotNull('dob')
-                        ->where('dob', '!=', '')
-                        ->where('dob', '!=', '0000-00-00')
-                        ->whereRaw('dob REGEXP ?', ['^[0-9]{4}-[0-9]{2}-[0-9]{2}'])
                         ->selectRaw("{$caseSql} AS age_group, COUNT(*) AS count")
                         ->groupBy('age_group'),
                     'age_counts',
@@ -1576,9 +1555,7 @@ class SubscriberFilterController extends Controller
                     'age_counts.age_group'
                 )
                 ->select('age_groups.age_group', DB::raw('COALESCE(age_counts.count, 0) AS count'))
-                ->orderByRaw("
-                        FIELD(age_groups.age_group, 'Under 18', '18-24', '25-34', '35-44', '45-55', '55 +')
-                    ")
+                ->orderByRaw($orderSql)
                 ->get();
                 // ✅ Check if all counts are 0, and return empty if so
                 if ($byUserAgeGroup->sum('count') === 0) {

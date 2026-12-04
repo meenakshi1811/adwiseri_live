@@ -98,8 +98,7 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
           </span>
           @endif
           @include('partials.topbar_notifications')
-          <a href="{{ route('userprofile') }}" class="btn btn-outline-success login-btn" title="{{ $user->name }}" aria-label="My profile: {{ $user->name }}"><img src="{{ asset('web_assets/images/login.png') }}" width="20"
-            height="20" alt=""> <span class="topbar-btn-label">{{ $user->name }}</span></a>
+          <a href="{{ route('userprofile') }}" class="btn btn-outline-success login-btn" title="{{ $user->name }}" aria-label="My profile: {{ $user->name }}">@include('partials.topbar_user_avatar') <span class="topbar-btn-label">{{ $user->name }}</span></a>
           <a href="{{ route('logout') }}" class="btn btn-outline-success demo-btn" title="Logout" aria-label="Logout"><img src="{{ asset('web_assets/images/logout.png') }}" width="20"
             height="20" alt=""> <span class="topbar-btn-label">Logout</span></a>
           @else
@@ -112,7 +111,7 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
     </div>
   </nav>
   <!---Navbar END-->
-<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261203a" defer></script>
+<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261204a" defer></script>
 <script src="{{ asset('web_assets/js/app-sidebar-fit.js') }}?v=20261202a" defer></script>
 @if($page != "index" and $page != "features" and $page != "membership" and $page != "about_adwiseri" and $page != "contact_us" and $page != "privacy_policy" and $page != "terms_conditions" and $page != "terms_use" and $page != "refund_policy")
   <div class="container-fluid dashboard-box mt-2 mb-3">

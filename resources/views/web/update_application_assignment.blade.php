@@ -49,17 +49,14 @@
                                 <label>User/Advisor<span class="text-danger" style="font-size: 18px;">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
-                                <select name="user_id" id="user_id" class="form-control form-select @error('user_id') is-invalid @enderror" aria-describedby="emailHelp" required>
-                                    <option value="">Select User/Advisor</option>
-                                    @foreach($advisors as $u)
-                                    <option {{ ($u->id == $assignment->user_id) ? 'selected' : ''}} value="{{ $u->id }}">{{ $u->name }} ({{ $u->designation }})</option>
-                                    @endforeach
-                                </select>
-                                @error('user_id')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
+                                {{-- Ticked: everyone the application is assigned to now. Unticking removes that user's assignment. --}}
+                                <div class="assign-user-field @error('user_ids') is-invalid @enderror" data-assign-users>
+                                    @include('partials.assignment_user_checklist', [
+                                        'users' => $advisors,
+                                        'selected' => old('user_ids', $assignedUserIds ?? [$assignment->user_id]),
+                                    ])
+                                    <div class="assign-user-error" role="alert">{{ $errors->first('user_ids') ?: 'Please select at least one User/Advisor.' }}</div>
+                                </div>
                             </div>
                             <div class="col-md-4 p-1"></div>
                             <div class="col-md-8 p-1">
@@ -108,6 +105,7 @@
   </script>
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js">
   </script>
+  <script src="{{ asset('web_assets/js/assignment-user-checklist.js') }}?v=20261204a"></script>
   
   @if(session()->has('deleted'))
     <script>

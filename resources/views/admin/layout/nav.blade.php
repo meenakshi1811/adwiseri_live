@@ -60,8 +60,7 @@
         <form class="log-btn" style="margin-top:auto;margin-bottom:auto;">
           @if(isset($user))
           @include('partials.topbar_notifications')
-          <a href="{{ route('admin_profile') }}" class="btn btn-outline-success login-btn" title="{{ $user->name }}" aria-label="My profile: {{ $user->name }}"><img src="{{ asset('web_assets/images/login.png') }}" width="20"
-            height="20" alt=""> <span class="topbar-btn-label">{{ $user->name }}</span></a>
+          <a href="{{ route('admin_profile') }}" class="btn btn-outline-success login-btn" title="{{ $user->name }}" aria-label="My profile: {{ $user->name }}">@include('partials.topbar_user_avatar') <span class="topbar-btn-label">{{ $user->name }}</span></a>
           <a href="{{ route('logout') }}" class="btn btn-outline-success demo-btn" title="Logout" aria-label="Logout"><img src="{{ asset('web_assets/images/logout.png') }}" width="20"
             height="20" alt=""> <span class="topbar-btn-label">Logout</span></a>
           @else
@@ -74,7 +73,7 @@
     </div>
   </nav>
   <!---Navbar END-->
-<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261203a" defer></script>
+<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261204a" defer></script>
 <script src="{{ asset('web_assets/js/app-sidebar-fit.js') }}?v=20261202a" defer></script>
   <div class="container-fluid dashboard-box mt-3 mb-3">
 

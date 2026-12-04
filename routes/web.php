@@ -98,7 +98,8 @@ Route::get('/forget_password', [App\Http\Controllers\WebController::class, 'forg
 Route::get('/user_register/{ref?}', [App\Http\Controllers\WebController::class, 'user_register'])->name('user_register');
 Route::get('/userregister/{plan?}', [App\Http\Controllers\WebController::class, 'user_register_plan'])->name('user_register_plan');
 Route::post('/check_registration', [App\Http\Controllers\WebController::class, 'check_registration'])->name('check_registration');
-Route::post('/email_subscription', [App\Http\Controllers\WebController::class, 'email_subscription'])->name('email_subscription');
+Route::post('/email_subscription', [App\Http\Controllers\WebController::class, 'email_subscription'])->name('email_subscription')->middleware('throttle:10,1');
+Route::get('/email_subscription/confirm/{token}', [App\Http\Controllers\WebController::class, 'email_subscription_confirm'])->name('email_subscription_confirm')->middleware('throttle:30,1');
 Route::post('/check-email', [App\Http\Controllers\WebController::class, 'check_email'])->name('check_email')->middleware('throttle:30,1');
 Route::get('/send_otp', [App\Http\Controllers\WebController::class, 'send_otp'])->name('send_otp');
 Route::get('/user_registration', [App\Http\Controllers\WebController::class, 'user_registration'])->name('user_registration');
@@ -363,6 +364,9 @@ Route::get('/get_subscriber_service', [App\Http\Controllers\WebController::class
 Route::delete('/services_delete/{id}', [App\Http\Controllers\WebController::class,'services_delete'])->name('services_delete')->middleware(['auth','check.device']);
 
 Route::post('/store-feedback', [App\Http\Controllers\WebController::class, 'storeFeedback'])->name('store-feedback')->middleware(['auth','check.device']);
+// Profile "✴ Verify" link and the 7-day reminder for subscribers who skipped email verification at sign-up.
+Route::post('/email-verification/send', [App\Http\Controllers\EmailVerificationController::class, 'send'])->name('email_verification_send')->middleware(['auth','check.device','throttle:6,1']);
+Route::post('/email-verification/confirm', [App\Http\Controllers\EmailVerificationController::class, 'confirm'])->name('email_verification_confirm')->middleware(['auth','check.device','throttle:12,1']);
 Route::get('/get-feedback-popup', [App\Http\Controllers\WebController::class, 'showFeedbackPopup'])->name('get-feedback-popup')->middleware(['auth','check.device']);
 
 

@@ -4,6 +4,17 @@
     $footerEmail = optional($contact ?? null)->email ?: ($supportEmail ?? 'care@adwiseri.com');
     // Follow Us (social links) stays hidden until the channels are set up.
     $showSocialLinks = false;
+    // Homepage sections: a plain #anchor on the homepage itself, a link to it from other pages.
+    $homeAnchor = fn (string $id) => request()->is('/') ? '#' . $id : route('/') . '#' . $id;
+    // Features column: the features set up in Admin > Features (first few), with a link to the full list.
+    try {
+        $footerFeatures = \App\Models\Features::query()->orderBy('id')->limit(7)->pluck('name')->filter()->values();
+    } catch (\Throwable $e) {
+        $footerFeatures = collect();
+    }
+    if ($footerFeatures->isEmpty()) {
+        $footerFeatures = collect(['Client Management', 'Case Management', 'Document Management', 'Invoices & Payments', 'Reports & Analytics']);
+    }
 @endphp
 <div class="ds ds-footer-wrap">
   <footer class="site-footer">
@@ -21,20 +32,32 @@
             </div>
           </div>
         </div>
+        {{-- Features and Why adwiseri? get columns of their own (client asked for at least 4 columns). --}}
         <div class="foot-col">
-          <h4>Product</h4>
+          <h4>Features</h4>
           <ul>
-            {{-- Use Cases opens the homepage's Use Cases section; Login is already at the top right. --}}
-            <li><a href="{{ request()->is('/') ? '#use-cases' : route('/') . '#use-cases' }}">Use Cases</a></li>
-            <li><a href="{{ route('features') }}">Features</a></li>
-            <li><a href="{{ route('membership') }}">Pricing</a></li>
-            <li><a href="{{ route('get_demo') }}">Get A Demo</a></li>
+            @foreach ($footerFeatures as $featureName)
+            <li><a href="{{ route('features') }}">{{ $featureName }}</a></li>
+            @endforeach
+            <li><a href="{{ route('features') }}">All Features &rarr;</a></li>
+          </ul>
+        </div>
+        <div class="foot-col">
+          <h4>Why adwiseri?</h4>
+          <ul>
+            <li><a href="{{ $homeAnchor('why') }}">Data Security</a></li>
+            <li><a href="{{ $homeAnchor('why') }}">Dedicated Support</a></li>
+            <li><a href="{{ $homeAnchor('why') }}">Secure Payment System</a></li>
+            <li><a href="{{ $homeAnchor('why') }}">Available in Multiple Regions</a></li>
+            <li><a href="{{ $homeAnchor('use-cases') }}">Use Cases</a></li>
           </ul>
         </div>
         <div class="foot-col">
           <h4>Company</h4>
           <ul>
             <li><a href="{{ route('/') }}">Home</a></li>
+            <li><a href="{{ route('membership') }}">Pricing</a></li>
+            <li><a href="{{ route('get_demo') }}">Get A Demo</a></li>
             <li><a href="{{ route('contactus') }}">Contact Us</a></li>
             <li><a href="{{ route('affiliate.createLogin') }}">Affiliates</a></li>
             <li><a href="{{ route('Affiliates.create') }}">Join Affiliate Program</a></li>
@@ -70,6 +93,7 @@
 @endguest
 
 @auth
+@include('partials.email_verify_prompt')
 @if(session()->has('section_blocked'))
 <script>
   // A section blocked for this user in Users > UAR was opened (old link or bookmark).
@@ -303,7 +327,8 @@ $('#star-rating .star').on('click', function() {
         method: 'GET',
         success: function (subscriber) {
             console.log(subscriber.show_popup);
-            if (subscriber.show_popup == true) {
+            // Not on top of the email-verification reminder; it comes back on a later page.
+            if (subscriber.show_popup == true && !window.adwiseriEmailVerifyPromptOpen) {
                 $('#subscriberId').val(subscriber.id);
                 $('#feedbackModal').modal('show');
             }

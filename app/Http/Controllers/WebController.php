@@ -753,30 +753,46 @@ class WebController extends Controller
             'email' => 'required|valid_email|max:255|real_email',
         ]);
 
+        // Double opt-in: the email is checked above (format and a real mail domain), then only gets a
+        // confirmation link. It joins the subscribers list once that link is clicked.
         $email = strtolower(trim((string) $validated['email']));
-        $existing = EmailSubscriptions::query()
-            ->whereRaw('LOWER(TRIM(email)) = ?', [$email])
-            ->first();
-
-        if ($existing && $existing->isSubscribed()) {
-            return redirect()->route('/')->with('subscribed', 'This email is already subscribed.');
-        }
+        $service = app(\App\Services\EmailSubscriptionService::class);
 
         try {
-            app(\App\Services\EmailSubscriptionService::class)->subscribe($email);
+            $result = $service->requestSubscription($email);
         } catch (\Throwable $exception) {
             report($exception);
 
             return redirect()->route('/')->with('subscription_error', 'Could not complete subscription. Please try again later.');
         }
 
-        try {
-            Mail::to($email)->send(new SubscriptionMail($email));
-        } catch (\Throwable $exception) {
-            report($exception);
+        if ($result === \App\Services\EmailSubscriptionService::RESULT_ALREADY_SUBSCRIBED) {
+            return redirect()->route('/')->with('subscribed', 'This email is already subscribed.');
         }
 
-        return redirect()->route('/')->with('subscribed', 'Email subscription submitted successfully.');
+        return redirect()->route('/')->with('subscribed', 'Almost done! We have sent a confirmation link to ' . $email
+            . '. Please click it to complete your subscription (check your spam folder if you cannot see it).');
+    }
+
+    /** The link in the confirmation email: adds the email to the subscribers list. */
+    public function email_subscription_confirm(string $token)
+    {
+        $service = app(\App\Services\EmailSubscriptionService::class);
+
+        try {
+            $result = $service->confirm($token);
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return redirect()->route('/')->with('subscription_error', 'Could not confirm your subscription. Please try again later.');
+        }
+
+        return match ($result) {
+            $service::CONFIRM_OK => redirect()->route('/')->with('subscribed', 'Thank you! Your subscription is confirmed. You will now receive our news, updates and offers.'),
+            $service::CONFIRM_ALREADY => redirect()->route('/')->with('subscribed', 'Your subscription is already confirmed.'),
+            $service::CONFIRM_EXPIRED => redirect()->route('/')->with('subscription_error', 'This confirmation link has expired. Please subscribe again to receive a new link.'),
+            default => redirect()->route('/')->with('subscription_error', 'This confirmation link is not valid. Please subscribe again to receive a new link.'),
+        };
     }
 
     public function storeCookieConsent(Request $request)
@@ -1380,11 +1396,10 @@ class WebController extends Controller
             // Applies the latest list update once (rename + new entries), even if its migration was not run.
             app(\App\Services\SubscriberSubCategoryCatalog::class)->ensureCurrent();
 
-            // "Other" always comes last, also after sub-categories added later.
-            $sub_categories = Subscriber_Sub_Categories::where('status','Active')->where('category_name', '=', $category)
-                ->orderByRaw("CASE WHEN sub_category_name = 'Other' THEN 1 ELSE 0 END")
-                ->orderBy('id')
-                ->get();
+            // "Other" always comes last, also after sub-categories added later; NZ - IAA follows Australia.
+            $sub_categories = \App\Services\SubscriberSubCategoryCatalog::sortForDisplay(
+                Subscriber_Sub_Categories::where('status','Active')->where('category_name', '=', $category)->get()
+            );
             ?>
             <option value="">Select Sub-Category</option>
             <?php
@@ -6001,7 +6016,7 @@ class WebController extends Controller
         } else {
             $client_jobs = Client_jobs::where('category', '=', $subscriber->category)->where('sub_category', '=', $subscriber->sub_category)->get();
         }
-        $visa_categories = Subscriber_Sub_Categories::where('category_name', '=', 'Visas & Immigration Advisory')->get();
+        $visa_categories = \App\Services\SubscriberSubCategoryCatalog::sortForDisplay(Subscriber_Sub_Categories::where('category_name', '=', 'Visas & Immigration Advisory')->get());
         $law_categories = Subscriber_Sub_Categories::where('category_name', '=', 'Law Firm')->get();
         $travel_categories = Countries::get();
         $total_apps = array();
@@ -6372,8 +6387,10 @@ class WebController extends Controller
             'body_max' => 50000,
         ];
         $marketingUsage = app(EmailBroadcastService::class)->marketingUsageToday((int) $subscriber->id);
+        // Ready-made New Visa Category, Promotions and Anniversary Offer emails to start from.
+        $broadcastTemplates = app(\App\Services\EmailTemplateService::class)->broadcastTemplatesFor($subscriber);
 
-        return view('web.email_broadcast', compact('user', 'page', 'staffMembers', 'clients', 'associates', 'subscriber', 'subscriberFooter', 'broadcastLimits', 'broadcastUsage', 'marketingUsage'));
+        return view('web.email_broadcast', compact('user', 'page', 'staffMembers', 'clients', 'associates', 'subscriber', 'subscriberFooter', 'broadcastLimits', 'broadcastUsage', 'marketingUsage', 'broadcastTemplates'));
     }
 
     /**
@@ -6869,6 +6886,12 @@ class WebController extends Controller
             return redirect()->route('user_applications');
         }
 
+        // Only the consultancy that owns the client may open its assignments.
+        $ownerId = $user->user_type == "Subscriber" ? $user->id : $user->added_by;
+        if ((int) $client->subscriber_id !== (int) $ownerId) {
+            return redirect()->route('user_applications');
+        }
+
         $subscriberId = $assignment->subscriber_id ?: ($client->subscriber_id ?? null);
 
         // Only clients that already have an assignment to an advisor/counsellor
@@ -6916,90 +6939,79 @@ class WebController extends Controller
             ->where('added_by', '=', $client->subscriber_id)
             ->orderBy('name')
             ->get();
+        $assignedUserIds = app(\App\Services\ApplicationAssignmentService::class)
+            ->assignedUserIds((string) $assignment->application_id);
+        // Someone who still holds the application stays listed (and ticked) even if no longer an advisor.
+        $missing = array_diff($assignedUserIds, $advisors->pluck('id')->map(fn ($id) => (int) $id)->all());
+        if (!empty($missing)) {
+            $advisors = $advisors->concat(
+                User::whereIn('id', $missing)->where('added_by', $client->subscriber_id)->get()
+            )->sortBy('name')->values();
+        }
         $page = "applications";
-        return view('web.update_application_assignment', compact('assignment', 'user', 'advisors', 'page', 'client', 'clients', 'applications'));
+        return view('web.update_application_assignment', compact('assignment', 'user', 'advisors', 'page', 'client', 'clients', 'applications', 'assignedUserIds'));
     }
 
     public function user_app_assignment(Request $request)
     {
         $user = Auth::user();
-        if ($user) {
-            if ($user->user_type == "Subscriber") {
-                $subscriber = $user;
-            } else {
-                $subscriber = User::find($user->added_by);
-            }
-            if (membership_access_blocked($user)) {
-                return redirect()->route('user_membership')->with("price_plan_expiry", "Please renew or upgrade your subscription plan.");
-            }
-            $assignment = Application_assignments::find($request->id);
-            if ($assignment) {
-                $u = User::find($request->user_id);
-                if (!$u) {
-                    return redirect()->back()->withInput()->withErrors(['user_id' => 'Please select a valid User/Advisor.']);
-                }
-                // Client & application stay locked; only reassign advisor/counsellor
-                $assignment->subscriber_id = $u->added_by ?: $assignment->subscriber_id;
-                $assignment->user_id = $request['user_id'];
-                $assignment->user_name = $u->name;
-                $assignment->save();
-                $app = Applications::where('application_id', '=', $assignment->application_id)->first();
-                if ($app) {
-                    $app->assign_to = $u->id;
-                    $app->save();
-                }
-                app(\App\Services\OperationalNotificationService::class)
-                    ->notifyApplicationAssigned($u, $app, Clients::find($assignment->client_id));
-                $activity = new Activities();
-                $activity->user_id = $user->id;
-                $activity->user_name = $user->name;
-                $activity->activity_name = "Application Assign Updated";
-                if ($user->user_type == "Subscriber") {
-                    $activity->activity_detail = "Application Assign updated by " . $user->name . " at " . $request->local_time;
-                } else {
-                    $activity->activity_detail = "Application Assign updated by " . $user->name . " (" . $subscriber->name . ") at " . $request->local_time;
-                }
-                $activity->activity_icon = "user.png";
-                $activity->local_time = $request->local_time;
-                $activity->save();
-                return redirect()->route('user_applications')->with('assignment_updated', "Application assignment updated.");
-            } else {
-                $client = Clients::find($request->client_id);
-                if ($client) {
-                    $assignment = new Application_assignments();
-                    $u = User::find($request->user_id);
-                    $assignment->client_id = $request['client_id'];
-                    $assignment->application_id = $request['application_id'];
-                    $assignment->user_id = $request['user_id'];
-                    $assignment->subscriber_id = $u->added_by;
-                    $assignment->user_name = $u->name;
-                    $assignment->save();
-                    $app = Applications::where('application_id', '=', $request['application_id'])->first();
-                    $app->assign_to = $u->id;
-                    $app->save();
-                    app(\App\Services\OperationalNotificationService::class)
-                        ->notifyApplicationAssigned($u, $app, $client);
-                    $activity = new Activities();
-                    $activity->client_id = $client->id;
-                    $activity->user_id = $user->id;
-                    $activity->user_name = $user->name;
-                    $activity->activity_name = "Assignment Added";
-                    if ($user->user_type == "Subscriber") {
-                        $activity->activity_detail = "New Assignment added by " . $user->name . " at " . $request->local_time;
-                    } else {
-                        $activity->activity_detail = "New Assignment added by " . $user->name . " (" . $subscriber->name . ") at " . $request->local_time;
-                    }
-                    $activity->activity_icon = "user.png";
-                    $activity->local_time = $request->local_time;
-                    $activity->save();
-                    return redirect()->route('user_applications')->with('assignment_added', "Application assigned successfully.");
-                } else {
-                    return back();
-                }
-            }
-        } else {
+        if (!$user) {
             return redirect()->route('login');
         }
+        $subscriber = $user->user_type == "Subscriber" ? $user : User::find($user->added_by);
+        if (membership_access_blocked($user)) {
+            return redirect()->route('user_membership')->with("price_plan_expiry", "Please renew or upgrade your subscription plan.");
+        }
+        if (!$subscriber) {
+            return redirect()->route('user_applications');
+        }
+
+        $service = app(\App\Services\ApplicationAssignmentService::class);
+        $assignment = $request->filled('id') ? Application_assignments::find($request->id) : null;
+        $isUpdate = (bool) $assignment;
+
+        // Client & application stay locked on an update; only the advisors change.
+        $client = Clients::find($isUpdate ? $assignment->client_id : $request->client_id);
+        if (!$client || (int) $client->subscriber_id !== (int) $subscriber->id) {
+            return redirect()->route('user_applications');
+        }
+        $application = Applications::where('application_id', '=', $isUpdate ? $assignment->application_id : $request->application_id)
+            ->where('client_id', $client->id)
+            ->first();
+        if (!$application) {
+            return redirect()->back()->withInput()->withErrors(['application_id' => 'Please select a valid Application.']);
+        }
+
+        // user_ids[] from the check-box list; user_id kept for any older form still posting one.
+        $picked = (array) $request->input('user_ids', $request->filled('user_id') ? [$request->input('user_id')] : []);
+        $users = $service->eligibleUsers($client, $picked);
+        if ($users->isEmpty()) {
+            return redirect()->back()->withInput()->withErrors(['user_ids' => 'Please select at least one User/Advisor.']);
+        }
+
+        $result = $service->sync($application, $client, $users, $isUpdate);
+
+        $notifier = app(\App\Services\OperationalNotificationService::class);
+        foreach ($result['added'] as $u) {
+            $notifier->notifyApplicationAssigned($u, $application, $client);
+        }
+
+        $names = $users->pluck('name')->implode(', ');
+        $by = $user->user_type == "Subscriber" ? $user->name : $user->name . " (" . $subscriber->name . ")";
+        $activity = new Activities();
+        $activity->client_id = $client->id;
+        $activity->user_id = $user->id;
+        $activity->user_name = $user->name;
+        $activity->activity_name = $isUpdate ? "Application Assign Updated" : "Assignment Added";
+        $activity->activity_detail = ($isUpdate ? "Application Assign updated" : "New Assignment added")
+            . " (" . $application->application_id . " → " . $names . ") by " . $by . " at " . $request->local_time;
+        $activity->activity_icon = "user.png";
+        $activity->local_time = $request->local_time;
+        $activity->save();
+
+        return $isUpdate
+            ? redirect()->route('user_applications')->with('assignment_updated', "Application assignment updated.")
+            : redirect()->route('user_applications')->with('assignment_added', "Application assigned successfully.");
     }
 
     public function client_documents()

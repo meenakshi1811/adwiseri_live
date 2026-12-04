@@ -154,95 +154,17 @@ class ReportFilterController extends Controller
             if ($this->hasConsultancyReportAccess($user)) {
 
 
-                $clients = DB::table(DB::raw('(SELECT "Under 18" AS age_group UNION ALL 
-                        SELECT "18-24" UNION ALL 
-                        SELECT "25-34" UNION ALL 
-                        SELECT "35-44" UNION ALL 
-                        SELECT "45-55" UNION ALL 
-                        SELECT "55 +") AS age_groups'))
-                    ->leftJoinSub(
-                        Clients::whereBetween('created_at', [$startDate, $endDate])
-                            ->where('subscriber_id', '=', $this->consultancySubscriberId($user))
-                            ->whereNotNull('dob')
-                            ->where('dob', '!=', '')
-                            ->where('dob', '!=', '0000-00-00')
-                            ->whereRaw('dob REGEXP ?', ['^[0-9]{4}-[0-9]{2}-[0-9]{2}'])
-                            ->select(
-                                DB::raw("
-                    CASE 
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) < 18 THEN 'Under 18'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 18 AND 24 THEN '18-24'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 25 AND 34 THEN '25-34'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 35 AND 44 THEN '35-44'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 45 AND 54 THEN '45-55'
-                        ELSE '55 +'
-                    END AS age_group,
-                    COUNT(*) AS count
-                ")
-                            )
-                            ->groupBy('age_group'),
-                        'clients',
-                        'age_groups.age_group',
-                        '=',
-                        'clients.age_group'
-                    )
-                    ->select('age_groups.age_group', DB::raw('COALESCE(clients.count, 0) AS count'))
-                    ->orderByRaw("
-                CASE 
-                WHEN age_groups.age_group = 'Under 18' THEN 1
-                WHEN age_groups.age_group = '18-24' THEN 2
-                WHEN age_groups.age_group = '25-34' THEN 3
-                WHEN age_groups.age_group = '35-44' THEN 4
-                WHEN age_groups.age_group = '45-55' THEN 5
-                WHEN age_groups.age_group = '55 +' THEN 6
-                END
-                ") // Ensures proper sorting
-                    ->get();
+                // Every record counts: no usable date of birth goes to "DOB Not Provided".
+                $clients = \App\Support\AgeGroupSql::counts(
+                    Clients::whereBetween('created_at', [$startDate, $endDate])
+                    ->where('subscriber_id', '=', $this->consultancySubscriberId($user))
+                );
             }
             if ($user->user_type == 'admin') {
-                $clients = DB::table(DB::raw('(SELECT "Under 18" AS age_group UNION ALL 
-                SELECT "18-24" UNION ALL 
-                SELECT "25-34" UNION ALL 
-                SELECT "35-44" UNION ALL 
-                SELECT "45-55" UNION ALL 
-                SELECT "55 +") AS age_groups'))
-                    ->leftJoinSub(
-                        Clients::whereBetween('created_at', [$startDate, $endDate])
-                            ->whereNotNull('dob')
-                            ->where('dob', '!=', '')
-                            ->where('dob', '!=', '0000-00-00')
-                            ->whereRaw('dob REGEXP ?', ['^[0-9]{4}-[0-9]{2}-[0-9]{2}'])
-                            ->select(
-                                DB::raw("
-                CASE 
-                    WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) < 18 THEN 'Under 18'
-                    WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 18 AND 24 THEN '18-24'
-                    WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 25 AND 34 THEN '25-34'
-                    WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 35 AND 44 THEN '35-44'
-                    WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 45 AND 54 THEN '45-55'
-                    ELSE '55 +'
-                END AS age_group,
-                COUNT(*) AS count
-            ")
-                            )
-                            ->groupBy('age_group'),
-                        'clients',
-                        'age_groups.age_group',
-                        '=',
-                        'clients.age_group'
-                    )
-                    ->select('age_groups.age_group', DB::raw('COALESCE(clients.count, 0) AS count'))
-                    ->orderByRaw("
-            CASE 
-            WHEN age_groups.age_group = 'Under 18' THEN 1
-            WHEN age_groups.age_group = '18-24' THEN 2
-            WHEN age_groups.age_group = '25-34' THEN 3
-            WHEN age_groups.age_group = '35-44' THEN 4
-            WHEN age_groups.age_group = '45-55' THEN 5
-            WHEN age_groups.age_group = '55 +' THEN 6
-            END
-            ") // Ensures proper sorting
-                    ->get();
+                // Every record counts: no usable date of birth goes to "DOB Not Provided".
+                $clients = \App\Support\AgeGroupSql::counts(
+                    Clients::whereBetween('created_at', [$startDate, $endDate])
+                );
             }
 
             if ($clients->sum('count') === 0) {
@@ -1101,96 +1023,18 @@ class ReportFilterController extends Controller
         } elseif (request()->type == "ageGroup") {
             if ($this->hasConsultancyReportAccess($user)) {
 
-                $user = DB::table(DB::raw('(SELECT "Under 18" AS age_group UNION ALL 
-                        SELECT "18-24" UNION ALL 
-                        SELECT "25-34" UNION ALL 
-                        SELECT "35-44" UNION ALL 
-                        SELECT "45-55" UNION ALL 
-                        SELECT "55 +") AS age_groups'))
-                    ->leftJoinSub(
-                        User::whereBetween('created_at', [$startDate, $endDate])
-                            ->where('user_type', 'User')
-                            ->where('added_by', '=', $this->consultancySubscriberId($user))
-                            ->whereNotNull('dob')
-                            ->where('dob', '!=', '')
-                            ->where('dob', '!=', '0000-00-00')
-                            ->whereRaw('dob REGEXP ?', ['^[0-9]{4}-[0-9]{2}-[0-9]{2}'])
-                            ->select(
-                                DB::raw("
-                    CASE 
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) < 18 THEN 'Under 18'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 18 AND 24 THEN '18-24'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 25 AND 34 THEN '25-34'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 35 AND 44 THEN '35-44'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 45 AND 54 THEN '45-55'
-                        ELSE '55 +'
-                    END AS age_group,
-                    COUNT(*) AS count
-                ")
-                            )
-                            ->groupBy('age_group'),
-                        'user',
-                        'age_groups.age_group',
-                        '=',
-                        'user.age_group'
-                    )
-                    ->select('age_groups.age_group', DB::raw('COALESCE(user.count, 0) AS count'))
-                    ->orderByRaw("
-                CASE 
-                WHEN age_groups.age_group = 'Under 18' THEN 1
-                WHEN age_groups.age_group = '18-24' THEN 2
-                WHEN age_groups.age_group = '25-34' THEN 3
-                WHEN age_groups.age_group = '35-44' THEN 4
-                WHEN age_groups.age_group = '45-55' THEN 5
-                WHEN age_groups.age_group = '55 +' THEN 6
-                END
-                ") // Ensures proper sorting
-                    ->get();       
+                // Every record counts: no usable date of birth goes to "DOB Not Provided".
+                $user = \App\Support\AgeGroupSql::counts(
+                    User::whereBetween('created_at', [$startDate, $endDate])
+                    ->where('user_type', 'User')
+                    ->where('added_by', '=', $this->consultancySubscriberId($user))
+                );       
             }else{
-                $user = DB::table(DB::raw('(SELECT "Under 18" AS age_group UNION ALL 
-                        SELECT "18-24" UNION ALL 
-                        SELECT "25-34" UNION ALL 
-                        SELECT "35-44" UNION ALL 
-                        SELECT "45-55" UNION ALL 
-                        SELECT "55 +") AS age_groups'))
-                    ->leftJoinSub(
-                        User::whereBetween('created_at', [$startDate, $endDate])
-                            ->where('user_type', 'User')
-                            ->whereNotNull('dob')
-                            ->where('dob', '!=', '')
-                            ->where('dob', '!=', '0000-00-00')
-                            ->whereRaw('dob REGEXP ?', ['^[0-9]{4}-[0-9]{2}-[0-9]{2}'])
-                            ->select(
-                                DB::raw("
-                    CASE 
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) < 18 THEN 'Under 18'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 18 AND 24 THEN '18-24'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 25 AND 34 THEN '25-34'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 35 AND 44 THEN '35-44'
-                        WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 45 AND 54 THEN '45-55'
-                        ELSE '55 +'
-                    END AS age_group,
-                    COUNT(*) AS count
-                ")
-                            )
-                            ->groupBy('age_group'),
-                        'user',
-                        'age_groups.age_group',
-                        '=',
-                        'user.age_group'
-                    )
-                    ->select('age_groups.age_group', DB::raw('COALESCE(user.count, 0) AS count'))
-                    ->orderByRaw("
-                CASE 
-                WHEN age_groups.age_group = 'Under 18' THEN 1
-                WHEN age_groups.age_group = '18-24' THEN 2
-                WHEN age_groups.age_group = '25-34' THEN 3
-                WHEN age_groups.age_group = '35-44' THEN 4
-                WHEN age_groups.age_group = '45-55' THEN 5
-                WHEN age_groups.age_group = '55 +' THEN 6
-                END
-                ") // Ensures proper sorting
-                    ->get();
+                // Every record counts: no usable date of birth goes to "DOB Not Provided".
+                $user = \App\Support\AgeGroupSql::counts(
+                    User::whereBetween('created_at', [$startDate, $endDate])
+                    ->where('user_type', 'User')
+                );
             }
 
             if ($user->sum('count') === 0) {

@@ -28,7 +28,35 @@ class SubscriberSubCategoryCatalog
         'PR / Settlement / Immigration Advisories',
     ];
 
-    private const CACHE_KEY = 'subscriber_subcategories_catalog_20261122';
+    /**
+     * New Zealand's licensed immigration advisers (regulated by the Immigration Advisers Authority,
+     * like the UK's OISC/IAA). Listed straight after Australia - MARA, under the same category.
+     */
+    public const NZ_IAA = 'NZ - IAA Advisors';
+
+    // Bumped whenever the list changes, so the dropdown applies the new entries once more.
+    private const CACHE_KEY = 'subscriber_subcategories_catalog_20261204';
+
+    /**
+     * Display order of a sub-category list: as stored (by id), except that NZ - IAA Advisors comes
+     * straight after the Australia (MARA) entry and "Other" is always last.
+     */
+    public static function sortForDisplay($rows)
+    {
+        $rows = collect($rows)->sortBy('id')->values();
+        $nz = $rows->first(fn ($r) => $r->sub_category_name === self::NZ_IAA);
+        $others = $rows->filter(fn ($r) => $r->sub_category_name === 'Other');
+        $list = $rows->reject(fn ($r) => $r->sub_category_name === self::NZ_IAA || $r->sub_category_name === 'Other')->values();
+
+        if ($nz) {
+            $auIndex = $list->search(fn ($r) => stripos((string) $r->sub_category_name, 'mara') !== false);
+            $list = $auIndex === false
+                ? $list->push($nz)
+                : $list->slice(0, $auIndex + 1)->push($nz)->merge($list->slice($auIndex + 1))->values();
+        }
+
+        return $list->merge($others)->values();
+    }
 
     /** Applies the update at most once (per cache lifetime); never breaks the page if it fails. */
     public function ensureCurrent(): void
@@ -60,6 +88,8 @@ class SubscriberSubCategoryCatalog
             ->first();
 
         if (!$template) {
+            $this->addNzIaa(now());
+
             return;
         }
 
@@ -90,6 +120,57 @@ class SubscriberSubCategoryCatalog
 
             DB::table('subscriber_sub_categories')->insert($row);
         }
+
+        $this->addNzIaa($now);
+    }
+
+    /** NZ - IAA Advisors, copied from the Australia (MARA) row: same category, status and other columns. */
+    private function addNzIaa($now): void
+    {
+        $australia = DB::table('subscriber_sub_categories')
+            ->where('sub_category_name', 'like', '%MARA%')
+            ->orderBy('id')
+            ->first();
+        if (!$australia) {
+            return;
+        }
+
+        $exists = DB::table('subscriber_sub_categories')
+            ->where('category_name', $australia->category_name)
+            ->where('sub_category_name', self::NZ_IAA)
+            ->exists();
+        if ($exists) {
+            return;
+        }
+
+        $row = (array) $australia;
+        unset($row['id']);
+        $row['sub_category_name'] = self::NZ_IAA;
+        if (array_key_exists('status', $row)) {
+            $row['status'] = 'Active';
+        }
+        if (array_key_exists('created_at', $row)) {
+            $row['created_at'] = $now;
+        }
+        if (array_key_exists('updated_at', $row)) {
+            $row['updated_at'] = $now;
+        }
+
+        DB::table('subscriber_sub_categories')->insert($row);
+    }
+
+    /** Removes NZ - IAA Advisors again, unless a subscriber has already chosen it. */
+    public function revertNzIaa(): void
+    {
+        if (!Schema::hasTable('subscriber_sub_categories')) {
+            return;
+        }
+        $inUse = Schema::hasColumn('users', 'sub_category')
+            && DB::table('users')->where('sub_category', self::NZ_IAA)->exists();
+        if (!$inUse) {
+            DB::table('subscriber_sub_categories')->where('sub_category_name', self::NZ_IAA)->delete();
+        }
+        Cache::forget(self::CACHE_KEY);
     }
 
     public function revert(): void

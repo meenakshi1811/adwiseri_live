@@ -959,26 +959,14 @@ class DashboardPreferenceService
             return ['labels' => [], 'values' => []];
         }
 
-        $query = Clients::where('subscriber_id', $subscriber->id)
-            ->whereNotNull('dob')
-            ->where('dob', '!=', '')
-            ->where('dob', '!=', '0000-00-00');
+        // Clients without a usable date of birth are counted as "DOB Not Provided", not left out.
+        $query = Clients::where('subscriber_id', $subscriber->id);
 
         $this->applyDuration($query, 'clients', $duration);
 
-        $rows = $query->selectRaw("
-                CASE
-                    WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) < 18 THEN 'Under 18'
-                    WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 18 AND 24 THEN '18-24'
-                    WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 25 AND 34 THEN '25-34'
-                    WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 35 AND 44 THEN '35-44'
-                    WHEN TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN 45 AND 54 THEN '45-55'
-                    ELSE '55+'
-                END AS age_group,
-                COUNT(*) AS aggregate
-            ")
+        $rows = $query->selectRaw(\App\Support\AgeGroupSql::caseSql('dob', '55+') . ' AS age_group, COUNT(*) AS aggregate')
             ->groupBy('age_group')
-            ->orderByRaw("FIELD(age_group, 'Under 18', '18-24', '25-34', '35-44', '45-55', '55+')")
+            ->orderByRaw(\App\Support\AgeGroupSql::orderSql('age_group', '55+'))
             ->get();
 
         $labels = [];

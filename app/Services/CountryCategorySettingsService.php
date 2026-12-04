@@ -1690,9 +1690,10 @@ class CountryCategorySettingsService
     }
 
     /**
-     * Country-specific visa categories (those of the US attorney, UK OISC, Canada ICCRC and Australia MARA
-     * sub-categories, or named "US - ...", "UK - ..." etc.) are only offered to subscribers who practise in
-     * that country. "General (All countries)" consultants see every category.
+     * Country-specific visa categories (those of the US attorney, UK OISC, Canada ICCRC, Australia MARA and
+     * NZ IAA sub-categories, or named "US - ...", "UK - ..." etc.) are only offered to subscribers who
+     * practise in that country. "General (All countries)" consultants see every category; an NZ - IAA
+     * adviser (no NZ-specific categories yet) gets all the common, non-country-specific ones.
      */
     private function withoutOtherCountryJobs(User $subscriber, $jobs)
     {
@@ -1713,7 +1714,7 @@ class CountryCategorySettingsService
     /** "US - Visitor (B-1/B-2)" => United States, "UK - ..." => United Kingdom, etc.; null when not country-specific. */
     private function countryNamedInCategory(string $job): ?string
     {
-        if (!preg_match('/^\s*(USA?|UK|Canada|Australia)\s*-/i', $job, $match)) {
+        if (!preg_match('/^\s*(USA?|UK|Canada|Australia|NZ|New Zealand)\s*-/i', $job, $match)) {
             return null;
         }
 
@@ -1723,6 +1724,8 @@ class CountryCategorySettingsService
             'UK' => 'United Kingdom',
             'CANADA' => 'Canada',
             'AUSTRALIA' => 'Australia',
+            'NZ' => 'New Zealand',
+            'NEW ZEALAND' => 'New Zealand',
         ][strtoupper($match[1])];
     }
 
@@ -1807,6 +1810,8 @@ class CountryCategorySettingsService
         $subCategoryRules = [
             ['keywords' => ['general all countries'], 'countries' => 'all'],
             ['keywords' => ['usa visas immigration attorney', 'us immigration attorney'], 'countries' => ['United States']],
+            // NZ - IAA Advisors (Immigration Advisers Authority) before the UK rule, which also matches "iaa".
+            ['keywords' => ['nz iaa', 'new zealand iaa'], 'countries' => ['New Zealand']],
             ['keywords' => ['uk oisc immigration solicitor', 'oisc', 'iaa'], 'countries' => ['United Kingdom']],
             ['keywords' => ['canada iccrc immigration lawyer', 'iccrc', 'cicc', 'rcic'], 'countries' => ['Canada']],
             ['keywords' => ['australia mara immigration lawyer', 'mara'], 'countries' => ['Australia']],
@@ -1869,8 +1874,14 @@ class CountryCategorySettingsService
         $keywordToCountryMap = [
             'Australia' => ['mara'],
             'Canada' => ['iccrc', 'cicc', 'rcic'],
+            'New Zealand' => ['nz - iaa', 'nz iaa', 'new zealand iaa', 'immigration advisers authority'],
             'United Kingdom' => ['oisc', 'iaa', 'immigration advice authority'],
         ];
+
+        // New Zealand's regulator is also the IAA: an NZ adviser is not a UK one too.
+        if (SubscriberLicensedCountry::resolveCountryName($subscriber->sub_category ?? null) === 'New Zealand') {
+            unset($keywordToCountryMap['United Kingdom']);
+        }
 
         return collect($keywordToCountryMap)
             ->filter(function ($keywords) use ($normalizedProfileText) {

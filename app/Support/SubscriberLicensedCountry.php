@@ -7,6 +7,11 @@ use App\Models\Countries;
 class SubscriberLicensedCountry
 {
     private const RULES = [
+        // Before the UK rule: New Zealand's regulator is also "IAA" (Immigration Advisers Authority).
+        [
+            'keywords' => ['nz iaa', 'new zealand iaa'],
+            'country' => 'New Zealand',
+        ],
         [
             'keywords' => ['us immigration attorney', 'usa immigration attorney', 'usa visas immigration attorney'],
             'country' => 'United States',
