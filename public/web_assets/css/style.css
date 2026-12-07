@@ -3260,7 +3260,7 @@ td {
     padding: 25px 10px;
 }
 
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) {
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) {
     background: #695EEE;
     border: 1px solid #695EEE;
     border-radius: var(--adwiseri-btn-radius);
@@ -3278,10 +3278,10 @@ td {
     justify-content: center;
     white-space: nowrap;
 }
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) i,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) .fa,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) .fas,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) .fa-solid {
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) i,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) .fa,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) .fas,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) .fa-solid {
     color: #fff !important;
 }
 
@@ -3417,15 +3417,15 @@ td {
     margin: 0px;
 }
 
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):hover {
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):hover {
     background: #564BB0;
     border: none;
     color: #fff !important;
 }
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):hover i,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):hover .fa,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):hover .fas,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):hover .fa-solid {
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):hover i,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):hover .fa,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):hover .fas,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):hover .fa-solid {
     color: #fff !important;
 }
 
@@ -5335,7 +5335,7 @@ button.app-doc-action-icon:focus-visible {
         padding: 16px 8px;
     }
 
-    .column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) {
+    .column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) {
         margin: 4px;
         white-space: normal;
     }

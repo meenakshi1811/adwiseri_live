@@ -7,7 +7,7 @@
             <div class="client-dashboard">
                 <div class="client-btn d-flex mb-2 ">
                     <form class="form-inline d-flex justify-content-between w-100">
-                        <h3 class="text-primary">Update Application</h3>
+                        <h3 class="text-primary entry-form-title">Update Application</h3>
                     </form>
                 </div>
                 <div class="col">
@@ -119,7 +119,7 @@
                                 </span>
                             @enderror
                             </div>
-                            <div class="col-12 p-1 adwiseri-form-actions text-left">
+                            <div class="col-12 p-1 adwiseri-form-actions text-center">
                                 <button type="submit" class="btn btn-primary">Submit</button>
                                 <!-- <button type="submit" class="form-control btn btn-primary" style="width: fit-content;">Submit</button> -->
                             </div>
@@ -132,7 +132,7 @@
             <div class="client-dashboard">
                 <div class="client-btn d-flex mb-2 ">
                     <form class="form-inline d-flex justify-content-between w-100">
-                        <h3 class="text-primary">Add New Application</h3>
+                        <h3 class="text-primary entry-form-title">Add New Application</h3>
                     </form>
                 </div>
                 <div class="col">
@@ -271,7 +271,7 @@
                                 </span>
                             @enderror
                             </div>
-                            <div class="col-12 p-1 adwiseri-form-actions text-left">
+                            <div class="col-12 p-1 adwiseri-form-actions text-center">
                                 <button type="submit" class="btn btn-primary">Submit</button>
                             </div>
                         </div>

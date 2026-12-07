@@ -28,6 +28,12 @@ class WalletAlertService
         return $this->send($subscriber, 'debit', $amount, $description);
     }
 
+    /** Wallet credit forfeited at the end of the lapse term ("Your Adwiseri wallet credit has been removed."). */
+    public function removed(User $subscriber, float $amount, string $description): bool
+    {
+        return $this->send($subscriber, 'removed', $amount, $description);
+    }
+
     private function send(User $subscriber, string $type, float $amount, string $description): bool
     {
         $amount = round($amount, 2);

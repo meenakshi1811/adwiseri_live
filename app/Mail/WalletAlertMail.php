@@ -28,12 +28,22 @@ class WalletAlertMail extends Mailable
             return $this->buildOfferRewardStyleMail();
         }
 
-        $templateKey = $this->alertType === 'debit' ? 'wallet_debit_alert' : 'wallet_credit_alert';
+        $templateKey = match ($this->alertType) {
+            'debit' => 'wallet_debit_alert',
+            'removed' => 'wallet_credit_removed_alert',
+            default => 'wallet_credit_alert',
+        };
         $template = app(EmailTemplateService::class)->getTemplateForUser(null, 'subscriber', $templateKey);
+        if (!$template && $this->alertType === 'removed') {
+            // Not migrated yet: the default wording, as the template would have it.
+            $template = new \App\Models\EmailTemplate(\App\Support\WalletRemovedTemplate::defaults());
+        }
 
-        $defaultSubject = $this->alertType === 'debit'
-            ? 'Wallet Debit / Offer Applied'
-            : 'Wallet Credit / Offer Applied';
+        $defaultSubject = match ($this->alertType) {
+            'debit' => 'Wallet Debit / Offer Applied',
+            'removed' => 'Wallet Credit Removed',
+            default => 'Wallet Credit / Offer Applied',
+        };
         $headerTitle = 'Wallet Update';
 
         $payload = array_merge($this->subscriber, [

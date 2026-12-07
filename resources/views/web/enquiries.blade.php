@@ -22,7 +22,10 @@ if (!empty($subscriber->organization_logo)) {
 }
 $subscriberDisplayName = $subscriber->organization ?? $subscriber->name;
 @endphp
-<a href="{{ route('enquiries.create') }}" class="btn btn-primary btn-sm">Add Lead</a>
+{{-- Add Lead is the "+" in the Enquiries (Leads) tab below. --}}
+@section('tab_add_enquiries')
+<a href="{{ route('enquiries.create') }}" class="tab-add" title="Add Lead" aria-label="Add Lead"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+@endsection
 <a href="{{ route('createLead', [$encryptedId, 'from' => 'enquiries']) }}" class="btn btn-outline-primary btn-sm">Fill Enquiry Form</a>
 <a href="javascript:void(0)" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#qrModal">Get QR Code For Enquiry Form</a>
 </p>

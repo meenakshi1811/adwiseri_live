@@ -31,6 +31,7 @@ class HomepageSectionSetting extends Model
             'about_highlights' => 'About Highlights (trust badges)',
             'practice_strip' => 'Practice Types Strip',
             'key_features' => 'Key Features',
+            'solutions' => 'Solutions',
             'about_us' => 'About Us / How adwiseri works',
             'why_adwiseri' => 'Why adwiseri?',
             'use_cases' => 'Use Cases',

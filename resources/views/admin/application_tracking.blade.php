@@ -54,7 +54,6 @@
                     <p class="mt-2">
 
                       {{-- <a href="{{ route('applications_export') }}" class="m-0">Export</a> --}}
-                      <a href="{{ route('new_application') }}" class="m-0">Add New</a>
                     </p>
                     {{-- <div class="d-flex ">
                         <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search">
@@ -66,6 +65,7 @@
               <div class="row m-0 pb-2">
                 <div class="col-3 border p-1 text-center tab-anchor" onclick="window.location.href = '{{ route('manage_applications') }}';">
                   Applications
+                  <a href="{{ route('new_application') }}" class="tab-add" title="Add Application" aria-label="Add Application"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                 </div>
                 <div class="col-3 border p-1 text-center tab-anchor" onclick="window.location.href = '{{ route('documents') }}';">
                   Documents
@@ -257,12 +257,12 @@
 
             if (clientId) {
                 $.ajax({
-                    url: '{{ route('applications.byClient', '') }}/' + clientId,
+                    url: '{{ route('admin.applications.byClient', '') }}/' + clientId,
                     type: 'GET',
                     success: function (data) {
                         $('#application').empty().append('<option value="">Select Application</option>');
                         $.each(data, function (key, app) {
-                            $('#application').append('<option value="' + app.id + '">' + app.application_name + ' (' + app.id + ')' + '</option>');
+                            $('#application').append($('<option>').val(app.id).text(app.label || (app.application_name + ' (' + app.id + ')')));
                         });
                         document.getElementById("application").disabled = false;
                     }

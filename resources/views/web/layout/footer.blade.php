@@ -6,15 +6,8 @@
     $showSocialLinks = false;
     // Homepage sections: a plain #anchor on the homepage itself, a link to it from other pages.
     $homeAnchor = fn (string $id) => request()->is('/') ? '#' . $id : route('/') . '#' . $id;
-    // Features column: the features set up in Admin > Features (first few), with a link to the full list.
-    try {
-        $footerFeatures = \App\Models\Features::query()->orderBy('id')->limit(7)->pluck('name')->filter()->values();
-    } catch (\Throwable $e) {
-        $footerFeatures = collect();
-    }
-    if ($footerFeatures->isEmpty()) {
-        $footerFeatures = collect(['Client Management', 'Case Management', 'Document Management', 'Invoices & Payments', 'Reports & Analytics']);
-    }
+    // Solutions links (Product column): each opens its row on the Solutions page.
+    $solutionLink = fn (string $id) => (request()->routeIs('solutions') ? '' : route('solutions')) . '#' . $id;
 @endphp
 <div class="ds ds-footer-wrap">
   <footer class="site-footer">
@@ -32,14 +25,23 @@
             </div>
           </div>
         </div>
-        {{-- Features and Why adwiseri? get columns of their own (client asked for at least 4 columns). --}}
+        {{-- Five link columns: Product (with Solutions under it), Why adwiseri?, Resources, Company, Legal. --}}
         <div class="foot-col">
-          <h4>Features</h4>
+          <h4>Product</h4>
           <ul>
-            @foreach ($footerFeatures as $featureName)
-            <li><a href="{{ route('features') }}">{{ $featureName }}</a></li>
-            @endforeach
-            <li><a href="{{ route('features') }}">All Features &rarr;</a></li>
+            <li><a href="{{ $homeAnchor('use-cases') }}">Use Cases</a></li>
+            <li><a href="{{ route('features') }}">Features</a></li>
+            <li><a href="{{ route('membership') }}">Pricing</a></li>
+            <li><a href="{{ route('get_demo') }}">Get A Demo</a></li>
+            <li><a href="{{ route('faqs') }}">FAQs</a></li>
+          </ul>
+          <h4 class="foot-h4-next"><a href="{{ route('solutions') }}">Solutions</a></h4>
+          <ul>
+            <li><a href="{{ $solutionLink('solution-clients') }}">Client Management</a></li>
+            <li><a href="{{ $solutionLink('solution-users') }}">User Management</a></li>
+            <li><a href="{{ $solutionLink('solution-applications') }}">Application Management</a></li>
+            <li><a href="{{ $solutionLink('solution-documents') }}">Document Management</a></li>
+            <li><a href="{{ $solutionLink('solution-associates') }}">Associate Management</a></li>
           </ul>
         </div>
         <div class="foot-col">
@@ -47,20 +49,36 @@
           <ul>
             <li><a href="{{ $homeAnchor('why') }}">Data Security</a></li>
             <li><a href="{{ $homeAnchor('why') }}">Dedicated Support</a></li>
-            <li><a href="{{ $homeAnchor('why') }}">Secure Payment System</a></li>
-            <li><a href="{{ $homeAnchor('why') }}">Available in Multiple Regions</a></li>
-            <li><a href="{{ $homeAnchor('use-cases') }}">Use Cases</a></li>
+            <li><a href="{{ $homeAnchor('why') }}">Secure Payments</a></li>
+            <li><a href="{{ $homeAnchor('why') }}">Globally Available</a></li>
+            {{-- Use Cases, with its three filters; each opens the Use Cases section with that filter on. --}}
+            <li class="foot-sub-head"><a href="{{ $homeAnchor('use-cases') }}">Use Cases</a>
+              <ul class="foot-sub">
+                <li><a href="{{ $homeAnchor('use-cases-all') }}">All Use Cases</a></li>
+                <li><a href="{{ $homeAnchor('use-cases-practice') }}">By Practice Type</a></li>
+                <li><a href="{{ $homeAnchor('use-cases-region') }}">By Region</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+        <div class="foot-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="{{ route('help_centre') }}">Help Centre</a></li>
+            <li><a href="{{ route('demo_videos') }}">Demo Videos</a></li>
+            <li><a href="{{ route('user_guides') }}">User Guides</a></li>
+            <li><a href="{{ route('product_updates') }}">Product Updates</a></li>
           </ul>
         </div>
         <div class="foot-col">
           <h4>Company</h4>
           <ul>
-            <li><a href="{{ route('/') }}">Home</a></li>
-            <li><a href="{{ route('membership') }}">Pricing</a></li>
-            <li><a href="{{ route('get_demo') }}">Get A Demo</a></li>
+            <li><a href="{{ route('aboutadvisori') }}">About Us</a></li>
             <li><a href="{{ route('contactus') }}">Contact Us</a></li>
             <li><a href="{{ route('affiliate.createLogin') }}">Affiliates</a></li>
-            <li><a href="{{ route('Affiliates.create') }}">Join Affiliate Program</a></li>
+            <li><a href="{{ route('careers') }}">Careers</a></li>
+            {{-- Affiliate registration (was "Join Affiliate Program"). --}}
+            <li><a href="{{ route('Affiliates.create') }}">Become a Partner</a></li>
           </ul>
         </div>
         <div class="foot-col">
@@ -71,19 +89,21 @@
             <li><a href="{{ route('terms_conditions') }}">GDPR</a></li>
             <li><a href="{{ route('refund_policy') }}">Cookie Notice</a></li>
           </ul>
-          @if ($showSocialLinks)
-          <div class="socials" aria-label="Follow us">
-            <a href="#" aria-label="Facebook"><svg class="icon"><use href="#i-fb"/></svg></a>
-            <a href="#" aria-label="Instagram"><svg class="icon"><use href="#i-ig"/></svg></a>
-            <a href="#" aria-label="X (Twitter)"><svg class="icon"><use href="#i-tw"/></svg></a>
-            <a href="#" aria-label="LinkedIn"><svg class="icon"><use href="#i-in"/></svg></a>
-            <a href="#" aria-label="YouTube"><svg class="icon"><use href="#i-yt"/></svg></a>
-          </div>
-          @endif
         </div>
       </div>
-      <div class="foot-bottom">
+      <div class="foot-bottom {{ $showSocialLinks ? 'has-socials' : '' }}">
         <span>&copy; {{ $copyrightYears }} adwiseri. All rights reserved.</span>
+        {{-- Follow Us, at the far right of the footer. Hidden until the accounts are set up: set
+             $showSocialLinks to true at the top of this file and put each account's address in its href. --}}
+        @if ($showSocialLinks)
+        <div class="socials" aria-label="Follow us">
+          <a href="#" aria-label="Facebook"><svg class="icon"><use href="#i-fb"/></svg></a>
+          <a href="#" aria-label="Instagram"><svg class="icon"><use href="#i-ig"/></svg></a>
+          <a href="#" aria-label="X (Twitter)"><svg class="icon"><use href="#i-tw"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg class="icon"><use href="#i-in"/></svg></a>
+          <a href="#" aria-label="YouTube"><svg class="icon"><use href="#i-yt"/></svg></a>
+        </div>
+        @endif
       </div>
       <div class="foot-word" aria-hidden="true">adwiseri</div>
     </div>
@@ -279,7 +299,7 @@ crossorigin="anonymous"></script>
 
 @include('partials.intl_phone_scripts')
 <script src="{{ asset('web_assets/js/auto-open-action.js') }}?v=20261027a"></script>
-<script src="{{ asset('web_assets/js/adwiseri-site.js') }}?v=20261129b"></script>
+<script src="{{ asset('web_assets/js/adwiseri-site.js') }}?v=20261207a"></script>
 
 
 <!--Start of Tawk.to Script-->

@@ -18,20 +18,21 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
         <div class="col-lg-10 column-client">
             <div class="client-btn d-flex justify-content-between align-items-center mb-3 ">
                 <h3 class="text-primary text-center flex-grow-1 text-center m-0">Meeting Notes (Clients)</h3>
-                <div class="module-header-actions">
-                @if(count($clients) > 0)
-                <button type="button" @if($communication_roles->write_only == 1 or $communication_roles->read_write_only == 1) id="add_new" @endif class="btn btn-info text-white">Add New</button>
-                @else
-                <button type="button" @if($communication_roles->write_only == 1 or $communication_roles->read_write_only == 1) id="add_new_zero" @endif class="btn btn-info text-white">Add New</button>
-                @endif
-                </div>
             </div>
+            {{-- Add New is the "+" in the Meeting Notes tab. --}}
+            @section('tab_add_meeting_notes')
+            @if(count($clients) > 0)
+            <span role="button" tabindex="0" @if($communication_roles->write_only == 1 or $communication_roles->read_write_only == 1) id="add_new" @endif class="tab-add" title="Add New Meeting Note" aria-label="Add New Meeting Note"><i class="fa-solid fa-plus" aria-hidden="true"></i></span>
+            @else
+            <span role="button" tabindex="0" @if($communication_roles->write_only == 1 or $communication_roles->read_write_only == 1) id="add_new_zero" @endif class="tab-add" title="Add New Meeting Note" aria-label="Add New Meeting Note"><i class="fa-solid fa-plus" aria-hidden="true"></i></span>
+            @endif
+            @endsection
             @include('partials.communication_tabs', ['activeTab' => 'meeting_notes'])
 
             <div style="display: none;" id="new_discussion" class="col">
                 <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('post_client_discussion') }}">
                     @csrf
-                    <h4 class="text-primary text-center mb-3">Add Meeting Note</h4>
+                    <h4 class="text-primary entry-form-title">Add Meeting Note</h4>
                     <input type="hidden" name="local_time" class="localtime" />
                     <div class="row">
                         <div class="col-md-4 p-1">
@@ -244,7 +245,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
             $("#discussions").css('display','none');
         });
         $("#back").click(function(){
-            $("#add_new").css('display','block');
+            $("#add_new").css('display','');
             $("#back").css('display','none');
             $("#new_discussion").css('display','none');
             $("#discussions").css('display','block');

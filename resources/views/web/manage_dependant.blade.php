@@ -69,11 +69,14 @@
                 {{-- <a href="{{ route('clients_export') }}" class="m-0">Export</a> --}}
                 <!-- <a href="{{ route('new_client') }}" class="m-0">Add New</a>
                     <a href="javascript:void(0)" id="AddApplication" class="btn btn-primary">Add Application</a> -->
+                {{-- Add Spouse/Dependant is the "+" in the Spouse/Dependants tab below. --}}
+                @section('tab_add_dependents')
                 @if(\App\Support\ModuleAvailability::hasClients($user))
-                <a href="javascript:void(0)" id="AddDependent" class="m-0">Add Spouse/Dependant</a>
+                <a href="javascript:void(0)" id="AddDependent" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                 @else
-                <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="m-0">Add Spouse/Dependant</a>
+                <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                 @endif
+                @endsection
             </p>
 
             {{-- <div class="d-flex ">

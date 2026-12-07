@@ -72,3 +72,121 @@
     pointer-events: none;
     z-index: 0;
 }
+
+/* =========================================================================
+   Settings screens laid out like the entry forms: each on the soft panel, at a width that
+   suits it, labels right-aligned next to their fields, buttons centred, and compact enough
+   to fit one screen.
+   ========================================================================= */
+.settings-module #settingsTabContent > .tab-pane {
+  max-width: 100%;
+  margin: 12px auto 4px;
+  padding: 12px 22px 14px;
+  background: var(--section-panel-bg, var(--ds-bg-soft, #F5F6FA));
+  border-radius: 14px;
+}
+/* Widths per screen (the others use the full width). */
+.settings-module #settingsTabContent > #general { max-width: 640px; }
+.settings-module #settingsTabContent > #reports { max-width: 780px; }
+.settings-module #settingsTabContent > #invoice { max-width: 1080px; }
+.settings-module #settingsTabContent > #enquiry-form-settings { max-width: 900px; }
+.settings-module #settingsTabContent > #payment-reminder { max-width: 780px; }
+.settings-module #settingsTabContent > #payment-reminder > .row.mb-3 { margin-bottom: 0.35rem !important; }
+.settings-module #settingsTabContent #payment-reminder label { font-weight: 600; }
+.settings-module #settingsTabContent > #email-template { max-width: 1080px; }
+.settings-module #settingsTabContent > #notifications { max-width: 1120px; }
+/* Admin settings: Invoice and Email Templates keep one column of label | field rows. */
+.settings-module #settingsTabContent > #invoice:not(:has(#invoice_recipient_type)) { max-width: 720px; }
+.settings-module #settingsTabContent > #email-template:not(:has(.email-template-top)) { max-width: 860px; }
+
+/* General keeps its old white wrapper box out of the way of the panel. */
+.settings-module #general > .table-wrapper { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; overflow: visible !important; }
+
+/* Fields on white, labels in the ink colour. */
+.settings-module #settingsTabContent .form-control,
+.settings-module #settingsTabContent .form-select { background-color: #fff; }
+.settings-module #settingsTabContent form label { font-weight: 600; color: var(--ds-ink-2, #1E293B); }
+.settings-module #settingsTabContent form .form-check-label { font-weight: 500; }
+
+/* Compact: less space between rows. */
+.settings-module #settingsTabContent form .row.mb-3 { margin-bottom: 0.35rem !important; }
+.settings-module #settingsTabContent form .row.mb-2 { margin-bottom: 0.25rem !important; }
+
+/* Label column next to its field: a set width, right-aligned, 14px from the field. */
+@media (min-width: 768px) {
+  .settings-module #settingsTabContent :where(form, #payment-reminder) .row > .col-6:has(> label):not(:has(input, select, textarea, button)) {
+    flex: 0 0 var(--settings-label-w, 200px) !important;
+    max-width: var(--settings-label-w, 200px) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    text-align: right;
+    padding-right: 14px !important;
+  }
+  .settings-module #settingsTabContent :where(form, #payment-reminder) .row > .col-6:has(> label):not(:has(input, select, textarea, button)) + .col-6 {
+    flex: 0 0 calc(100% - var(--settings-label-w, 200px)) !important;
+    max-width: calc(100% - var(--settings-label-w, 200px)) !important;
+  }
+  .settings-module #settingsTabContent :where(form, #payment-reminder) .row > .col-6:has(> label):not(:has(input, select, textarea, button)) > label { margin: 0; }
+  .settings-module #settingsTabContent :where(form, #payment-reminder) .row.align-items-start > .col-6:has(> label):not(:has(input, select, textarea, button)) { justify-content: flex-start; padding-top: 8px; }
+}
+
+/* Buttons: centred under the form; the empty spacer column before them is dropped. */
+.settings-module #settingsTabContent form .row > .col-6:not(:has(*)) { display: none !important; }
+.settings-module #settingsTabContent form .row > .col-6:has(> .btn):not(:has(input, select, textarea, label)) {
+  flex: 0 0 100% !important;
+  max-width: 100% !important;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  text-align: center !important;
+  padding-top: 6px;
+}
+.settings-module #settingsTabContent form .row > .col-6:has(> .btn):not(:has(input, select, textarea, label)) > .btn { margin: 0 !important; }
+
+/* Invoice: two columns of fields (Tax | Tax Label, Discount | Payment Link, QR Code | Note), so the
+   whole screen fits without scrolling. The audience choice, its hint and the buttons span both. */
+@media (min-width: 1200px) {
+  .settings-module #invoice-settings-form:has(#invoice_recipient_type) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; --settings-label-w: 150px; }
+  .settings-module #invoice-settings-form:has(#invoice_recipient_type) > .row { margin-left: 0; margin-right: 0; }
+  .settings-module #invoice-settings-form:has(#invoice_recipient_type) > .row:nth-of-type(1),
+  .settings-module #invoice-settings-form:has(#invoice_recipient_type) > .row:nth-of-type(2),
+  .settings-module #invoice-settings-form:has(#invoice_recipient_type) > .row:last-of-type { grid-column: 1 / -1; }
+  .settings-module #invoice-settings-form:has(#invoice_recipient_type) > .row:nth-of-type(1) { max-width: 560px; margin: 0 auto; width: 100%; --settings-label-w: 190px; }
+}
+.settings-module #invoice-settings-audience-hint { text-align: center; }
+.settings-module #invoice_note { min-height: 0; }
+
+/* Reports: the module check-boxes in three columns. */
+.settings-module .report-modules-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 12px; }
+@media (max-width: 575.98px) { .settings-module .report-modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Enquiry Form: the sections card is only as tall as its list, so Save sits right under it. */
+.settings-module #enquiry-form-settings .cc-picker-card { height: auto; }
+.settings-module #enquiry-form-settings .cc-settings-hero { margin-bottom: 0.75rem; padding: 0.85rem 1.1rem; }
+.settings-module #enquiry-form-settings .cc-settings-actions { margin-top: 0.5rem; padding-top: 0.25rem; }
+
+/* Email Templates: labels above the three inputs on one line; Email Body full width. */
+.settings-module #email-template-form .form-label { margin-bottom: 4px; }
+.settings-module #email-template-form .email-template-top > [class*="col-"] { margin-bottom: 6px; }
+.settings-module #emailTemplateBody { min-height: 260px; }
+
+/* Notifications: the options in three columns, compact, so the buttons stay in view. */
+.settings-module #notifications .adw-notif-prefs-hero { margin-bottom: 0.5rem; text-align: center; }
+.settings-module #notifications .adw-notif-pref-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem 0.6rem; }
+.settings-module #notifications .adw-notif-pref-card { padding: 0.45rem 0.7rem; gap: 0.5rem; align-items: center; font-size: 13.5px; }
+.settings-module #notifications .adw-notif-pref-actions { margin-top: 0.75rem; }
+@media (max-width: 991.98px) { .settings-module #notifications .adw-notif-pref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) { .settings-module #notifications .adw-notif-pref-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Appointment Scheduler: the form (labels above fields) beside Appointment Records. */
+.settings-module .appointment-split { row-gap: 12px; }
+.settings-module #settingsTabContent #appointment-form .row > .col-6 { flex: 0 0 100% !important; max-width: 100% !important; }
+.settings-module #settingsTabContent #appointment-form .row > .col-6:has(> label):not(:has(input, select, textarea, button)) { align-items: flex-start !important; text-align: left !important; padding-right: 12px !important; padding-bottom: 2px; }
+.settings-module #settingsTabContent #appointment-form .row.mb-3 { margin-bottom: 0.15rem !important; }
+@media (min-width: 1200px) {
+  .settings-module .appointment-split-form { border-right: 1px solid var(--ds-border, #E2E5EE); }
+  .settings-module .appointment-split-records #appointment-records-section { margin-top: 0; }
+}

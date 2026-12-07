@@ -349,7 +349,7 @@ table.table-responsive {
 /* Column action links (purple link-buttons)                           */
 /* ------------------------------------------------------------------ */
 
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) {
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) {
     display: inline-flex;
     align-items: center;
     justify-content: center;

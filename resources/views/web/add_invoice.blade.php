@@ -7,7 +7,7 @@
                 <div class="invoice-form-card">
                 <div class="invoice-form-header">
                     <div>
-                        <h3 class="text-primary mb-0">Add Invoices (AR) Record</h3>
+                        <h3 class="text-primary entry-form-title">Add Invoices (AR) Record</h3>
                         <p class="text-muted mb-0">Create a payment received invoice for your client. Discount, tax, and service fees are applied from Invoice Settings.</p>
                     </div>
                 </div>

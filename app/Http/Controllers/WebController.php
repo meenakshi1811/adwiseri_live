@@ -1328,7 +1328,7 @@ class WebController extends Controller
                     continue;
                 }
 
-                $label = $name !== '' ? $name . ' (' . $appId . ')' : $appId;
+                $label = \App\Support\ApplicationCountryLabel::label($country, $typeName, $appId);
                 $html .= '<option value="' . e($value) . '">' . e($label) . '</option>';
             }
 
@@ -1377,7 +1377,7 @@ class WebController extends Controller
                 $name = $ccService->formatApplicationServiceName($country, $typeName);
                 $fee = $subscriber ? $ccService->resolveServiceFee($subscriber, $typeName, $country) : null;
                 $html .= '<option value="' . e($app->application_id) . '" data-name="' . e($name) . '" data-country="' . e($country) . '" data-type="' . e($typeName) . '" data-fee="' . e($fee ?? '') . '">';
-                $html .= e($name) . ' (' . e($app->application_id) . ')';
+                $html .= e(\App\Support\ApplicationCountryLabel::label($country, $typeName, $app->application_id));
                 $html .= '</option>';
             }
         }
@@ -3102,9 +3102,9 @@ class WebController extends Controller
         $visibility = app(ApplicationVisibilityService::class);
         $applications = $visibility->queryForUser($user, User::find($client->subscriber_id))
             ->where('client_id', $clientId)
-            ->get(['id', 'application_name']);
+            ->get(['id', 'application_id', 'application_name', 'visa_country']);
 
-        return response()->json($applications);
+        return response()->json(\App\Support\ApplicationCountryLabel::forDropdown($applications));
     }
 
     public function getApplicationData($id)
@@ -3449,6 +3449,13 @@ class WebController extends Controller
                 $application->application_status = $request['job_status'];
                 $application->start_date = $normalizeDate($request['job_open_date']);
                 $application->end_date = $resolveApplicationEndDate($request['job_status'], $request['job_completion_date']);
+                // Optional; drives the client's Visa Renewal Reminder (Settings > Reminders).
+                if ($request->has('visa_expiry_date') && \Illuminate\Support\Facades\Schema::hasColumn('applications', 'visa_expiry_date')) {
+                    $request->validate(['visa_expiry_date' => 'nullable|date']);
+                    $application->visa_expiry_date = $request->filled('visa_expiry_date')
+                        ? \Carbon\Carbon::parse($request->input('visa_expiry_date'))->toDateString()
+                        : null;
+                }
                 $ccService->applyVisaDetailFields($application, $request['job_role'], $request->all());
                 $application->save();
                 if ($oldStatus !== $request['job_status']) {
@@ -3984,6 +3991,28 @@ class WebController extends Controller
         $features = Features::get();
         $page = "features";
         return view('web.features', compact('user', 'features', 'page'));
+    }
+
+    /** Solutions page: Client, User, Application, Document and Associate Management. */
+    public function solutions()
+    {
+        $user = Auth::user();
+        $this->set_timezone();
+        $page = 'solutions';
+
+        return view('web.solutions', compact('user', 'page'));
+    }
+
+    /** Footer Resources pages (Help Centre, Demo Videos, User Guides, Product Updates) and Careers. */
+    public function resourcePage(string $resource)
+    {
+        $definition = \App\Support\ResourcePages::get($resource);
+        abort_unless($definition, 404);
+        $user = Auth::user();
+        $this->set_timezone();
+        $page = $resource;
+
+        return view('web.resource_page', ['user' => $user, 'page' => $page, 'resource' => $definition]);
     }
 
     public function faqs()
@@ -8466,7 +8495,8 @@ class WebController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            $reason = trim($e->getMessage());
+            // Short reason for the screen (report() above logs the full error).
+            $reason = \App\Support\MailErrorMessage::reason($e);
             $message = 'Unable to share the documents checklist.';
             if ($reason !== '') {
                 $message .= ' Reason: ' . $reason;

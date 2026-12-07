@@ -77,11 +77,12 @@ class EmailController extends Controller
                 'message' => 'OTP sent successfully to your email.',
             ]);
         } catch (\Exception $e) {
-            // Handle any exceptions and send an error response
+            // Log the server's error; the user only gets the short message.
+            \Illuminate\Support\Facades\Log::error('Email OTP send failed', ['error' => $e->getMessage()]);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to send OTP. Please try again later.',
-                'error' => $e->getMessage(), // Optional: remove in production for security
             ], 500);
         }
     }

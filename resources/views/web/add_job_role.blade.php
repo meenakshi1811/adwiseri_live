@@ -3,7 +3,7 @@
 @section('main-section')
   
         <div class="col-lg-10 column-client">
-            <h3 class="text-primary px-2">Add Job Role</h3>
+            <h3 class="text-primary entry-form-title">Add Job Role</h3>
             <div class="col">
                 <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('add_new_job_role') }}">
                     @csrf
@@ -20,7 +20,7 @@
                                 </span>
                             @enderror
                         </div>
-                        <div class="col text-start p-1">
+                        <div class="col text-center p-1">
                             <button type="submit" class="form-control btn btn-primary" style="width: fit-content;">Submit</button>
                         </div>
                     </div>

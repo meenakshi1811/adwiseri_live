@@ -159,7 +159,7 @@
                 @include('partials.admin_communication_tabs', ['activeTab' => 'messaging'])
 
                 <div class="col mt-3 p-2" style="border: 2px solid lightgrey; border-radius:7px;">
-                  <h4 class="text-center pb-3">Send Message</h4>
+                  <h4 class="text-primary text-center pb-3">Send Message</h4>
                   <form id="message_form" class="form-control" method="POST" action="{{ route('admin_communicate') }}" enctype="multipart/form-data">
                       @csrf
                       <input type="hidden" name="local_time" class="localtime" />
@@ -232,8 +232,7 @@
 
                       @include('partials.message_attachment_fields')
 
-                      <div class="msg-row">
-                        <div class="msg-label"></div>
+                      <div class="msg-row msg-row-actions">
                         <div class="msg-field">
                             <input class="btn btn-primary" type="submit" value="Send" />
                         </div>

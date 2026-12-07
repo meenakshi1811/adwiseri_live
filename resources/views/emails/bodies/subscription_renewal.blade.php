@@ -1,5 +1,7 @@
 <p style="margin:0 0 12px 0;"><strong>Hello {{ $subscriber->name }},</strong></p>
-<p style="margin:0 0 12px 0;">Your Adwiseri subscription will expire in <strong>{{ $daysRemaining }} days</strong>.</p>
+<p style="margin:0 0 12px 0;">Your Adwiseri subscription <strong>{{ $expiryText ?? ('expires in ' . $daysRemaining . ' days') }}</strong>.</p>
+<p style="margin:0 0 6px 0;"><strong>Subscription Plan :</strong> {{ $planName ?? '-' }}</p>
+<p style="margin:0 0 12px 0;"><strong>Expiry Date :</strong> {{ $expiryDate ?? '-' }}</p>
 <p style="margin:0 0 20px 0;">Please renew your subscription to avoid interruptions to your account.</p>
 <p style="margin:0 0 20px 0;">
     <a href="{{ $renewalLink }}" style="background:#695EEE;color:#ffffff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block;">Renew Now</a>

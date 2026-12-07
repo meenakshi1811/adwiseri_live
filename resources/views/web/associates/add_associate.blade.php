@@ -3,7 +3,7 @@
 @section('main-section')
 
     <div class="col-lg-10 column-client">
-        <h3 class="text-primary text-center px-2">Add Associate</h3>
+        <h3 class="text-primary entry-form-title">Add Associate</h3>
         <div class="col">
             <form id="associate_form" class="register-box login-box entry-form" method="POST" action="{{ route('store_associate') }}" autocomplete="off">
                 @csrf

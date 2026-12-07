@@ -19,17 +19,21 @@ class SubscriptionMail extends Mailable
     public function build()
     {
         $template = app(EmailTemplateService::class)->getTemplateForUser(null, 'subscriber', 'newsletter');
-        $defaultSubject = 'Adwiseri - Email Subscribed';
+        $defaultSubject = 'Adwiseri - Newsletter Subscription Confirmed';
         $headerTitle = 'Newsletter Subscription';
 
         if ($template && !empty(trim((string) $template->body))) {
             $payload = [
-                'name' => 'Subscriber',
+                'name' => 'there',
                 'email' => $this->email ?? '',
                 'message' => 'Your email has been added to our Subscribers list.',
             ];
             $content = BrandedMail::replacePlaceholders($template->body, $payload);
-            $subject = BrandedMail::replacePlaceholders($template->subject ?: $defaultSubject, $payload);
+            $templateSubject = trim((string) $template->subject);
+            // The bare "Newsletter" subject reads like a broadcast, not a sign-up confirmation.
+            $subject = ($templateSubject === '' || strcasecmp($templateSubject, 'Newsletter') === 0)
+                ? $defaultSubject
+                : BrandedMail::replacePlaceholders($templateSubject, $payload);
         } else {
             $content = BrandedMail::renderBody('emails.bodies.newsletter_confirm');
             $subject = $defaultSubject;

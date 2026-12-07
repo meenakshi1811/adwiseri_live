@@ -271,6 +271,48 @@
 @endif
 
 {{-- =========================================================
+     SOLUTIONS — one card per management area. The footer's Solutions links open these cards
+     (#solution-...), and the card opened is shown colour-reversed.
+     ========================================================= --}}
+@if($showHomepageSection('solutions'))
+@php
+    $solutions = [
+        ['id' => 'solution-clients', 'icon' => 'user', 'title' => 'Client Management',
+         'text' => 'Keep every client in one place: profile, contact details, spouse and dependants, enquiries (leads) and account records, with the full history of meetings and communication.'],
+        ['id' => 'solution-users', 'icon' => 'users', 'title' => 'User Management',
+         'text' => 'Add your staff, set what each person can see and do with module-by-module access rights, and keep track of who is working on what.'],
+        ['id' => 'solution-applications', 'icon' => 'passport', 'title' => 'Application Management',
+         'text' => 'Open applications by visa country and category, assign them to one or more advisors, and track each one from the first step to the final decision.'],
+        ['id' => 'solution-documents', 'icon' => 'folder', 'title' => 'Document Management',
+         'text' => 'Store documents against each client and application, send document checklists that clients upload to directly, and find any file in seconds.'],
+        ['id' => 'solution-associates', 'icon' => 'briefcase', 'title' => 'Associate Management',
+         'text' => 'Work with B2B associates and referral partners: record the business they refer, raise invoices and track payments with each associate.'],
+    ];
+@endphp
+<section class="section" id="solutions">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="ds-eyebrow" data-reveal>// {{ $nextNo() }} · Solutions</span>
+      <h2 class="ds-h2" data-reveal style="--d:.06s">One platform, <span class="ds-grad-text">every part of your practice</span></h2>
+      <p class="ds-lead" data-reveal style="--d:.12s">Clients, team, applications, documents and partners: each managed in its own place, all connected.</p>
+    </div>
+    <div class="sol-grid">
+      @foreach($solutions as $i => $solution)
+        <article class="fcard sol-card" id="{{ $solution['id'] }}" data-reveal style="--d:{{ number_format(($i % 5) * 0.06, 2) }}s">
+          <span class="ci"><svg class="icon"><use href="#i-{{ $solution['icon'] }}"/></svg></span>
+          <h3>{{ $solution['title'] }}</h3>
+          <p>{{ $solution['text'] }}</p>
+        </article>
+      @endforeach
+    </div>
+    <div class="section-foot" data-reveal>
+      <a class="btn btn-ghost" href="{{ route('solutions') }}">Explore Solutions <svg class="icon icon-arrow"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+@endif
+
+{{-- =========================================================
      ABOUT US / HOW ADWISERI WORKS — ZIG-ZAG
      ========================================================= --}}
 @if($showHomepageSection('about_us'))
@@ -429,8 +471,8 @@
     <div class="why-grid">
       <div class="why-card" data-reveal><span class="wi"><svg class="icon"><use href="#i-shield"/></svg></span><h3>Data Security</h3><p>Enterprise-grade protection using the best in the industry tools &amp; solutions for every case, client and document.</p></div>
       <div class="why-card" data-reveal style="--d:.08s"><span class="wi"><svg class="icon"><use href="#i-headset"/></svg></span><h3>Dedicated Support</h3><p>Our Support team is available Monday – Friday, 8am – 6pm GMT. Email us at <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>.</p></div>
-      <div class="why-card" data-reveal style="--d:.16s"><span class="wi"><svg class="icon"><use href="#i-card"/></svg></span><h3>Secure Payment System</h3><p>Built-in invoicing and secure payment collection, with multi-currency support for your international clients.</p></div>
-      <div class="why-card" data-reveal style="--d:.24s"><span class="wi"><svg class="icon"><use href="#i-globe"/></svg></span><h3>Available in Multiple Regions</h3><p>Serving advisors across the USA, UK, Australia, Canada and beyond — on any device, anytime, anywhere.</p></div>
+      <div class="why-card" data-reveal style="--d:.16s"><span class="wi"><svg class="icon"><use href="#i-card"/></svg></span><h3>Secure Payments</h3><p>Built-in invoicing and secure payment collection, with multi-currency support for your international clients.</p></div>
+      <div class="why-card" data-reveal style="--d:.24s"><span class="wi"><svg class="icon"><use href="#i-globe"/></svg></span><h3>Globally Available</h3><p>Serving advisors across the USA, UK, Australia, Canada and beyond — on any device, anytime, anywhere.</p></div>
     </div>
     <div class="stats" data-reveal>
       {{-- Final values are rendered here; adwiseri-site.js only animates them up when motion is allowed. --}}

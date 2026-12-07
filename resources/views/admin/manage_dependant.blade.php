@@ -68,7 +68,7 @@
                     {{-- <a href="{{ route('clients_export') }}" class="m-0">Export</a> --}}
                     {{-- <a href="{{ route('new_client') }}" class="m-0">Add New</a>
                     <a href="javascript:void(0)" id="AddApplication" class="btn btn-primary">Add Application</a> --}}
-                    <a href="javascript:void(0)" id="AddDependent" class="m-0">Add Dependants</a>
+                    {{-- Add Dependants is the "+" in the Spouse/Dependants tab below. --}}
                 </p>
 
                 {{-- <div class="d-flex ">
@@ -85,6 +85,7 @@
                 </div>
                 <div class="col-6 border p-1 text-center bg-info text-white tab-anchor">
                     Spouse/Dependants
+                    <a href="javascript:void(0)" id="AddDependent" class="tab-add" title="Add Dependants" aria-label="Add Dependants"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                 </div>
 
             </div>

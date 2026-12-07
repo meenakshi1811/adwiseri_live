@@ -7,13 +7,6 @@
             <div class="client-dashboard">
                 <div class="col-12 d-flex justify-content-between align-items-center mb-3">
                     <h3 class="text-primary text-center flex-grow-1 text-center m-0">User Access Rights</h3>
-                    <p>
-                        @if(ModuleAvailability::hasStaffUsers($user))
-                        <a href="{{ route('add_user_role') }}">Edit UAR (User Access Rights)</a>
-                        @else
-                        <span class="text-muted">Edit UAR (User Access Rights)</span>
-                        @endif
-                    </p>
                 </div>
 
               <div class="row m-0 pb-2 module-tab-row">
@@ -22,6 +15,12 @@
                 </div>
                 <div class="col-6 border p-1 text-center tab-anchor bg-info text-white">
                   User Access Rights
+                  {{-- Edit UAR (User Access Rights), as an edit icon in the tab title. --}}
+                  @if(ModuleAvailability::hasStaffUsers($user))
+                  <a href="{{ route('add_user_role') }}" class="tab-add" title="Edit UAR (User Access Rights)" aria-label="Edit UAR (User Access Rights)"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>
+                  @else
+                  <span class="tab-add is-disabled" title="Edit UAR (User Access Rights): add a staff user first" aria-label="Edit UAR (User Access Rights)"><i class="fa-solid fa-pen" aria-hidden="true"></i></span>
+                  @endif
                 </div>
               </div>
                 @if(count($roles) != 0)

@@ -4,6 +4,9 @@
 @endphp
 <p style="margin:0 0 12px 0;"><strong>Hello {{ $subscriber->name }},</strong></p>
 <p style="margin:0 0 12px 0;">Your Adwiseri subscription expired <strong>30 days ago</strong>. This is your <strong>final reminder</strong>.</p>
+<p style="margin:0 0 6px 0;"><strong>Subscription Plan :</strong> {{ $planName ?? '-' }}</p>
+<p style="margin:0 0 6px 0;"><strong>Expired On :</strong> {{ $expiryDate ?? '-' }}</p>
+<p style="margin:0 0 12px 0;"><strong>Wallet Credit :</strong> USD {{ $walletAmount }}</p>
 <p style="margin:0 0 12px 0;">Today is the last day of your 30-day win-back period. After today, your account will lapse.</p>
 <p style="margin:0 0 12px 0;">Your <strong>wallet credit of USD {{ $walletAmount }}</strong> will also expire if you do not renew today.</p>
 <p style="margin:0 0 20px 0;">Please renew now to keep your subscription and wallet credit.</p>

@@ -188,7 +188,8 @@ class InvoiceMailService
 
             return [
                 'success' => false,
-                'message' => 'Email failed: ' . $e->getMessage(),
+                // Short reason for the screen; the full error is logged above.
+                'message' => 'Email failed: ' . \App\Support\MailErrorMessage::reason($e) . '.',
                 'recipient' => $recipient,
             ];
         }

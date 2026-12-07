@@ -40,10 +40,13 @@ class Kernel extends ConsoleKernel
         // withoutOverlapping: a slow run (many PDFs) must not overlap the next minute's run and send twice.
         $schedule->command('reports:dispatch-scheduled')->everyMinute()->withoutOverlapping(30);
         $schedule->command('notifications:outstanding-closed-apps')->everyMinute();
-        $schedule->command('subscriptions:send-reminders')->dailyAt('00:00');
+        // Hourly, each subscriber from 9am in their own time zone (was midnight UTC for everyone).
+        $schedule->command('subscriptions:send-reminders')->hourlyAt(2)->withoutOverlapping(60);
         // 30-day lapse term: wallet and offers cleared after 30 days, lost business after 60.
-        $schedule->command('subscriptions:process-lapses')->dailyAt('00:15');
+        $schedule->command('subscriptions:process-lapses')->hourlyAt(15)->withoutOverlapping(60);
         $schedule->command('payments:send-reminders')->everyMinute();
+        // Birthday Greeting / Visa Renewal Reminder: hourly, each subscriber once a day from 9am their time.
+        $schedule->command('clients:send-auto-emails')->hourlyAt(5)->withoutOverlapping(60);
         $schedule->command('queue:work database --queue=email-broadcasts,default --stop-when-empty --max-time=55 --tries=3')
             ->everyMinute()
             ->withoutOverlapping();

@@ -9,7 +9,7 @@
   @include('partials.favicon')
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet"
     integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-  <link rel="stylesheet" href="{{ asset('admin_assets/css/style.css') }}?v=20261017a">
+  <link rel="stylesheet" href="{{ asset('admin_assets/css/style.css') }}?v=20261207a">
   <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-responsive.css') }}">
   <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-tabs.css') }}?v=20261021a">
   <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-alerts.css') }}">
@@ -110,7 +110,7 @@ select.form-control {
   </style>
   {{-- Design system (loaded after legacy styles) --}}
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Lato:wght@300;400;700;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-theme.css') }}?v=20261204e">
+  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-theme.css') }}?v=20261207b">
   @stack('css')
 
   @include('partials.no_back_cache')

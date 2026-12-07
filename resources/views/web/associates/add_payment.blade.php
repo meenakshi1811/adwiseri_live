@@ -3,7 +3,7 @@
 @section('main-section')
 
     <div class="col-lg-10 column-client">
-        <h3 class="text-primary text-center px-2">Add Payment Record</h3>
+        <h3 class="text-primary entry-form-title">Add Payment Record</h3>
         <div class="col">
             <form class="register-box login-box entry-form" method="POST" action="{{ route('store_associate_payment') }}" autocomplete="off">
                 @csrf

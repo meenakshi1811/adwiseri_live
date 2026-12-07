@@ -6,11 +6,11 @@
         <div class="client-dashboard">
             <div class="col-12 d-flex justify-content-between align-items-center mb-3">
                 <h3 class="text-primary text-center flex-grow-1 m-0">Business (Referrals)</h3>
-                <p class="m-0">
-                    <a href="{{ route('add_associate_business') }}">Add New Business Entry</a>
-                </p>
             </div>
 
+            @section('tab_add_business')
+            <a href="{{ route('add_associate_business') }}" class="tab-add" title="Add Business (Referral)" aria-label="Add Business (Referral)"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @endsection
             @include('web.associates._tabs')
 
             @if(count($businesses) != 0)

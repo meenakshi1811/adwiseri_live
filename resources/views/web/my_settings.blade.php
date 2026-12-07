@@ -1,7 +1,7 @@
 @extends('web.layout.main')
 
 @push('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261021a">
+<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261207b">
 @endpush
 
 <style>
@@ -1579,6 +1579,10 @@
                                 <option value="payments">Payments</option>
                                 <option value="documents">Documents</option>
                                 <option value="application">Application</option>
+                                @if(strtolower($user->user_type) !== 'admin')
+                                <option value="birthday">Birthday Greetings</option>
+                                <option value="visa_renewal">Visa Renewal</option>
+                                @endif
                             </select>
                         </div>
                     </div>
@@ -1823,6 +1827,81 @@
                             </div>
                         @endif
                     </div>
+                    @if(strtolower($user->user_type) !== 'admin')
+                    @php
+                        $autoEmailOwnerId = strtolower($user->user_type) === 'subscriber' ? $user->id : $user->added_by;
+                        $autoEmailSetting = \App\Models\ClientAutoEmailSetting::forUser((int) $autoEmailOwnerId);
+                    @endphp
+                    {{-- Automatic client emails: on by default, switched off here. Wording: Email Templates tab. --}}
+                    <form class="reminder-panel reminder-panel-birthday d-none" data-auto-email="birthday">
+                        <p class="text-muted small px-1">An automatic greeting goes to each client on their birthday (from 9am, your time zone), using the Date of Birth on the client's profile. Edit the wording in Email Templates &gt; Birthday Greeting.</p>
+                        <div class="row p-1 mb-3 align-items-center">
+                            <div class="col-6"><label>Birthday Greetings</label></div>
+                            <div class="col-6">
+                                <select name="enabled" class="form-control form-select">
+                                    <option value="1" {{ $autoEmailSetting->birthday_enabled ? 'selected' : '' }}>On</option>
+                                    <option value="0" {{ $autoEmailSetting->birthday_enabled ? '' : 'selected' }}>Off</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row p-1 mb-3 align-items-start">
+                            <div class="col-6"><label>Email To</label></div>
+                            <div class="col-6">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="bcc_subscriber" id="bday-client-only" value="0" {{ $autoEmailSetting->bcc_subscriber ? '' : 'checked' }}>
+                                    <label class="form-check-label" for="bday-client-only">Client(s) Only</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="bcc_subscriber" id="bday-client-bcc" value="1" {{ $autoEmailSetting->bcc_subscriber ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="bday-client-bcc">Client(s) + Bcc (Subscriber)</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row p-1 mb-3 align-items-center">
+                            <div class="col-6"></div>
+                            <div class="col-6 text-right"><button type="button" class="btn btn-primary" data-save-auto-email>Apply</button></div>
+                        </div>
+                    </form>
+                    <form class="reminder-panel reminder-panel-visa_renewal d-none" data-auto-email="visa_renewal">
+                        <p class="text-muted small px-1">Once a Visa Expiry Date is entered on an application (Edit Application), the client is reminded to renew before it expires, so the renewal comes back to you. Edit the wording in Email Templates &gt; Visa Renewal Reminder.</p>
+                        <div class="row p-1 mb-3 align-items-center">
+                            <div class="col-6"><label>Visa Renewal Reminders</label></div>
+                            <div class="col-6">
+                                <select name="enabled" class="form-control form-select">
+                                    <option value="1" {{ $autoEmailSetting->visa_renewal_enabled ? 'selected' : '' }}>On</option>
+                                    <option value="0" {{ $autoEmailSetting->visa_renewal_enabled ? '' : 'selected' }}>Off</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row p-1 mb-3 align-items-center">
+                            <div class="col-6"><label>Send Reminder</label></div>
+                            <div class="col-6">
+                                <select name="days_before" class="form-control form-select">
+                                    @foreach(\App\Models\ClientAutoEmailSetting::DAYS_BEFORE_OPTIONS as $daysOption)
+                                        <option value="{{ $daysOption }}" {{ $autoEmailSetting->daysBefore() === $daysOption ? 'selected' : '' }}>{{ $daysOption }} days before the visa expires</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row p-1 mb-3 align-items-start">
+                            <div class="col-6"><label>Email To</label></div>
+                            <div class="col-6">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="bcc_subscriber" id="visa-client-only" value="0" {{ $autoEmailSetting->bcc_subscriber ? '' : 'checked' }}>
+                                    <label class="form-check-label" for="visa-client-only">Client(s) Only</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="bcc_subscriber" id="visa-client-bcc" value="1" {{ $autoEmailSetting->bcc_subscriber ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="visa-client-bcc">Client(s) + Bcc (Subscriber)</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row p-1 mb-3 align-items-center">
+                            <div class="col-6"></div>
+                            <div class="col-6 text-right"><button type="button" class="btn btn-primary" data-save-auto-email>Apply</button></div>
+                        </div>
+                    </form>
+                    @endif
                 </div>
                 @endunless
 
@@ -1839,16 +1918,19 @@
                     <form id="email-template-form">
                         @csrf
                         <input type="hidden" id="emailAudience" name="audience" value="{{ $emailTemplateAudience }}">
-                        <div class="row p-1 mb-3 align-items-center">
-                            <div class="col-6"><label>Template Audience</label></div>
-                            <div class="col-6">
+                        {{-- Template Audience, Email Template and Subject on one line, so Email Body gets the room. --}}
+                        <div class="row p-1 mb-2 email-template-top">
+                            <div class="col-md-3">
+                                <label class="form-label">Template Audience</label>
                                 <input type="text" class="form-control" value="{{ $emailTemplateAudience === 'admin' ? 'Admin Mail Templates' : 'Subscriber Mail Templates' }}" readonly>
                             </div>
-                        </div>
-                        <div class="row p-1 mb-3 align-items-center">
-                            <div class="col-6"><label>Select Email Template</label></div>
-                            <div class="col-6">
+                            <div class="col-md-4">
+                                <label class="form-label" for="emailTemplateKey">Select Email Template</label>
                                 <select id="emailTemplateKey" class="form-control form-select" name="template_key"></select>
+                            </div>
+                            <div class="col-md-5 template-editor-row">
+                                <label class="form-label" for="emailTemplateSubject">Subject</label>
+                                <input type="text" id="emailTemplateSubject" class="form-control" name="subject" placeholder="Email subject">
                             </div>
                         </div>
                         {{-- "Request For a New Email Template" (last option): describe a template you need. --}}
@@ -1864,13 +1946,11 @@
                                 <button type="button" class="btn btn-primary" id="send-template-request">Send Request</button>
                             </div>
                         </div>
-                        <div class="row p-1 mb-3 align-items-center template-editor-row">
-                            <div class="col-6"><label>Subject</label></div>
-                            <div class="col-6"><input type="text" id="emailTemplateSubject" class="form-control" name="subject" placeholder="Email subject"></div>
-                        </div>
-                        <div class="row p-1 mb-3 align-items-start template-editor-row">
-                            <div class="col-6"><label>Email Body</label></div>
-                            <div class="col-6"><textarea id="emailTemplateBody" name="body" class="form-control" rows="8"></textarea></div>
+                        <div class="row p-1 mb-2 template-editor-row">
+                            <div class="col-12">
+                                <label class="form-label" for="emailTemplateBody">Email Body</label>
+                                <textarea id="emailTemplateBody" name="body" class="form-control" rows="12"></textarea>
+                            </div>
                         </div>
                         <div class="row p-1 m-0 template-editor-row">
                             <div class="col-6">
@@ -1892,7 +1972,7 @@
                         <p class="m-0 p-1" style="font-size:18px;font-weight:550;">
                         Reports Settings
                         </p>
-                        <small class="text-muted px-2">A single PDF will be generated for the selected modules and sent on the selected frequency.</small>
+                        <small class="text-muted d-block w-100 text-center px-2">A single PDF will be generated for the selected modules and sent on the selected frequency.</small>
                     </div>
 
                     <form id="reports-settings-form">
@@ -1915,6 +1995,7 @@
                                         {{ count($reportModules) && count(array_diff(array_keys($reportModules), $selectedModules)) === 0 ? 'checked' : '' }}>
                                     <label class="form-check-label fw-bold" for="report-modules-all">All Key Modules</label>
                                 </div>
+                                <div class="report-modules-grid">
                                 @foreach ($reportModules as $moduleKey => $moduleLabel)
                                     <div class="form-check">
                                         <input type="checkbox" name="modules[]" value="{{ $moduleKey }}" class="form-check-input report-module-checkbox"
@@ -1922,6 +2003,7 @@
                                         <label class="form-check-label">{{ $moduleLabel }}</label>
                                     </div>
                                 @endforeach
+                                </div>
                                 <div class="invalid-feedback d-block" id="reports-modules-error" style="display:none;"></div>
                                 <script>
                                     (function () {
@@ -2018,6 +2100,9 @@
                 @unless(in_array('appointment', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="appointment" role="tabpanel" aria-labelledby="appointment-tab">
 
+                    {{-- Scheduler (left) and Appointment Records (right) side by side; stacked on smaller screens. --}}
+                    <div class="row appointment-split">
+                    <div class="col-xl-4 appointment-split-form">
                     <div class="row p-1 m-0">
                         <p class="m-0 p-1" style="font-size:18px;font-weight:550;">
                             Appointment Scheduler
@@ -2118,7 +2203,9 @@
                     </div>
 
                 </form>
+                    </div>
 
+                    <div class="col-xl-8 appointment-split-records">
                 @if(isset($appointments))
                     <div class="row p-1 m-0" id="appointment-records-section">
                         <p class="m-0 p-1" style="font-size:18px;font-weight:550;">Appointment Records</p>
@@ -2174,6 +2261,8 @@
                         </div>
                     </div>
                 @endif
+                    </div>
+                    </div>
 
             </div>
                 @endunless
@@ -2405,8 +2494,10 @@
         });
 
         function switchReminderPanel(type) {
-            $('.reminder-panel-payments, .reminder-panel-documents, .reminder-panel-application').addClass('d-none');
-            if (type === 'documents') {
+            $('.reminder-panel-payments, .reminder-panel-documents, .reminder-panel-application, .reminder-panel-birthday, .reminder-panel-visa_renewal').addClass('d-none');
+            if (type === 'birthday' || type === 'visa_renewal') {
+                $('.reminder-panel-' + type).removeClass('d-none');
+            } else if (type === 'documents') {
                 $('.reminder-panel-documents').removeClass('d-none');
             } else if (type === 'application') {
                 $('.reminder-panel-application').removeClass('d-none');
@@ -2417,6 +2508,34 @@
 
         $('#reminder-type').on('change', function () {
             switchReminderPanel($(this).val());
+        });
+
+        // Birthday Greetings / Visa Renewal switches (automatic client emails).
+        $('[data-save-auto-email]').on('click', function () {
+            var $form = $(this).closest('form');
+            var $btn = $(this).prop('disabled', true);
+            $.ajax({
+                url: "{{ route('save_client_auto_email_settings') }}",
+                method: 'POST',
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    type: $form.data('auto-email'),
+                    enabled: $form.find('[name="enabled"]').val(),
+                    days_before: $form.find('[name="days_before"]').val() || '',
+                    bcc_subscriber: $form.find('[name="bcc_subscriber"]:checked').val()
+                },
+                success: function (res) {
+                    // Both panels share the Bcc choice.
+                    var bcc = $form.find('[name="bcc_subscriber"]:checked').val();
+                    $('[data-auto-email] [name="bcc_subscriber"][value="' + bcc + '"]').prop('checked', true);
+                    Swal.fire({ icon: 'success', title: 'Saved', text: res.message, confirmButtonColor: '#695EEE' });
+                },
+                error: function (xhr) {
+                    var msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Could not save. Please try again.';
+                    Swal.fire({ icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' }, title: 'Oops!', text: msg });
+                },
+                complete: function () { $btn.prop('disabled', false); }
+            });
         });
 
         $('#save-documents-reminder').click(function () {
@@ -2440,7 +2559,7 @@
             if (!clientId) return;
             $.get("{{ url('/get-applications-by-client') }}/" + clientId, function (applications) {
                 applications.forEach(function (application) {
-                    $applicationSelect.append('<option value="' + application.id + '">' + application.application_name + '</option>');
+                    $applicationSelect.append($('<option>').val(application.id).text(application.label || application.application_name));
                 });
             });
         });

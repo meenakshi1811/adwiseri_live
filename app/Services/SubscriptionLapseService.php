@@ -150,8 +150,8 @@ class SubscriptionLapseService
 
         if ($walletRemoved > 0) {
             $subscriber->refresh();
-            app(WalletAlertService::class)->debit($subscriber, $walletRemoved,
-                'Wallet credit removed: your subscription was not renewed within the ' . self::LAPSE_TERM_DAYS . '-day lapse term');
+            app(WalletAlertService::class)->removed($subscriber, $walletRemoved,
+                "You haven't renewed your subscription within " . self::LAPSE_TERM_DAYS . ' days after expiry.');
         }
 
         $this->journey($subscriber, 'Lapse Term Ended', 'Not renewed within ' . self::LAPSE_TERM_DAYS

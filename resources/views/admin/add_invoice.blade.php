@@ -7,7 +7,7 @@
                 <div class="invoice-form-card">
                 <div class="invoice-form-header">
                     <div>
-                        <h3 class="text-primary mb-0">Create New Invoice</h3>
+                        <h3 class="text-primary entry-form-title">Create New Invoice</h3>
                         <p class="text-muted mb-0">Generate a subscriber invoice with one or more services</p>
                     </div>
                 </div>

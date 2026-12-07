@@ -29,7 +29,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 
                 {{-- Same width and soft panel as the Update Application Assignment screen (.entry-form). --}}
                 <div style="display: none;" id="new_assignment" class="col">
-                    <h3 class="text-primary text-center m-0 entry-form-title">New Application Assignment</h3>
+                    <h3 class="text-primary entry-form-title">New Application Assignment</h3>
                     <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('user_app_assignment') }}" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" name="local_time" class="localtime" />

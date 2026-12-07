@@ -1530,7 +1530,8 @@ class CountryCategorySettingsService
             }
             $selectedAttr = ($selected !== '' && ($selected === $value || $selected === $name || $selected === $typeName)) ? ' selected' : '';
             $html .= '<option value="' . e($value) . '" data-name="' . e($name) . '" data-country="' . e($country) . '" data-type="' . e($typeName) . '" data-fee="' . e($fee ?? '') . '"' . $selectedAttr . '>';
-            $html .= e($name) . ' (' . e($app->application_id) . ')';
+            // Shown text starts with the country unless the name already shows it ("Visit - Business" has none).
+            $html .= e(\App\Support\ApplicationCountryLabel::label($country, $typeName, $app->application_id));
             $html .= '</option>';
         }
 

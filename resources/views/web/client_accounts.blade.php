@@ -42,13 +42,16 @@ $canAddEntry = $client_roles && ($client_roles->write_only == 1 || $client_roles
         <div class="client-btn d-flex justify-content-between align-items-start client-accounts-page-header">
             <h3 class="text-primary text-center flex-grow-1 text-center m-0 pt-1">Client Accounts</h3>
             <div class="d-flex gap-3 align-items-center flex-wrap justify-content-end client-accounts-actions">
+                {{-- Add Client Account Record is the "+" in the Accounts tab below. --}}
+                @section('tab_add_accounts')
                 @if($canAddEntry)
                     @if(ModuleAvailability::hasClients($user))
-                    <a href="{{ route('add_client_account') }}" class="m-0">Add Client Account Record</a>
+                    <a href="{{ route('add_client_account') }}" class="tab-add" title="Add Client Account Record" aria-label="Add Client Account Record"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                     @else
-                    <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="m-0">Add Client Account Record</a>
+                    <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Add Client Account Record" aria-label="Add Client Account Record"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                     @endif
                 @endif
+                @endsection
             </div>
         </div>
 

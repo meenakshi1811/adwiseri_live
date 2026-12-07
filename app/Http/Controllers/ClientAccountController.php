@@ -191,15 +191,15 @@ class ClientAccountController extends Controller
         foreach ($accountMeta->groupBy('client_id') as $clientId => $rows) {
             $appIds = $rows->pluck('application_id')->unique()->filter()->values();
             $applications = Applications::whereIn('id', $appIds)
-                ->orderBy('application_name')
-                ->get(['id', 'application_name']);
+                ->get(['id', 'application_name', 'visa_country']);
 
+            // Names start with the application's country, unless the name already shows it.
             $applicationsByClient[(int) $clientId] = $applications->map(function ($application) {
                 return [
                     'id' => (int) $application->id,
-                    'name' => $application->application_name,
+                    'name' => \App\Support\ApplicationCountryLabel::name($application->visa_country, $application->application_name),
                 ];
-            })->values()->all();
+            })->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values()->all();
         }
 
         return [
@@ -508,7 +508,9 @@ class ClientAccountController extends Controller
         }
 
         $clients = $this->resolveClients($user);
-        $applications = Applications::where('client_id', $account->client_id)->get(['id', 'application_name']);
+        $applications = Applications::where('client_id', $account->client_id)->get(['id', 'application_name', 'visa_country'])
+            ->sortBy(fn ($application) => \App\Support\ApplicationCountryLabel::forApplication($application, (string) $application->id), SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
         $creditDescriptionTypes = ClientAccount::CREDIT_DESCRIPTION_TYPES;
         $debitDescriptionTypes = ClientAccount::debitDescriptionTypes();
         $clientRoles = UserRoles::where('user_id', $user->id)->where('module', 'Clients')->first();

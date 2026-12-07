@@ -107,36 +107,28 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                     $encryptedId = encrypt($user->id);
                     @endphp
                     {{-- Buttons of a blocked section (Users > UAR, Customised Access) are hidden too. --}}
-                    @unless(section_blocked('Clients', 'enquiries'))
-                    <a href="{{ route('createLead', [$encryptedId, 'from' => 'clients']) }}" class="btn btn-primary btn-sm">
-                    Add Enquiry
-                    </a>
-                    @endunless
-                      <a
-                        @if($client_roles->write_only == 1 or $client_roles->read_write_only == 1)
-                          href="{{ route('add_client') }}"
-                        @else
-                          href="#"
-                        @endif
-                        class="btn btn-primary btn-sm"
-                      >
-                        Add Client
-                      </a>
+                    {{-- Add Client, Add Enquiry and Add Spouse/Dependant are the "+" in their tabs below. --}}
+                    @section('tab_add_enquiries')
+                    <a href="{{ route('createLead', [$encryptedId, 'from' => 'clients']) }}" class="tab-add" title="Add Enquiry" aria-label="Add Enquiry"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                    @endsection
+                    @section('tab_add_clients')
+                    <a @if($client_roles->write_only == 1 or $client_roles->read_write_only == 1) href="{{ route('add_client') }}" @else href="#" @endif class="tab-add" title="Add Client" aria-label="Add Client"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                    @endsection
                       @if($user->user_type == "Subscriber")
                         @if(ModuleAvailability::hasClients($user))
                         @unless(section_blocked('Applications', 'applications'))
                         <a href="javascript:void(0)" id="AddApplication" class="btn btn-primary">Add Application</a>
                         @endunless
-                        @unless(section_blocked('Clients', 'dependents'))
-                        <a href="javascript:void(0)" id="AddDependent" class="m-0">Add Spouse/Dependant</a>
-                        @endunless
+                        @section('tab_add_dependents')
+                        <a href="javascript:void(0)" id="AddDependent" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                        @endsection
                         @else
                         @unless(section_blocked('Applications', 'applications'))
                         <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="btn btn-primary">Add Application</a>
                         @endunless
-                        @unless(section_blocked('Clients', 'dependents'))
-                        <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="m-0">Add Spouse/Dependant</a>
-                        @endunless
+                        @section('tab_add_dependents')
+                        <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                        @endsection
                         @endif
                       @endif
                     </p>

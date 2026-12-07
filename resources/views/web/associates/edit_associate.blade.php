@@ -3,7 +3,7 @@
 @section('main-section')
 
     <div class="col-lg-10 column-client">
-        <h3 class="text-primary text-center px-2">Edit Associate <small class="text-secondary">({{ $associate->associate_code }})</small></h3>
+        <h3 class="text-primary entry-form-title">Edit Associate <small class="text-secondary">({{ $associate->associate_code }})</small></h3>
         <div class="col">
             <form id="associate_form" class="register-box login-box entry-form" method="POST" action="{{ route('update_associate') }}" autocomplete="off">
                 @csrf

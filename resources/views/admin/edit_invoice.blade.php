@@ -6,7 +6,7 @@
             <div class="invoice-form-card">
                 <div class="invoice-form-header">
                     <div>
-                        <h3 class="text-primary">Edit Invoice</h3>
+                        <h3 class="text-primary entry-form-title">Edit Invoice</h3>
                         <p class="text-muted mb-0">Update subscriber invoice details</p>
                     </div>
                     <span class="invoice-ref-badge">Invoice #{{ $invoice->invoice_no }}</span>

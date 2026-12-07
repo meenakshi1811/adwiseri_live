@@ -6,7 +6,7 @@
             @php
                 $isEdit = isset($staffUser);
             @endphp
-            <h3 class="text-primary px-2">{{ $isEdit ? 'Update ADMIN User (Staff)' : 'Add ADMIN User (Staff)' }}</h3>
+            <h3 class="text-primary entry-form-title">{{ $isEdit ? 'Update ADMIN User (Staff)' : 'Add ADMIN User (Staff)' }}</h3>
             <div class="col">
                 <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ $isEdit ? route('admin_update_staff') : route('admin_new_staff') }}" autocomplete="off">
                     @csrf
@@ -170,7 +170,7 @@
                             @enderror
                         </div>
 
-                        <div class="col text-start p-1 adwiseri-form-actions">
+                        <div class="col text-center p-1 adwiseri-form-actions">
                             <button type="submit" class="form-control btn btn-primary" style="width: fit-content;">Submit</button>
                         </div>
                     </div>

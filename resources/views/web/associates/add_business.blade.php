@@ -3,7 +3,7 @@
 @section('main-section')
 
     <div class="col-lg-10 column-client">
-        <h3 class="text-primary text-center px-2">Add New Business Entry</h3>
+        <h3 class="text-primary entry-form-title">Add Business (Referral)</h3>
         <div class="col">
             <form class="register-box login-box entry-form" method="POST" action="{{ route('store_associate_business') }}" autocomplete="off">
                 @csrf
@@ -35,7 +35,7 @@
                         <select name="application_id" id="applicationSelect" class="form-control form-select @error('application_id') is-invalid @enderror" required>
                             <option value="">Select Application</option>
                             @foreach($applications as $app)
-                            <option value="{{ $app->id }}" data-client-id="{{ $app->client_id }}" data-status="{{ $app->application_status }}" {{ old('application_id') == $app->id ? 'selected' : '' }}>{{ $app->application_name }} ({{ $app->application_id }})@if($app->client_name) — {{ $app->client_name }}@endif</option>
+                            <option value="{{ $app->id }}" data-client-id="{{ $app->client_id }}" data-status="{{ $app->application_status }}" {{ old('application_id') == $app->id ? 'selected' : '' }}>{{ \App\Support\ApplicationCountryLabel::forApplication($app) }}@if($app->client_name) — {{ $app->client_name }}@endif</option>
                             @endforeach
                         </select>
                         @error('application_id')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror

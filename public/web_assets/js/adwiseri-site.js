@@ -220,6 +220,25 @@
       });
     };
     filterBtns.forEach(function (b) { b.addEventListener('click', function () { setFilter(b.dataset.filter); }); });
+
+    /* Footer links #use-cases-all / -practice / -region: open the Use Cases section with that filter on. */
+    var applyUseCaseHash = function () {
+      var m = /^#use-cases-(all|practice|region)$/.exec(window.location.hash || '');
+      var section = document.getElementById('use-cases');
+      if (!m || !section) { return; }
+      setFilter(m[1]);
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    window.addEventListener('hashchange', applyUseCaseHash);
+    applyUseCaseHash();
+    /* The same footer link clicked again (address unchanged, so no hashchange). */
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[href*="#use-cases-"]') : null;
+      if (a && a.hash === window.location.hash && a.pathname === window.location.pathname) {
+        e.preventDefault();
+        applyUseCaseHash();
+      }
+    });
   }
 
   /* ---------- Pricing carousel arrows (tablet / mobile) ---------- */

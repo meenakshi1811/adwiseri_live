@@ -22,6 +22,8 @@ class EmailTemplateService
         'subscription_termination',
         'wallet_credit_alert',
         'wallet_debit_alert',
+        // Wallet credit forfeited when the 30-day lapse term ends without a renewal.
+        'wallet_credit_removed_alert',
         'reports',
     ];
 
@@ -39,6 +41,8 @@ class EmailTemplateService
         'subscription_termination',
         'wallet_credit_alert',
         'wallet_debit_alert',
+        // Wallet credit forfeited when the 30-day lapse term ends without a renewal.
+        'wallet_credit_removed_alert',
         'reports',
     ];
 
@@ -51,6 +55,9 @@ class EmailTemplateService
         'new_visa_category',
         'promotions',
         'anniversary_offer',
+        // Automatic emails to clients (App\Support\ClientAutoEmailTemplates), switched in Settings > Reminders.
+        'birthday_greeting',
+        'visa_renewal_reminder',
     ];
 
     /**

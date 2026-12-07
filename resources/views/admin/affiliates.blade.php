@@ -73,8 +73,7 @@
                     <h3 class="text-primary">Affiliates</h3> --}}
                     <h3 class="text-primary text-center flex-grow-1 text-center m-0">Affiliates</h3>
                     <p class="mt-2">
-                        <a id="payCommission" class="btn btn-outline-success login-btn">Add Payout</a>
-                        <a href="javascript:void(0)" id="addAffiliate" class="btn btn-outline-success login-btn">Add Affiliate</a>
+                        {{-- Add Affiliate and Add Payout are the "+" in the Affiliates and Affiliates Wallets tabs below. --}}
 
                       {{-- <a href="{{ route('applications_export') }}" class="m-0">Export</a>
                       <a href="{{ route('new_application') }}" class="m-0">Add New</a> --}}
@@ -106,6 +105,7 @@
                 <div class="col-4 border p-1 text-center bg-info text-white tab-anchor"
                     onclick="window.location.href = '{{ route('affiliates') }}';">
                     Affiliates
+                    <a href="javascript:void(0)" id="addAffiliate" class="tab-add" title="Add Affiliate" aria-label="Add Affiliate"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                 </div>
                 <div class="col-4 border p-1 text-center tab-anchor"
                     onclick="window.location.href = '{{ route('affiliates_referrals') }}';">
@@ -114,6 +114,7 @@
                 <div class="col-4 border p-1 text-center tab-anchor"
                     onclick="window.location.href = '{{ route('affiliates_wallet') }}';">
                     Affiliates Wallets
+                    <a href="javascript:void(0)" id="payCommission" class="tab-add" title="Add Payout" aria-label="Add Payout"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                 </div>
             </div>
             <div class="client-btn d-flex justify-content-between mb-4">

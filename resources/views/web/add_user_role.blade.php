@@ -5,21 +5,20 @@
         <div class="col-lg-10 column-client">
             <div class="client-dashboard">
                 <div id="new_assignment" class="col">
-                  <h5 class="text-center text-primary">Edit UAR (User Access Rights)</h5>
+                  <h3 class="text-primary entry-form-title">Edit UAR (User Access Rights)</h3>
                   <form id="user_role_form" class="register-box login-box" method="POST" action="{{ route('user_role_post') }}" enctype="multipart/form-data" style="width: 100%;">
                     @csrf
                     <input type="hidden" name="local_time" class="localtime" />
-                    <div class="row" style="padding-top: 1.25rem;">
+                    <div class="row">
                         @php
                             $oldIds = collect((array) old('user_ids', []))->map(fn ($v) => (string) $v);
                             $pickedIds = $oldIds->isNotEmpty() ? $oldIds : collect(isset($staff) && $staff ? [(string) $staff->id] : []);
                             $presetKeyNow = $detectedAccessType ?? 'limited_access';
                             $presetNow = $accessPresets[$presetKeyNow] ?? reset($accessPresets);
                         @endphp
-                        <div class="col-md-4 p-1">
-                            <label>User/Advisor<span class="text-danger" style="font-size: 18px;">*</span></label>
-                        </div>
-                        <div class="col-md-8 p-1">
+                        {{-- Both pickers on one line (label above each), so the matrix fits on the screen. --}}
+                        <div class="col-md-6 p-1 uar-field">
+                            <label for="uar-user-toggle">User/Advisor<span class="text-danger" style="font-size: 18px;">*</span></label>
                             {{-- Several staff (or All) can be given the same rights in one go. --}}
                             <div class="dropdown uar-picker @error('user_id') is-invalid @enderror" id="uar-user-picker">
                                 <button type="button" class="form-select text-start uar-picker-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="uar-user-toggle">Select User/Advisor</button>
@@ -37,17 +36,15 @@
                                     @endforeach
                                 </div>
                             </div>
-                            <small class="text-muted d-block mt-1" id="uar-user-note">Tick a user to see and edit their current rights, or several (or All) to give them the same rights.</small>
+                            <small class="text-muted d-block mt-1" id="uar-user-note">Tick one user to edit their rights, or several (or All) to give the same rights.</small>
                             @error('user_id')
                                 <span class="invalid-feedback d-block" role="alert">
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
                         </div>
-                        <div class="col-md-4 p-1">
-                            <label>Access Rights<span class="text-danger" style="font-size: 18px;">*</span></label>
-                        </div>
-                        <div class="col-md-8 p-1">
+                        <div class="col-md-6 p-1 uar-field">
+                            <label for="uar-access-toggle">Access Rights<span class="text-danger" style="font-size: 18px;">*</span></label>
                             {{-- The six options in a dropdown (title and description), so the matrix below fits on screen. --}}
                             <div class="dropdown uar-picker" id="uar-access-picker">
                                 <button type="button" class="form-select text-start uar-picker-toggle uar-access-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="uar-access-toggle">
@@ -91,10 +88,44 @@
       cursor: not-allowed;
     }
 
+    /* About 30% narrower than the page column and centred, with compact rows, so the pickers and the whole
+       matrix fit on one screen without scrolling. Full width on tablets and phones. */
     #user_role_form {
       width: 100%;
       max-width: 100%;
+      margin: 0 auto 8px !important;
+      padding: 12px 16px 14px !important;
     }
+    @media (min-width: 992px) {
+      #user_role_form { max-width: 70% !important; min-width: 760px; }
+    }
+    /* Laptop screens: a little wider than 70% so the section lists wrap less and the page stays short */
+    @media (min-width: 992px) and (max-width: 1599.98px) {
+      #user_role_form { max-width: 900px !important; min-width: 0; }
+    }
+    #new_assignment > .entry-form-title { margin: 6px auto 10px !important; }
+    #user_role_form .uar-field > label { display: block; font-weight: 600; margin: 0 0 4px; }
+    #user_role_form #uar-user-note { font-size: 12px; line-height: 1.35; }
+    #user_role_form .uar-access-toggle { padding-top: .3rem; padding-bottom: .3rem; }
+    #user_role_form .uar-access-toggle small { font-size: 12px; }
+    #user_role_form #access_table { padding-top: 8px !important; }
+
+    /* Matrix: tighter rows and smaller text */
+    #user_role_form .uar-matrix th,
+    #user_role_form .uar-matrix td {
+      padding: 3px 8px !important;
+      font-size: 13px !important;
+      line-height: 1.25 !important;
+      vertical-align: middle !important;
+    }
+    #user_role_form .uar-matrix input[type="checkbox"] { width: 15px; height: 15px; margin: 0; vertical-align: middle; }
+    #user_role_form .uar-matrix tr.uar-sections-row > td { padding: 2px 12px 3px !important; }
+    #user_role_form .uar-sections { font-size: 12px; gap: 0 14px; line-height: 1.25; }
+    #user_role_form .uar-sections-label,
+    #user_role_form .uar-section-option,
+    #user_role_form .uar-section-option span { font-size: 12px !important; line-height: 1.25 !important; }
+    #user_role_form .uar-section-option input { width: 13px; height: 13px; }
+    #user_role_form button[type="submit"] { margin-top: 6px; }
 
     /* Apply Changes: sized to its label and centred (full width only on phones, via .btn-fit-sm-full). */
     #user_role_form button[type="submit"] {
@@ -262,7 +293,7 @@
           .prop('indeterminate', picked.length > 0 && picked.length < total);
         $('#uar-user-note').text(picked.length > 1
           ? 'The rights below will be applied to all ' + picked.length + ' selected users.'
-          : 'Tick a user to see and edit their current rights, or several (or All) to give them the same rights.');
+          : 'Tick one user to edit their rights, or several (or All) to give the same rights.');
       }
 
       $('#uar-user-all').on('change', function () {

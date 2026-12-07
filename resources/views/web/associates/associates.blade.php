@@ -6,11 +6,11 @@
         <div class="client-dashboard">
             <div class="col-12 d-flex justify-content-between align-items-center mb-3">
                 <h3 class="text-primary text-center flex-grow-1 m-0">Associates (B2B)</h3>
-                <p class="m-0">
-                    <a href="{{ route('add_associate') }}">Add Associate</a>
-                </p>
             </div>
 
+            @section('tab_add_associates')
+            <a href="{{ route('add_associate') }}" class="tab-add" title="Add Associate" aria-label="Add Associate"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @endsection
             @include('web.associates._tabs')
 
             <p class="text-secondary px-1 mt-2" style="font-size:13px;">

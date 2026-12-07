@@ -117,6 +117,13 @@ Route::post('/verify_password_otp', [App\Http\Controllers\WebController::class, 
 Route::get('/new_password/{email?}', [App\Http\Controllers\WebController::class, 'new_password'])->name('new_password');
 Route::post('/save_password', [App\Http\Controllers\WebController::class, 'save_password'])->name('save_password');
 Route::get('/features', [App\Http\Controllers\WebController::class, 'features'])->name('features');
+Route::get('/solutions', [App\Http\Controllers\WebController::class, 'solutions'])->name('solutions');
+// Footer Resources pages and Careers: one template, wording in App\Support\ResourcePages.
+Route::get('/help-centre', [App\Http\Controllers\WebController::class, 'resourcePage'])->defaults('resource', 'help_centre')->name('help_centre');
+Route::get('/demo-videos', [App\Http\Controllers\WebController::class, 'resourcePage'])->defaults('resource', 'demo_videos')->name('demo_videos');
+Route::get('/user-guides', [App\Http\Controllers\WebController::class, 'resourcePage'])->defaults('resource', 'user_guides')->name('user_guides');
+Route::get('/product-updates', [App\Http\Controllers\WebController::class, 'resourcePage'])->defaults('resource', 'product_updates')->name('product_updates');
+Route::get('/careers', [App\Http\Controllers\WebController::class, 'resourcePage'])->defaults('resource', 'careers')->name('careers');
 Route::get('/price_plans', [App\Http\Controllers\WebController::class, 'membership'])->name('membership');
 Route::get('/membership_renewal', [App\Http\Controllers\WebController::class, 'membershipRenewal'])->name('membership_renewal');
 
@@ -141,6 +148,7 @@ Route::get('/appointment-records', [App\Http\Controllers\WebController::class, '
 Route::get('/get-appointment-records', [App\Http\Controllers\WebController::class, 'getAppointmentRecords'])->name('get_appointment_records')->middleware(['auth','check.device']);
 Route::get('/appointment/{appointment}/{action}', [App\Http\Controllers\WebController::class, 'respondToAppointment'])->name('appointment.respond')->middleware('signed');
 Route::post('/save-report-settings',[App\Http\Controllers\WebController::class,'saveReportSettings'])->name('save_report_settings');
+Route::post('/save-client-auto-email-settings', [App\Http\Controllers\ClientAutoEmailSettingsController::class, 'save'])->name('save_client_auto_email_settings')->middleware(['auth','check.device']);
 Route::post('/save-payment-reminder-settings',[App\Http\Controllers\WebController::class,'savePaymentReminderSettings'])->name('save_payment_reminder_settings')->middleware('auth');
 Route::post('/save-application-reminder',[App\Http\Controllers\WebController::class,'saveApplicationReminder'])->name('save_application_reminder')->middleware('auth');
 Route::delete('/application-reminders/{id}',[App\Http\Controllers\WebController::class,'deleteApplicationReminder'])->name('delete_application_reminder')->middleware('auth');
@@ -547,7 +555,8 @@ Route::get('/document_update/{id?}', [App\Http\Controllers\AdminController::clas
 Route::get('/application_management', [App\Http\Controllers\AdminController::class, 'application_management'])->name('application_management')->middleware('admin_auth');
 Route::get('/application_tracking', [App\Http\Controllers\AdminController::class, 'application_tracking'])->name('application_tracking')->middleware('admin_auth');
 Route::get('/clients/by-subscriber/{id}', [App\Http\Controllers\AdminController::class, 'getClientsBySubscriber'])->name('clients.bySubscriber')->middleware('admin_auth');
-Route::get('/get-applications-by-client/{clientId}', [App\Http\Controllers\AdminController::class, 'getApplicationsByClient'])->name('applications.byClient')->middleware('admin_auth');
+// Own path: on the subscriber's path this replaced the subscriber route (no visibility rules, no country labels).
+Route::get('/admin/get-applications-by-client/{clientId}', [App\Http\Controllers\AdminController::class, 'getApplicationsByClient'])->name('admin.applications.byClient')->middleware('admin_auth');
 Route::get('/admin/get-application-data/{id}', [App\Http\Controllers\AdminController::class, 'getApplicationData'])->middleware('admin_auth');
 
 

@@ -6,7 +6,7 @@
         <div class="client-dashboard">
                 <div class="client-btn d-flex mb-2 ">
                     <form class="form-inline d-flex justify-content-between w-100">
-                        <h3 class="text-primary">Update Document</h3>
+                        <h3 class="text-primary entry-form-title">Update Document</h3>
                     </form>
                 </div>
                 <div class="col">
@@ -38,7 +38,7 @@
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="application_id" id="application_id" required class="form-control form-select @error('application_id') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
-                                    <option {{ ($application->id == $document->application_id) ? 'selected' : ''}} value="{{  $application->id }}">{{ $application->application_name }} ({{ $application->id }})</option>
+                                    <option {{ ($application->id == $document->application_id) ? 'selected' : ''}} value="{{  $application->id }}">{{ \App\Support\ApplicationCountryLabel::forApplication($application, (string) $application->id) }}</option>
                                 </select>
                                 @error('application_id')
                                     <span class="invalid-feedback" role="alert">
@@ -72,7 +72,9 @@
                                     <strong>{{ $message }}</strong>
                                 </span>
                             @enderror
-                                <button type="submit" class="btn btn-primary mt-2" style="width: fit-content;">Update</button>
+                            </div>
+                            <div class="col-12 p-1">
+                                <button type="submit" class="btn btn-primary" style="width: fit-content;">Update</button>
                             </div>
                         </div>
                     </form>

@@ -6,24 +6,20 @@
         <div class="client-dashboard">
             <div class="col-12 d-flex justify-content-between align-items-center mb-3">
                 <h3 class="text-primary text-center flex-grow-1 m-0">Associate Invoices</h3>
-                <p class="m-0">
-                    @if($canCreateInvoice ?? true)
-                        @if(($hasClients ?? true))
-                        <a href="{{ route('create_associate_invoice') }}">Create Invoice</a>
-                        @else
-                        <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;">Create Invoice</a>
-                        @endif
-                    @else
-                        <a href="#"
-                           class="text-muted"
-                           style="cursor: not-allowed; opacity: 0.65; text-decoration: none;"
-                           onclick="event.preventDefault(); Swal.fire({ icon: 'info', title: 'Notice', text: 'Invoices are created for all associates.' });">
-                            Create Invoice
-                        </a>
-                    @endif
-                </p>
             </div>
 
+            @section('tab_add_invoices')
+                @if($canCreateInvoice ?? true)
+                    @if(($hasClients ?? true))
+                    <a href="{{ route('create_associate_invoice') }}" class="tab-add" title="Create Invoice" aria-label="Create Invoice"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                    @else
+                    <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Create Invoice" aria-label="Create Invoice"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                    @endif
+                @else
+                    <a href="#" class="tab-add is-disabled" title="Create Invoice" aria-label="Create Invoice"
+                       onclick="event.preventDefault(); Swal.fire({ icon: 'info', title: 'Notice', text: 'Invoices are created for all associates.' });"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                @endif
+            @endsection
             @include('web.associates._tabs')
 
             @if(count($invoices) != 0)

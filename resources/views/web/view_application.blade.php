@@ -71,6 +71,12 @@ $canViewChecklist = $user->user_type === 'admin' || $user->user_type === 'Subscr
                                 @endif
                             </span>
                         </div>
+                        @if(!empty($application->visa_expiry_date))
+                        <div class="app-detail-row">
+                            <span class="app-detail-label">Visa Expiry Date</span>
+                            <span class="app-detail-value">{{ date("d-m-Y", strtotime($application->visa_expiry_date)) }}</span>
+                        </div>
+                        @endif
                         <div class="app-detail-row">
                             <span class="app-detail-label">Status</span>
                             <span class="app-detail-value">{{ $application->application_status }}</span>

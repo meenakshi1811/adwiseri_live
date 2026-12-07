@@ -10,7 +10,7 @@
 <div class="col-lg-10 column-client">
     <div class="client-dashboard">
         <div class="client-btn d-flex mb-2">
-            <h3 class="text-primary text-center flex-grow-1 m-0">Edit Client Account Record</h3>
+            <h3 class="text-primary entry-form-title">Edit Client Account Record</h3>
         </div>
 
         <div class="col">
@@ -44,7 +44,7 @@
                             <option value="">Select Application</option>
                             @foreach($applications as $application)
                                 <option value="{{ $application->id }}" {{ (int) old('application_id', $account->application_id) === (int) $application->id ? 'selected' : '' }}>
-                                    {{ $application->application_name . ' (' . $application->id . ')' }}
+                                    {{ \App\Support\ApplicationCountryLabel::forApplication($application, (string) $application->id) }}
                                 </option>
                             @endforeach
                         </select>
@@ -116,7 +116,7 @@
                     </div>
 
                     <div class="col-md-4 p-1"></div>
-                    <div class="col-md-8 p-1 text-left account-form-actions d-flex justify-content-left gap-2 flex-wrap">
+                    <div class="col-md-8 p-1 text-center account-form-actions d-flex justify-content-center gap-2 flex-wrap">
                         <button type="submit" class="btn btn-primary">Update Entry</button>
                         <a href="{{ route('client_accounts') }}" class="btn btn-secondary">Cancel</a>
                     </div>
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 apps.forEach(function (app) {
                     var option = document.createElement('option');
                     option.value = app.id;
-                    option.textContent = app.application_name + ' (' + app.id + ')';
+                    option.textContent = app.label || (app.application_name + ' (' + app.id + ')');
                     if (currentSelected && String(currentSelected) === String(app.id)) {
                         option.selected = true;
                     }

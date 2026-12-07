@@ -7,7 +7,7 @@
                 <div class="invoice-form-card">
                 <div class="invoice-form-header">
                     <div>
-                        <h3 class="text-primary mb-0">Add Invoices (AP) Record</h3>
+                        <h3 class="text-primary entry-form-title">Add Invoices (AP) Record</h3>
                         <p class="text-muted mb-0">Record a payment made to a vendor</p>
                     </div>
                 </div>

@@ -397,7 +397,7 @@ table.dataTable > tbody > tr > td,
 .dataTables_wrapper .dataTables_paginate a.paginate_button,
 .column-client .dataTables_wrapper .dataTables_paginate a.page-link,
 .column-client .dataTables_wrapper .dataTables_paginate a.paginate_button {
-  display: inline-flex !important;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
@@ -1115,30 +1115,55 @@ form.entry-form {
   border-radius: 14px !important;
   box-shadow: none !important;
 }
-/* An entry form is not a module page, so its title (Add Client, Add User, Add Application...) sits
-   right on top of the form panel, lined up with its left edge, instead of at the far left of the
-   page like a module title. Two markups: the title straight before the form's wrapper, or in a
-   toolbar row before it. */
+/* Form titles (Add Client, Add User, Update Application, Edit Invoice ...), on every add / edit form for
+   subscribers, staff and admin: centred over the form, in the theme colour, with about a line of space above
+   and below. Marked .entry-form-title; the :has() selectors also catch a title that is not marked. */
+.entry-form-title,
 .column-client > h3.text-primary:has(+ .col > form.entry-form),
-.client-dashboard > .client-btn:has(+ .col > form.entry-form) {
+.client-dashboard > .client-btn:has(+ .col > form.entry-form) h3 {
   width: 100%;
   max-width: 920px;
-  margin: 4px auto 0 !important;
-  padding-left: 4px !important;
-  padding-right: 4px !important;
+  margin: 20px auto 12px !important;
+  padding: 0 4px !important;
   box-sizing: border-box;
+  text-align: center !important;
+  color: var(--ds-primary, #695EEE) !important;
+  border-bottom: 0 !important;
+  flex: none !important;
 }
-.column-client > h3.text-primary:has(+ .col > form.entry-form),
-.client-dashboard > .client-btn:has(+ .col > form.entry-form) h3 { margin-bottom: 0; }
+/* A title inside a toolbar row: the row carries the spacing, the title just centres in it */
+.client-dashboard > .client-btn:has(.entry-form-title) { margin: 0 auto !important; }
+.client-dashboard > .client-btn:has(.entry-form-title) > form { justify-content: center !important; }
+/* A title inside the form panel (Add Meeting Note): spacing inside the panel */
+form.entry-form .entry-form-title { margin: 6px auto 18px !important; }
+/* Invoice forms: title and intro line centred in the card header, the invoice number badge under them */
+.invoice-form-header:has(.entry-form-title) { flex-direction: column; justify-content: center !important; text-align: center; }
+.invoice-form-header .entry-form-title { margin: 4px auto 6px !important; }
 
-/* Same, for a title kept inside the form's own wrapper (New Application Assignment) */
-.entry-form-title {
-  width: 100%;
-  max-width: 920px;
-  margin: 4px auto 0 !important;
-  padding: 0 4px;
-  box-sizing: border-box;
+/* Form buttons (Submit, Update, Save, Back, Cancel): centred under the form, side by side. The empty
+   spacer column some forms put before the buttons is dropped. */
+form.entry-form .row > [class*="col"]:has(button[type="submit"]):not(:has(input:not([type="hidden"]), select, textarea, label)),
+form.invoice-edit-form .row > [class*="col"]:has(button[type="submit"]):not(:has(input:not([type="hidden"]), select, textarea, label)) {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center !important;
+  align-items: center;
+  gap: 10px;
+  text-align: center !important;
+  margin-left: 0 !important;
+  padding-top: 10px !important;
 }
+form.entry-form .row > [class*="col"]:has(button[type="submit"]):not(:has(input:not([type="hidden"]), select, textarea, label)) > .btn,
+form.entry-form .row > [class*="col"]:has(button[type="submit"]):not(:has(input:not([type="hidden"]), select, textarea, label)) > a { margin-left: 0 !important; margin-right: 0 !important; }
+form.entry-form .row > [class*="col"]:not(:has(*)):has(+ [class*="col"] button[type="submit"]),
+form.invoice-edit-form .row > [class*="col"]:not(:has(*)):has(+ [class*="col"] button[type="submit"]) { display: none !important; }
+form.entry-form .invoice-form-actions,
+form.invoice-edit-form .invoice-form-actions,
+form.entry-form .account-form-actions,
+form.entry-form .support-ticket-actions { width: 100%; justify-content: center !important; }
 
 /* User/Advisor check-box list on the application assignment forms */
 .assign-user-field { background: #fff; border: 1px solid var(--ds-border, #E2E5EE); border-radius: 10px; padding: 8px 12px; }
@@ -1187,9 +1212,6 @@ form.entry-form .mb-3 > label { margin-bottom: 6px; }
     max-width: calc(100% - 210px) !important;
   }
   form.entry-form .row > [class*="col-md-"]:has(> label):not(:has(input, select, textarea)) > label { margin: 0; }
-  /* An empty spacer before the Submit button takes the label column's width, so the button lines up with the fields */
-  form.entry-form .row > [class*="col-md-"]:empty { flex: 0 0 210px !important; width: 210px !important; max-width: 210px !important; }
-  form.entry-form .row > [class*="col-md-"]:empty + [class*="col-md-"] { flex: 0 0 calc(100% - 210px) !important; width: calc(100% - 210px) !important; max-width: calc(100% - 210px) !important; }
   /* Next to a tall text box or check-box list the label lines up with its top line */
   form.entry-form .row > [class*="col-md-"]:has(> label):not(:has(input, select, textarea)):has(+ [class*="col-md-"] .assign-user-field) { align-items: flex-start; padding-top: 12px !important; }
   form.entry-form .row > [class*="col-md-"]:has(> label):not(:has(input, select, textarea)):has(+ [class*="col-md-"] textarea) { align-items: flex-start; padding-top: 10px !important; }
@@ -1225,3 +1247,80 @@ footer.last-footer p { padding: 8px 0 !important; margin: 0 !important; }
   vertical-align: middle; white-space: nowrap;
 }
 .email-verify-link:hover { background: #FDE68A; color: #92400E !important; }
+
+/* Pop-up edit panels (Update Profile, Update Profile Image, Change Password, Update Job Role, admin content
+   editors ... marked .details-box): title in the theme colour and centred, Save button centred under the
+   fields at its natural width, the same as the add / edit forms. */
+form.details-box > h3,
+form.details-box > h4 {
+  color: var(--ds-primary, #695EEE) !important;
+  text-align: center !important;
+}
+form.details-box > button[type="submit"],
+form.details-box > .text-center > button[type="submit"],
+form.details-box > input[type="submit"] {
+  display: block !important;
+  width: fit-content !important;
+  min-width: 120px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* Send Message form (subscriber and admin Messaging): the Send button centred under the fields */
+#message_form .msg-row.msg-row-actions { justify-content: center !important; }
+#message_form .msg-row.msg-row-actions > .msg-field { flex: 0 0 100% !important; max-width: 100% !important; display: flex; justify-content: center; }
+
+/* "+" inside a module tab title (.tab-add): the section's "Add ..." action, in place of a long button above
+   the tabs. Purple on a white tab, white on the selected (purple) tab or a hovered tab. */
+.tab-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0 0 0 8px !important;
+  padding: 0 !important;
+  border-radius: 50%;
+  background: var(--ds-primary, #695EEE);
+  color: #fff !important;
+  font-size: 11px;
+  line-height: 1;
+  text-decoration: none !important;
+  vertical-align: middle;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(31, 41, 55, .18);
+  transition: transform .15s ease, background-color .15s ease, color .15s ease;
+}
+.tab-add i,
+.comm-nav-tab .tab-add i { display: inline !important; margin: 0 !important; font-size: 11px !important; opacity: 1 !important; }
+.tab-anchor.bg-info .tab-add,
+.tab-anchor.bg-primary .tab-add,
+.tab-anchor:hover .tab-add,
+.comm-nav-tab.active .tab-add,
+.comm-nav-tab:hover .tab-add { background: #fff; color: var(--ds-primary, #695EEE) !important; }
+.tab-add:hover,
+.tab-add:focus-visible { transform: scale(1.15); outline: none; box-shadow: 0 0 0 3px rgba(105, 94, 238, .35); }
+.tab-add.is-disabled { opacity: .45; cursor: not-allowed; }
+/* The "+" sits at the right end of its tab; the tab title stays centred. Every tab of a row that has a "+"
+   keeps the same room clear on both sides, so the tabs stay equal widths (repeated classes out-rank the
+   tab padding rules in adwiseri-tabs.css). */
+.tab-anchor:has(> .tab-add),
+.comm-nav-tab:has(> .tab-add) { position: relative; }
+:is(div, nav, section):has(> .tab-anchor > .tab-add) > .tab-anchor.tab-anchor.tab-anchor.tab-anchor,
+:is(div, nav, section):has(> .comm-nav-tab > .tab-add) > .comm-nav-tab.comm-nav-tab.comm-nav-tab.comm-nav-tab {
+  padding-left: 36px !important;
+  padding-right: 36px !important;
+}
+.tab-anchor > .tab-add,
+.comm-nav-tab > .tab-add {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  margin: 0 !important;
+  transform: translateY(-50%);
+}
+.tab-anchor > .tab-add:hover,
+.tab-anchor > .tab-add:focus-visible,
+.comm-nav-tab > .tab-add:hover,
+.comm-nav-tab > .tab-add:focus-visible { transform: translateY(-50%) scale(1.15); }

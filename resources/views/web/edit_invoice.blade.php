@@ -6,7 +6,7 @@
             <div class="invoice-form-card">
                 <div class="invoice-form-header">
                     <div>
-                        <h3 class="text-primary">Edit Invoice (AR)</h3>
+                        <h3 class="text-primary entry-form-title">Edit Invoice (AR)</h3>
                         <p class="text-muted mb-0">Update payment received invoice details. Discount, tax, and service fees are applied from Invoice Settings.</p>
                     </div>
                     <span class="invoice-ref-badge">Invoice #{{ $invoice->invoice_no }}</span>

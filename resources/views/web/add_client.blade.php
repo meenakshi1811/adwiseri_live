@@ -3,7 +3,7 @@
 @section('main-section')
 
         <div class="col-lg-10 column-client">
-            <h3 class="text-primary px-2">Add Client</h3>
+            <h3 class="text-primary entry-form-title">Add Client</h3>
             <div class="col">
                 <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('add_new_client') }}">
                     @csrf

@@ -464,7 +464,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                     success: function (data) {
                         $('#application').empty().append('<option value="">Select Application</option>');
                         $.each(data, function (key, app) {
-                            $('#application').append('<option value="' + app.id + '">' + app.application_name + ' (' + app.id + ')' + '</option>');
+                            $('#application').append($('<option>').val(app.id).text(app.label || (app.application_name + ' (' + app.id + ')')));
                         });
                         document.getElementById("application").disabled = false;
                     }

@@ -243,13 +243,9 @@
                 display: block !important;
             }
 
-            .email-footer .footer-platform-links a {
-                display: block !important;
-                margin: 4px 0 !important;
-            }
-
-            .email-footer .footer-platform-links span {
-                display: none !important;
+            /* The three footer links stay on one line, separated by "|", on phones too. */
+            .email-footer .footer-platform-links {
+                font-size: 12px !important;
             }
 
             .email-footer .footer-contact-item,
@@ -258,6 +254,20 @@
                 margin: 0 !important;
             }
         }
+            /* Key-details table (App\Support\EmailDetailsTable): keep its cell borders, which the layout's
+           presentation-table rules would otherwise remove. */
+        .email-content table.email-details {
+            border: 1px solid #e3e1fb !important;
+            border-collapse: collapse !important;
+            width: 100% !important;
+            table-layout: fixed !important;
+        }
+
+        .email-content table.email-details td {
+            border: 1px solid #e3e1fb !important;
+            padding: 9px 12px !important;
+        }
+
     </style>
 </head>
 <body style="margin:0;padding:0;background:#f3f5fb;font-family:Arial,Helvetica,sans-serif;color:#1f2937;width:100%;">
@@ -288,7 +298,7 @@
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:100%;table-layout:fixed;border:none;border-collapse:collapse;">
                                 <tr>
                                     <td width="100%" style="padding:0;border:none;word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;width:100%;max-width:100%;">
-                                        {!! $content !!}
+                                        {!! \App\Support\EmailDetailsTable::tabulate($content) !!}
                                     </td>
                                 </tr>
                             </table>
@@ -325,11 +335,11 @@
                             @else
                                 <p style="margin:0 0 8px;color:#ffffff;font-size:13px;word-wrap:break-word;overflow-wrap:break-word;">&copy; {{ $copyrightYears ?? \App\Support\BrandedMail::copyrightYears() }} Adwiseri. All rights reserved.</p>
                                 <p class="footer-platform-links" style="margin:0;font-size:13px;word-wrap:break-word;overflow-wrap:break-word;line-height:1.6;">
-                                    <a style="color:#ffffff;text-decoration:none;" href="https://adwiseri.com/terms_of_use">Terms of Use</a>
+                                    <a style="color:#ffffff;text-decoration:none;white-space:nowrap;" href="https://adwiseri.com/terms_of_use">Terms of Use</a>
                                     <span style="color:#ffffff;"> | </span>
-                                    <a style="color:#ffffff;text-decoration:none;" href="https://adwiseri.com/privacy_policy">Privacy Policy</a>
+                                    <a style="color:#ffffff;text-decoration:none;white-space:nowrap;" href="https://adwiseri.com/privacy_policy">Privacy Policy</a>
                                     <span style="color:#ffffff;"> | </span>
-                                    <a style="color:#ffffff;text-decoration:none;" href="https://adwiseri.com/contactus">Contact Support</a>
+                                    <a style="color:#ffffff;text-decoration:none;white-space:nowrap;" href="https://adwiseri.com/contactus">Contact Support</a>
                                 </p>
                                 <p style="margin:10px 0 0;color:#ffffff;font-size:12px;line-height:1.6;word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;">Need help? Check our <a href="https://adwiseri.com/faqs" style="color:#ffffff;text-decoration:underline;">FAQ Page</a> or contact support via <a href="mailto:{{ $supportEmail ?? \App\Support\BrandedMail::supportEmail() }}" style="color:#ffffff;text-decoration:underline;word-break:break-all;">{{ $supportEmail ?? \App\Support\BrandedMail::supportEmail() }}</a></p>
                             @endif

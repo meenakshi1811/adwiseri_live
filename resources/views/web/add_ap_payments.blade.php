@@ -7,7 +7,7 @@
             <div class="client-dashboard">
                 <div class="client-btn d-flex mb-2 ">
                     <form class="form-inline d-flex justify-content-between w-100">
-                        <h3 class="text-primary">Add Payment (AP = Payments Made) Record</h3>
+                        <h3 class="text-primary entry-form-title">Add Payment (AP = Payments Made) Record</h3>
                     </form>
                 </div>
                 <div class="col">
@@ -178,7 +178,7 @@
                             </div>
 
                             <div class="col-md-4 p-1"></div>
-                            <div class="col-md-8 p-1 text-start">
+                            <div class="col-md-8 p-1 text-center">
                                 <button type="submit" class="form-control btn btn-primary"
                                     style="width: fit-content;">Submit</button>
                             </div>

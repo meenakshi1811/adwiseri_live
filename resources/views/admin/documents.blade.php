@@ -7,7 +7,6 @@
                 {{-- <form class="form-inline d-flex justify-content-between w-100"> --}}
                 {{-- <h3 class="text-primary">Documents</h3> --}}
                 <h3 class="text-primary text-center flex-grow-1 text-center m-0">Documents</h3>
-                <a href="{{ route('new_document') }}" class="m-0">Add New</a>
                 {{-- <div class="d-flex ">
                             <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search">
                         </div> --}}
@@ -21,6 +20,7 @@
                 </div>
                 <div class="col-3 border p-1 text-center bg-info text-white tab-anchor">
                     Documents
+                    <a href="{{ route('new_document') }}" class="tab-add" title="Add Document" aria-label="Add Document"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                 </div>
                 <div class="col-3 border p-1 text-center  tab-anchor"
                     onclick="window.location.href = '{{ route('application_management') }}';">

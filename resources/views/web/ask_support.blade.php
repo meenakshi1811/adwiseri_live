@@ -3,7 +3,7 @@
 @section('main-section')
 
         <div class="col-lg-10 column-client">
-            <h3 class="text-primary text-center px-2">Raise Support Ticket</h3>
+            <h3 class="text-primary entry-form-title">Raise Support Ticket</h3>
             <div class="col">
                 <form id="registration_form" class="register-box login-box support-ticket-form entry-form" method="POST" action="{{ route('ask_new_question') }}" enctype="multipart/form-data">
                     @csrf

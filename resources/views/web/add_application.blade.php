@@ -7,7 +7,7 @@
     <div class="client-dashboard">
         <div class="client-btn d-flex mb-2 ">
             <form class="form-inline d-flex justify-content-between w-100">
-                <h3 class="text-primary">Update Application</h3>
+                <h3 class="text-primary entry-form-title">Update Application</h3>
             </form>
         </div>
         <div class="col">
@@ -147,6 +147,22 @@
                         </span>
                     @enderror
                     </div>
+                    {{-- Once the visa is granted: the client gets a Visa Renewal Reminder before this date (Settings > Reminders). --}}
+                    <div class="col-md-4 p-1">
+                        <label for="visa_expiry_date">Visa Expiry Date</label>
+                    </div>
+                    <div class="col-md-8 p-1">
+                        <input name="visa_expiry_date" type="date" id="visa_expiry_date"
+                            class="form-control date @error('visa_expiry_date') is-invalid @enderror"
+                            value="{{ old('visa_expiry_date', $application->visa_expiry_date ? \Carbon\Carbon::parse($application->visa_expiry_date)->format('Y-m-d') : '') }}"
+                            style="background-color: #fff;">
+                        <small class="text-muted">Optional. Enter it once the visa is granted, so the client is reminded to renew in time.</small>
+                    @error('visa_expiry_date')
+                        <span class="invalid-feedback" role="alert">
+                            {{ $message }}
+                        </span>
+                    @enderror
+                    </div>
                     <div class="col-md-4 p-1">
                         <label>Remarks</label>
                     </div>
@@ -160,7 +176,7 @@
                     </div>
                     <div class="col-md-4 p-1">
                             </div>
-                            <div class="col-md-8 text-left p-1">
+                            <div class="col-md-8 text-center p-1">
                                 <button type="submit" class="btn btn-primary">Submit</button>
                                 <!-- <button type="submit" class="form-control btn btn-primary" style="width: fit-content;">Submit</button> -->
                             </div>
@@ -173,7 +189,7 @@
     <div class="client-dashboard">
         <div class="client-btn d-flex mb-2 ">
             <form class="form-inline d-flex justify-content-between w-100">
-                <h3 class="text-primary">Add New Application</h3>
+                <h3 class="text-primary entry-form-title">Add New Application</h3>
             </form>
         </div>
         <div class="col">
@@ -341,7 +357,7 @@
                     </div>
                     <div class="col-md-4 p-1">
                             </div>
-                            <div class="col-md-8 text-left p-1">
+                            <div class="col-md-8 text-center p-1">
                                 <!-- <button type="submit" class="form-control btn btn-primary" style="width: fit-content;">Submit</button> -->
                                 <button type="submit" class="btn btn-primary">Submit</button>
                             </div>

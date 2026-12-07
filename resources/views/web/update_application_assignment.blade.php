@@ -6,7 +6,7 @@
             
             <div class="client-dashboard">
                 <div class="client-btn d-flex mb-2 ">
-                    <h3 class="text-primary text-center flex-grow-1 text-center m-0">Update Application Assignment</h3>
+                    <h3 class="text-primary entry-form-title">Update Application Assignment</h3>
                 </div>
                 <div class="col">
                     <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('user_app_assignment') }}" enctype="multipart/form-data">
@@ -22,7 +22,7 @@
                                     $clientLabel = ($client->name ?? '') . ' (' . ($client->id ?? $assignment->client_id) . ')';
                                     $selectedApp = collect($applications)->firstWhere('application_id', $assignment->application_id);
                                     $applicationLabel = $selectedApp
-                                        ? trim(($selectedApp->application_name ?? '') . ' (' . $selectedApp->application_id . ')')
+                                        ? \App\Support\ApplicationCountryLabel::forApplication($selectedApp)
                                         : (string) $assignment->application_id;
                                 @endphp
                                 <input type="text" class="form-control" value="{{ $clientLabel }}" readonly>

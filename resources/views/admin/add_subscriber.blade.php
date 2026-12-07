@@ -7,7 +7,7 @@
             <div class="client-dashboard">
                 <div class="client-btn d-flex mb-2 ">
                     <form class="form-inline d-flex justify-content-between w-100">
-                        <h3 class="text-primary">Update Subscriber</h3>
+                        <h3 class="text-primary entry-form-title">Update Subscriber</h3>
                     </form>
                 </div>
                 <div class="col">
@@ -279,7 +279,7 @@
             <div class="client-dashboard">
                 <div class="client-btn d-flex mb-2 ">
                     <form class="form-inline d-flex justify-content-between w-100">
-                        <h3 class="text-primary">Add New Subscriber</h3>
+                        <h3 class="text-primary entry-form-title">Add New Subscriber</h3>
                     </form>
                 </div>
                 <div class="col">
@@ -534,7 +534,7 @@
                                 @enderror
                             </div>
                         </div>
-                            <div class="col text-start p-1 adwiseri-form-actions">
+                            <div class="col text-center p-1 adwiseri-form-actions">
                                 <button type="submit" class="form-control btn btn-primary" style="width: fit-content;">Submit</button>
                             </div>
                         </div>

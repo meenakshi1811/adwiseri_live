@@ -109,7 +109,8 @@ class ReportShareService
                 ]);
                 $errors[] = [
                     'email' => trim((string) ($recipient['email'] ?? '')),
-                    'message' => trim($e->getMessage()) ?: 'Email delivery failed.',
+                    // Short reason for the screen; the full server response is logged above.
+                    'message' => \App\Support\MailErrorMessage::reason($e),
                 ];
             }
         }

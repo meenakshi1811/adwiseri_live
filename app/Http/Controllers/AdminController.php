@@ -2164,6 +2164,9 @@ class AdminController extends Controller
     
     public function getClientsBySubscriber($id)
     {
+        // admin_auth only checks that someone is signed in: any subscriber's client list is for admins only.
+        abort_unless(optional(Auth::user())->user_type === 'admin', 403);
+
         $clients = Clients::where('subscriber_id', $id)
             ->whereHas('applications')
             ->get();
@@ -2172,8 +2175,10 @@ class AdminController extends Controller
 
     public function getApplicationsByClient($clientId)
     {
-        $applications = Applications::where('client_id', $clientId)->get(['id', 'application_name']);
-        return response()->json($applications);
+        abort_unless(optional(Auth::user())->user_type === 'admin', 403);
+
+        $applications = Applications::where('client_id', $clientId)->get(['id', 'application_id', 'application_name', 'visa_country']);
+        return response()->json(\App\Support\ApplicationCountryLabel::forDropdown($applications));
     }
 
     public function new_app_assignment()
@@ -4520,13 +4525,16 @@ class AdminController extends Controller
         // print_r($request->all());
         $id = $request['id'];
         $client = Clients::find($id);
-        $applications = Applications::where('client_id', $client->id)->get();
+        // Labels start with the application's country (unless its name already shows it), sorted by label.
+        $applications = Applications::where('client_id', $client->id)->get()
+            ->sortBy(fn ($application) => mb_strtolower(\App\Support\ApplicationCountryLabel::forApplication($application, (string) $application->id)), SORT_NATURAL)
+            ->values();
         ?>
         <option value="">Select Application</option>
         <?php
         foreach ($applications as $application) {
         ?>
-            <option value="<?php echo $application->id; ?>"><?php echo $application->application_name . " (" . $application->id . ")"; ?></option>
+            <option value="<?php echo e($application->id); ?>"><?php echo e(\App\Support\ApplicationCountryLabel::forApplication($application, (string) $application->id)); ?></option>
         <?php
         }
     }
@@ -4556,13 +4564,16 @@ class AdminController extends Controller
             $query->where('assign_to', '=', null);
         }
 
-        $applications = $query->orderBy('application_name')->get();
+        // Labels start with the application's country (unless its name already shows it), sorted by label.
+        $applications = $query->get()
+            ->sortBy(fn ($app) => mb_strtolower(\App\Support\ApplicationCountryLabel::forApplication($app)), SORT_NATURAL)
+            ->values();
     ?>
         <option value="">Select Application</option>
         <?php
         foreach ($applications as $app) {
         ?>
-            <option value="<?php echo $app->application_id; ?>"><?php echo "" . $app->application_name . " (" . $app->application_id . ")"; ?></option>
+            <option value="<?php echo e($app->application_id); ?>"><?php echo e(\App\Support\ApplicationCountryLabel::forApplication($app)); ?></option>
         <?php
         }
     }

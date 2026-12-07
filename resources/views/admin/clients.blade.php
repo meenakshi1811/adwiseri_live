@@ -92,13 +92,11 @@
                 <p>
 
                     {{-- <a href="{{ route('clients_export') }}" class="m-0">Export</a> --}}
-                    <a href="{{ route('new_client') }}" class="m-0">Add Client</a>
+                    {{-- Add Client and Add Dependent are the "+" in the Clients and Spouse/Dependants tabs below. --}}
                     @if(\App\Support\ModuleAvailability::hasClients($user))
                     <a href="javascript:void(0)" id="AddApplication" class="btn btn-primary">Add Application</a>
-                    <a href="javascript:void(0)" id="AddDependent" class="m-0">Add Dependent</a>
                     @else
                     <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="btn btn-primary">Add Application</a>
-                    <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="m-0">Add Dependent</a>
                     @endif
                 </p>
 
@@ -108,9 +106,15 @@
                 <div class="row m-0 pb-2">
                     <div class="col-6 border p-1 text-center bg-info text-white tab-anchor" >
                         Clients
+                        <a href="{{ route('new_client') }}" class="tab-add" title="Add Client" aria-label="Add Client"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                     </div>
                     <div class="col-6 border p-1 text-center tab-anchor" onclick="window.location.href = '{{ route('manage_dependents') }}';">
                         Spouse/Dependants
+                        @if(\App\Support\ModuleAvailability::hasClients($user))
+                        <a href="javascript:void(0)" id="AddDependent" class="tab-add" title="Add Dependent" aria-label="Add Dependent"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                        @else
+                        <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Add Dependent" aria-label="Add Dependent"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                        @endif
                     </div>
 
                   </div>

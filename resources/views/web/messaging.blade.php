@@ -232,8 +232,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 
                     @include('partials.message_attachment_fields')
 
-                    <div class="msg-row">
-                      <div class="msg-label"></div>
+                    <div class="msg-row msg-row-actions">
                       <div class="msg-field">
                           <input class="btn btn-primary" type="submit" value="Send" @if($noMessageRecipients) disabled title="Add staff first" @endif />
                       </div>

@@ -22,57 +22,8 @@
 
 <div class="col-12 client-btn d-flex justify-content-between align-items-center mt-3 mb-3">
     <h3 class="text-primary text-center flex-grow-1 text-center m-0">{{ $pageTitle }}</h3>
+    {{-- Each section's "Add ..." action is a "+" in its own tab below (.tab-add), so only Export and Back are up here. --}}
     <div class="d-flex gap-2 mb-0 module-header-actions">
-        @unless($applicationsBlocked)
-        @if($hasClients)
-            <a @if($canWrite) href="{{ route('add_application') }}" @else href="#" @endif class="m-0">Add Application</a>
-        @else
-            <a @if($canWrite) href="javascript:void(0)" onclick="showNoClientAlert(); return false;" @else href="#" @endif class="m-0">Add Application</a>
-        @endif
-        @endunless
-
-        @if($documentsBlocked)
-            {{-- Documents section blocked: no Add Document --}}
-        @elseif($activeTab === 'documents')
-            @if(!$hasClients)
-                <a href="javascript:void(0)" @if($canWrite) onclick="showNoClientAlert(); return false;" @endif class="m-0">Add Document</a>
-            @elseif($hasApplications)
-                <a href="javascript:void(0)" @if($canWrite) id="add_new" data-auto-open="add_document" @endif class="m-0">Add Document</a>
-            @else
-                <a href="javascript:void(0)" @if($canWrite) id="add_new_zero" @endif class="m-0">Add Document</a>
-            @endif
-        @else
-            @if(!$hasClients)
-                <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="m-0">Add Document</a>
-            @elseif($hasApplications)
-                <a href="{{ route('client_documents', ['open' => 'add_document']) }}" class="m-0">Add Document</a>
-            @else
-                <a href="javascript:void(0)" @if($canWrite) id="add_new_zero" @endif class="m-0">Add Document</a>
-            @endif
-        @endif
-
-        @if($managementBlocked)
-            {{-- Application Management blocked: no New Assign --}}
-        @elseif($activeTab === 'management')
-            @if(!$hasApplications)
-                <a href="javascript:void(0)" @if($canWrite) id="new_assign_zero" data-auto-open="new_assign" @endif class="m-0">New Assign</a>
-            @elseif($unassignedCount > 0)
-                @if($hasSiteUsers)
-                    <a href="javascript:void(0)" @if($canWrite) id="new_assign" data-auto-open="new_assign" @endif class="m-0">New Assign</a>
-                @else
-                    <a href="javascript:void(0)" @if($canWrite) id="new_assign_usr" data-auto-open="new_assign" @endif class="m-0">New Assign</a>
-                @endif
-            @else
-                <a href="javascript:void(0)" @if($canWrite) id="new_assign_zero" data-auto-open="new_assign" @endif class="m-0">New Assign</a>
-            @endif
-        @else
-            @if($hasApplications)
-                <a href="{{ route('user_applications', ['open' => 'new_assign']) }}" class="m-0">New Assign</a>
-            @else
-                <a href="javascript:void(0)" @if($canWrite) id="new_assign_zero" @endif class="m-0">New Assign</a>
-            @endif
-        @endif
-
         <a href="{{ route('export_applications') }}" class="m-0">Export</a>
 
         @if(in_array($activeTab, ['documents', 'management'], true))
@@ -86,6 +37,11 @@
     <div class="col border p-1 text-center tab-anchor {{ $activeTab === 'applications' ? 'bg-info text-white' : 'top_modules' }}"
         @if($activeTab !== 'applications') onclick="window.location.href = '{{ route('applications') }}';" @else onclick="adwiseriShowTabMain('{{ route('applications') }}')" @endif>
         Applications
+        @if($hasClients)
+            <a @if($canWrite) href="{{ route('add_application') }}" @else href="#" @endif class="tab-add" title="Add Application" aria-label="Add Application"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+        @else
+            <a @if($canWrite) href="javascript:void(0)" onclick="showNoClientAlert(); return false;" @else href="#" @endif class="tab-add" title="Add Application" aria-label="Add Application"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+        @endif
     </div>
     @endunless
     @unless(section_blocked('Applications', 'documents'))
@@ -100,6 +56,23 @@
             onclick="adwiseriShowTabMain('{{ route('client_documents') }}')"
         @endif>
         Documents
+        @if($activeTab === 'documents')
+            @if(!$hasClients)
+                <a href="javascript:void(0)" @if($canWrite) onclick="showNoClientAlert(); return false;" @endif class="tab-add" title="Add Document" aria-label="Add Document"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @elseif($hasApplications)
+                <a href="javascript:void(0)" @if($canWrite) id="add_new" data-auto-open="add_document" @endif class="tab-add" title="Add Document" aria-label="Add Document"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @else
+                <a href="javascript:void(0)" @if($canWrite) id="add_new_zero" @endif class="tab-add" title="Add Document" aria-label="Add Document"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @endif
+        @else
+            @if(!$hasClients)
+                <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Add Document" aria-label="Add Document"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @elseif($hasApplications)
+                <a href="{{ route('client_documents', ['open' => 'add_document']) }}" class="tab-add" title="Add Document" aria-label="Add Document"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @else
+                <a href="javascript:void(0)" @if($canWrite) id="add_new_zero" @endif class="tab-add" title="Add Document" aria-label="Add Document"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @endif
+        @endif
     </div>
     @endunless
     @unless(section_blocked('Applications', 'management'))
@@ -114,6 +87,25 @@
             onclick="adwiseriShowTabMain('{{ route('user_applications') }}')"
         @endif>
         Application Management
+        @if($activeTab === 'management')
+            @if(!$hasApplications)
+                <a href="javascript:void(0)" @if($canWrite) id="new_assign_zero" data-auto-open="new_assign" @endif class="tab-add" title="New Application Assignment" aria-label="New Application Assignment"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @elseif($unassignedCount > 0)
+                @if($hasSiteUsers)
+                    <a href="javascript:void(0)" @if($canWrite) id="new_assign" data-auto-open="new_assign" @endif class="tab-add" title="New Application Assignment" aria-label="New Application Assignment"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                @else
+                    <a href="javascript:void(0)" @if($canWrite) id="new_assign_usr" data-auto-open="new_assign" @endif class="tab-add" title="New Application Assignment" aria-label="New Application Assignment"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                @endif
+            @else
+                <a href="javascript:void(0)" @if($canWrite) id="new_assign_zero" data-auto-open="new_assign" @endif class="tab-add" title="New Application Assignment" aria-label="New Application Assignment"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @endif
+        @else
+            @if($hasApplications)
+                <a href="{{ route('user_applications', ['open' => 'new_assign']) }}" class="tab-add" title="New Application Assignment" aria-label="New Application Assignment"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @else
+                <a href="javascript:void(0)" @if($canWrite) id="new_assign_zero" @endif class="tab-add" title="New Application Assignment" aria-label="New Application Assignment"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @endif
+        @endif
     </div>
     @endunless
     @if($hasApplications)

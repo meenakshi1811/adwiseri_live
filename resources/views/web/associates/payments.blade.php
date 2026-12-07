@@ -6,11 +6,11 @@
         <div class="client-dashboard">
             <div class="col-12 d-flex justify-content-between align-items-center mb-3">
                 <h3 class="text-primary text-center flex-grow-1 m-0">Associate Payments</h3>
-                <p class="m-0">
-                    <a href="{{ route('add_associate_payment') }}">Add Payment Record</a>
-                </p>
             </div>
 
+            @section('tab_add_payments')
+            <a href="{{ route('add_associate_payment') }}" class="tab-add" title="Add Payment Record" aria-label="Add Payment Record"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @endsection
             @include('web.associates._tabs')
 
             @if(count($payments) != 0)

@@ -54,10 +54,7 @@
                             <textarea rows="3" class="form-control" name="response" placeholder="Type Response"></textarea>
                             {{-- {{ $query->response }} --}}
                         </div>
-                        <div class="col-md-4 p-2">
-                            <label style="font-weight:550;"></label>
-                        </div>
-                        <div class="col-md-8 p-2 text-end">
+                        <div class="col-12 p-2 text-center">
                             <button type="submit" class="btn btn-primary">Send</button>
                             {{-- {{ $query->response }} --}}
                         </div>
