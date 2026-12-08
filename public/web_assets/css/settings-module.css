@@ -4,6 +4,7 @@
 .settings-module .client-btn h3,
 .settings-module #settingsTabContent .tab-pane > .row > p,
 .settings-module #settingsTabContent .table-wrapper > .row > p,
+.settings-module #settingsTabContent .service-entry > .row > p,
 .settings-module .offers-panel__title,
 .settings-module .offers-history__title,
 .settings-module .cc-settings-hero h5,
@@ -20,7 +21,8 @@
 }
 
 .settings-module #settingsTabContent .tab-pane > .row > p,
-.settings-module #settingsTabContent .table-wrapper > .row > p {
+.settings-module #settingsTabContent .table-wrapper > .row > p,
+.settings-module #settingsTabContent .service-entry > .row > p {
     font-size: 18px;
     font-weight: 550;
 }
@@ -190,3 +192,9 @@
   .settings-module .appointment-split-form { border-right: 1px solid var(--ds-border, #E2E5EE); }
   .settings-module .appointment-split-records #appointment-records-section { margin-top: 0; }
 }
+
+/* Services: the Add New Service form at half the panel width, centred; All Services table full width below. */
+@media (min-width: 992px) {
+  .settings-module #service .service-entry { max-width: 50%; min-width: 520px; margin: 0 auto; }
+}
+.settings-module #service .service-table-title { margin-top: 10px !important; }

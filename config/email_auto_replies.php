@@ -13,6 +13,10 @@ return [
     |
     | Auto-replies are sent to external senders only (non-internal domains).
     |
+    | {name} in a body is replaced with the sender's name: the name on their email, or the name we
+    | hold for that address (client, enquiry, demo request, user, affiliate). With no name found,
+    | fallback_name is used, or "{name}" is simply left out ("Hello,").
+    |
     */
 
     'enabled' => env('MAILBOX_AUTO_REPLY_ENABLED', true),
@@ -32,8 +36,9 @@ return [
             'enabled' => env('MAILBOX_AUTO_REPLY_CARE_ENABLED', true),
             'from_name' => 'Adwiseri Team',
             'subject' => 'Thank you for contacting Adwiseri',
+            'fallback_name' => 'Client',
             'body' => <<<'TEXT'
-Dear Client,
+Dear {name},
 
 Thank you for contacting Adwiseri.
 
@@ -48,8 +53,9 @@ TEXT,
             'enabled' => env('MAILBOX_AUTO_REPLY_HELLO_ENABLED', true),
             'from_name' => 'Adwiseri',
             'subject' => 'Thank you for contacting Adwiseri',
+            'fallback_name' => '',
             'body' => <<<'TEXT'
-Hello,
+Hello {name},
 
 Thank you for contacting Adwiseri.
 

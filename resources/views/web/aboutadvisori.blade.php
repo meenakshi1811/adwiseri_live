@@ -561,17 +561,17 @@
             <div class="about-values-grid">
                 <article class="about-value-card">
                     <div class="about-value-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                    <h3>Trust & security</h3>
+                    <h3>Trust & Security</h3>
                     <p>Enterprise-minded controls, role-based access, and careful handling of sensitive client information at every step.</p>
                 </article>
                 <article class="about-value-card">
                     <div class="about-value-icon"><i class="fa-solid fa-diagram-project"></i></div>
-                    <h3>Operational clarity</h3>
+                    <h3>Operational Clarity</h3>
                     <p>Clear case status, shared documents, and accountable workflows so nothing slips between team members.</p>
                 </article>
                 <article class="about-value-card">
                     <div class="about-value-icon"><i class="fa-solid fa-chart-line"></i></div>
-                    <h3>Growth ready</h3>
+                    <h3>Growth Ready</h3>
                     <p>Scale users, clients, and reporting without rebuilding your process — Adwiseri grows with your practice.</p>
                 </article>
             </div>
@@ -592,28 +592,28 @@
                     <li>
                         <i class="fa-solid fa-folder-open"></i>
                         <div>
-                            <strong>Case & document management</strong>
+                            <strong>Case & Document Management</strong>
                             <span>Organise applications, checklists, and client files with structured folders and status tracking.</span>
                         </div>
                     </li>
                     <li>
                         <i class="fa-solid fa-file-invoice-dollar"></i>
                         <div>
-                            <strong>Invoicing & payments</strong>
+                            <strong>Invoicing & Payments</strong>
                             <span>Create professional invoices, track receivables, and keep financial records aligned with each case.</span>
                         </div>
                     </li>
                     <li>
                         <i class="fa-solid fa-users"></i>
                         <div>
-                            <strong>Team collaboration</strong>
+                            <strong>Team Collaboration</strong>
                             <span>Multi-user access, internal notes, and communication tools built for consultancy workflows.</span>
                         </div>
                     </li>
                     <li>
                         <i class="fa-solid fa-chart-pie"></i>
                         <div>
-                            <strong>Analytics & reporting</strong>
+                            <strong>Analytics & Reporting</strong>
                             <span>Monitor pipeline health, workload, and performance with reports your leadership can act on.</span>
                         </div>
                     </li>

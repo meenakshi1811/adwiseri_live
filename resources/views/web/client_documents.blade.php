@@ -95,8 +95,9 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                 </span>
                             @enderror
                             </div>
-                            <div class="col text-center p-1">
-                                <button type="submit" class="form-control btn btn-primary" style="width: fit-content;">Submit</button>
+                            <div class="col-12 p-1 mt-2 d-flex justify-content-center gap-2">
+                                <button type="button" id="back" class="btn btn-outline-primary">Back</button>
+                                <button type="submit" class="btn btn-primary">Submit</button>
                             </div>
                         </div>
                     </form>

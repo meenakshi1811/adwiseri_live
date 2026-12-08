@@ -24,7 +24,7 @@
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('web_assets/js/adwiseri-alerts.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-alerts.css') }}">
-    <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-responsive.css') }}">
+    <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-responsive.css') }}?v=20261208a">
     <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-tabs.css') }}?v=20261021a">
     <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">

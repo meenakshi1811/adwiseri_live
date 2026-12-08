@@ -15,11 +15,12 @@ $setting_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','Support')->first();
 @endphp
     <div class="col-lg-10 column-client">
-        <div class="col position-relative py-2 mb-2">
-            <h3 class="text-primary text-center m-0">Support</h3>
+        {{-- Same module header as the other modules (title with the separating line, actions below it). --}}
+        <div class="client-btn d-flex mb-2">
+            <h3 class="text-primary text-center flex-grow-1 text-center m-0">Support</h3>
             @if($support_roles->write_only == 1 or $support_roles->read_write_only == 1)
-            <div class="position-absolute top-50 end-0 translate-middle-y pe-2">
-                <a href="{{ route('ask_support') }}"><b>Ask For Support (Raise Ticket)</b></a>
+            <div class="d-flex gap-2 mb-0 module-header-actions">
+                <a href="{{ route('ask_support') }}" class="m-0">Ask For Support (Raise Ticket)</a>
             </div>
             @endif
         </div>

@@ -683,7 +683,7 @@ class WebController extends Controller
             [
                 'name' => 'required|string|max:255',
                 'phone' => 'required|phone_intl|unique:demo_requests',
-                'email' => 'required|string|valid_email|max:255|unique:demo_requests',
+                'email' => 'required|string|valid_email|real_email|max:255|unique:demo_requests',
                 'country' => 'required|string|max:255',
                 'company_name' => 'required|string|max:255',
                 'job_title' => 'required|string|max:255',
@@ -742,7 +742,7 @@ class WebController extends Controller
     /** Newsletter box: checks an address as it is typed (see EmailAddress::checkReal). */
     public function check_email(Request $request)
     {
-        $check = \App\Support\EmailAddress::checkReal((string) $request->input('email', ''));
+        $check = \App\Support\EmailAddress::checkReal((string) $request->input('email', ''), (bool) config('mail.verify_email_domains', true));
 
         return response()->json($check);
     }
@@ -882,7 +882,7 @@ class WebController extends Controller
             [
                 'name' => 'required|string|max:255',
                 'phone' => 'required|phone_intl|unique:users',
-                'email' => 'required|string|valid_email|max:255|unique:users',
+                'email' => 'required|string|valid_email|real_email|max:255|unique:users',
                 'category' => 'required|string|max:255',
                 'subcategory' => 'required|string|max:255',
                 'password' => 'required|string|min:8|confirmed',
@@ -1735,7 +1735,7 @@ class WebController extends Controller
             [
                 'name' => 'required|string|min:3|max:255',
                 'phone' => 'required|phone_intl|unique:users',
-                'email' => 'required|valid_email|max:255|unique:users',
+                'email' => 'required|valid_email|real_email|max:255|unique:users',
                 'dob' => 'required|date',
                 'designation' => 'required|string|max:255',
                 'country' => 'required',
@@ -1818,7 +1818,7 @@ class WebController extends Controller
             [
                 'name' => 'required|string|min:3|max:255',
                 'phone' => 'required|phone_intl|unique:clients',
-                'email' => 'required|valid_email|max:255|unique:clients',
+                'email' => 'required|valid_email|real_email|max:255|unique:clients',
                 'nationality' => 'required',
                 'alternate_no' => 'nullable|phone_intl',
                 'passport_no' => 'nullable|regex:/^[A-Z0-9]{6,14}$/',
@@ -2121,7 +2121,7 @@ class WebController extends Controller
                 return redirect()->route('login');
             } elseif (isset($request->profile)) {
                 $this->validate($request, [
-                    'email' => 'required|valid_email|max:255|unique:affiliates,email,' . $user->id,
+                    'email' => 'required|valid_email|real_email|max:255|unique:affiliates,email,' . $user->id,
                 ]);
                 $country = Countries::find($request->country);
                 $user_update->name = $request['name'];
@@ -2381,7 +2381,7 @@ class WebController extends Controller
                     $request->validate([
                         'name' => 'required|string|min:3|max:255',
                         'phone' => 'required|phone_intl',
-                        'email' => 'required|valid_email|max:255',
+                        'email' => 'required|valid_email|real_email|max:255',
                         'alternate_no' => 'nullable|phone_intl',
                         'passport_no' => 'nullable|regex:/^[A-Z0-9]{6,14}$/',
                         'country' => 'required',
@@ -2613,7 +2613,7 @@ class WebController extends Controller
             'case_notes' => 'nullable|string|max:1500',
             'line_manager_name' => 'nullable|string|max:150',
             'line_manager_phone' => 'nullable|phone_intl',
-            'line_manager_email' => 'nullable|valid_email|max:150',
+            'line_manager_email' => 'nullable|valid_email|real_email|max:150',
             'office_hours' => 'nullable|string|max:150',
             'complaint_handling_details' => 'nullable|string|max:1500',
             'oisc_registration_number' => 'nullable|required_if:letter_type,oisc_iaa|string|max:100',
@@ -3671,7 +3671,7 @@ class WebController extends Controller
         }
 
         $request->validate([
-            'recipient_email' => 'nullable|valid_email|max:255',
+            'recipient_email' => 'nullable|valid_email|real_email|max:255',
             'custom_message' => 'nullable|string|max:2000',
         ]);
 
@@ -5744,7 +5744,7 @@ class WebController extends Controller
         $request->validate([
             'name' => 'required|string|min:3|max:100',
             'phone' => 'required|phone_intl',
-            'email' => 'required|valid_email|max:255',
+            'email' => 'required|valid_email|real_email|max:255',
             'country' => 'required|string|max:255',
             'city' => 'nullable|string|max:255',
             'message' => 'required|string|min:10|max:2000',
@@ -7649,7 +7649,7 @@ class WebController extends Controller
             $validated = $req->validate([
                 'name' => 'required',
                 'phone' => 'required|phone_intl|unique:affiliates',
-                'email' => 'required|valid_email|unique:affiliates,email',
+                'email' => 'required|valid_email|real_email|unique:affiliates,email',
                 'type' => 'required',
                 'country' => 'required',
                 'city' => 'required',
@@ -7659,7 +7659,7 @@ class WebController extends Controller
             $validated = $req->validate([
                 'name' => 'required',
                 'phone' => 'required|phone_intl|unique:affiliates',
-                'email' => 'required|valid_email|unique:affiliates,email',
+                'email' => 'required|valid_email|real_email|unique:affiliates,email',
                 'type' => 'required',
                 'country' => 'required',
                 'city' => 'required',
@@ -8909,18 +8909,21 @@ class WebController extends Controller
 
             return '
                 <a href="javascript:void(0)"
-                   class="editService"
+                   class="editService btn btn-link p-1 shadow-none"
+                   title="Edit" aria-label="Edit service"
                    data-id="' . $row->id . '"
                    data-country="' . e($row->displayCountry()) . '"
                    data-name="' . e($row->service_name) . '"
                    data-fee="' . $row->fees . '"
                    style="text-decoration:none; background:none; border:none">
-                    <i class="fa-solid fa-edit btn p-1 text-primary" style="font-size:14px;"></i>
+                    <i class="fa-solid fa-edit text-primary" style="font-size:14px;"></i>
                 </a>
                <a href="javascript:void(0)"
+                    class="btn btn-link p-1 shadow-none"
+                    title="Delete" aria-label="Delete service"
                     onclick="deleteService('.$row->id .')"
                     style="text-decoration:none; background:none; border:none">
-                        <i class="fa-solid fa-trash btn p-1 text-danger" style="font-size:14px;"></i>
+                        <i class="fa-solid fa-trash text-danger" style="font-size:14px;"></i>
                     </a>';
         })
         ->rawColumns(['status', 'action'])
@@ -9371,7 +9374,7 @@ class WebController extends Controller
     {
         $request->validate([
             'full_name' => 'required|string|max:255',
-            'email' => 'required|valid_email|max:255',
+            'email' => 'required|valid_email|real_email|max:255',
             'contact_no' => 'required|phone_intl',
             'dob' => ['nullable', function ($attribute, $value, $fail) {
                 $normalizedDob = $this->normalizeDateValue($value);
@@ -9792,7 +9795,7 @@ class WebController extends Controller
         try {
             $request->validate([
                 'client_id' => 'required|exists:clients,id',
-                'client_email' => 'nullable|valid_email',
+                'client_email' => 'nullable|valid_email|real_email',
                 'appointment_date' => 'required|date|after_or_equal:today',
                 'appointment_time' => 'required|date_format:H:i',
                 'remarks' => 'required|string|max:500',
@@ -10992,7 +10995,7 @@ class WebController extends Controller
 
         $request->validate([
             'full_name' => 'required|string|min:3|max:255',
-            'email' => 'required|valid_email|max:255',
+            'email' => 'required|valid_email|real_email|max:255',
             'contact_no' => 'required|phone_intl',
             'country' => 'required|string|max:255',
             'country_pref' => 'required|array|min:1',

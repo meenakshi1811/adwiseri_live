@@ -15,7 +15,7 @@
 
                 <!-- Email Input -->
                 <div class="mb-4">
-                    <input id="email" type="email" minlength="3" maxlength="100" name="email" value="{{ old('email') }}" class="form-control mb-2" placeholder="Enter Email">
+                    <input id="email" type="email" minlength="3" maxlength="100" name="email" data-email-check="off" value="{{ old('email') }}" class="form-control mb-2" placeholder="Enter Email">
                     @error('email')
                     <span class="invalid-feedback d-block" role="alert">
                         <strong>{{ $message }}</strong>

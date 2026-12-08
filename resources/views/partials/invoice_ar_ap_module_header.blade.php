@@ -7,7 +7,7 @@
     $canWriteInvoices = ($invoice_roles->write_only ?? 0) == 1 || ($invoice_roles->read_write_only ?? 0) == 1;
 @endphp
 
-<div class="client-btn d-flex justify-content-between align-items-center mt-3 mb-3">
+<div class="client-btn d-flex justify-content-between align-items-center mb-2">
     <form class="form-inline d-flex justify-content-between align-items-center w-100">
         <h3 class="text-primary text-center flex-grow-1 text-center m-0">{{ $pageTitle }}</h3>
         {{-- "Add Invoices (AR/AP) Record" are the "+" in each tab below. --}}

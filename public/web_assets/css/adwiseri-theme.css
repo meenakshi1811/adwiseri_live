@@ -1320,6 +1320,29 @@ form.details-box > input[type="submit"] {
   margin: 0 !important;
   transform: translateY(-50%);
 }
+/* Other actions of a tab (Export, Tax Summary, QR Code, ...): round icons at the LEFT end of the tab
+   (.tab-tools), mirroring the "+" on the right, so no button row is needed above the tabs. Hovering an
+   icon shows its name. Two icons on one side widen the clear room on both sides so the title stays centred. */
+.tab-anchor:has(> .tab-tools),
+.comm-nav-tab:has(> .tab-tools) { position: relative; }
+.tab-anchor > .tab-tools,
+.comm-nav-tab > .tab-tools {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  display: inline-flex;
+  gap: 6px;
+  transform: translateY(-50%);
+}
+.tab-tools > .tab-add { margin: 0 !important; }
+:is(div, nav, section):has(> .tab-anchor > .tab-tools) > .tab-anchor.tab-anchor.tab-anchor.tab-anchor {
+  padding-left: 36px !important;
+  padding-right: 36px !important;
+}
+:is(div, nav, section):has(> .tab-anchor > .tab-tools > .tab-add + .tab-add) > .tab-anchor.tab-anchor.tab-anchor.tab-anchor {
+  padding-left: 64px !important;
+  padding-right: 64px !important;
+}
 .tab-anchor > .tab-add:hover,
 .tab-anchor > .tab-add:focus-visible,
 .comm-nav-tab > .tab-add:hover,

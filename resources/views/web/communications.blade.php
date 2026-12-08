@@ -80,7 +80,7 @@ $canDeleteMessages = $user->user_type == 'admin'
                                     @endphp
                                     <td  data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $msg->message }}"  class="p-1 text-center comm-message-cell" style="width: 35%;">
                                         @if(count($msgAttachments) > 0)
-                                            <i class="fa-solid fa-paperclip text-muted me-1" title="{{ count($msgAttachments) }} attachment(s)"></i>
+                                            <span class="text-nowrap" title="{{ count($msgAttachments) }} attachment(s)"><i class="fa-solid fa-paperclip text-muted me-1"></i>({{ count($msgAttachments) }}) -</span>
                                         @endif
                                         @if(strlen($msg->message) > 50){{ substr($msg->message, 0, 50) }}... @else {{ $msg->message }} @endif
                                     </td>

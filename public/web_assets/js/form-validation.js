@@ -10,6 +10,67 @@
     var POSTCODE_PATTERN = /^[A-Za-z0-9\s\-]{3,10}$/;
     var PASSPORT_PATTERN = /^[A-Z0-9]{6,14}$/;
 
+    // Real-address check (the server's "real_email" rule, via /check-email): no temporary or example
+    // domains, no dummy names such as test@ or asdf@, no typos like gmial.com, and a domain that can
+    // receive mail. Answers are kept per address so each one is asked about once.
+    var realEmailResults = {};
+    var realEmailPending = {};
+    var allowRemoteCheck = false;
+
+    function realEmailCheckApplies(input) {
+        if (!window.AdwiseriEmailCheckUrl || !window.fetch || input.multiple) {
+            return false;
+        }
+        // Login and password reset fields look up an existing account, so they are never refused here.
+        if (input.getAttribute('data-email-check') === 'off') {
+            return false;
+        }
+        var form = input.form;
+        if (form && form.getAttribute('data-email-check') === 'off') {
+            return false;
+        }
+        // Search and filter boxes (GET forms) don't save anything.
+        return !form || (form.getAttribute('method') || 'get').toLowerCase() === 'post';
+    }
+
+    function requestRealEmailCheck(input, value) {
+        var key = value.toLowerCase();
+        if (realEmailResults[key] || realEmailPending[key]) {
+            return;
+        }
+        realEmailPending[key] = true;
+
+        var tokenMeta = document.querySelector('meta[name="csrf-token"]');
+        var tokenInput = input.form ? input.form.querySelector('input[name="_token"]') : null;
+        var token = tokenMeta ? tokenMeta.getAttribute('content') : (tokenInput ? tokenInput.value : '');
+
+        window.fetch(window.AdwiseriEmailCheckUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': token
+            },
+            body: JSON.stringify({ email: value })
+        }).then(function (response) {
+            return response.ok ? response.json() : null;
+        }).then(function (result) {
+            delete realEmailPending[key];
+            // No answer (offline, too many checks): the server still checks the address on save.
+            if (!result || typeof result.valid !== 'boolean') {
+                return;
+            }
+            realEmailResults[key] = result;
+            if ((input.value || '').trim().toLowerCase() === key) {
+                validateInput(input);
+            }
+        }).catch(function () {
+            delete realEmailPending[key];
+        });
+    }
+
     function clearFieldError(input) {
         input.classList.remove('form-validation-error');
 
@@ -101,6 +162,18 @@
                 showFieldError(input, EMAIL_MESSAGE);
                 return false;
             }
+
+            if (realEmailCheckApplies(input)) {
+                var realResult = realEmailResults[value.toLowerCase()];
+                if (realResult && !realResult.valid) {
+                    showFieldError(input, realResult.message || EMAIL_MESSAGE);
+                    return false;
+                }
+                // Asked when the field is left or the form is sent, not on every key press.
+                if (!realResult && allowRemoteCheck) {
+                    requestRealEmailCheck(input, value);
+                }
+            }
         }
 
         if (name === 'name' || name === 'full_name') {
@@ -179,7 +252,11 @@
             return;
         }
 
-        if (!validateForm(form)) {
+        allowRemoteCheck = true;
+        var formValid = validateForm(form);
+        allowRemoteCheck = false;
+
+        if (!formValid) {
             event.preventDefault();
             event.stopPropagation();
         }
@@ -198,7 +275,9 @@
             return;
         }
 
+        allowRemoteCheck = true;
         validateInput(input);
+        allowRemoteCheck = false;
     }, true);
 
     // Re-check a field that is showing an error once its value changes (a file picked, an option chosen),

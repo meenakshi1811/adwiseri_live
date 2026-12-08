@@ -3260,7 +3260,7 @@ td {
     padding: 25px 10px;
 }
 
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) {
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):not(.page-link):not(.paginate_button) {
     background: #695EEE;
     border: 1px solid #695EEE;
     border-radius: var(--adwiseri-btn-radius);
@@ -3278,10 +3278,10 @@ td {
     justify-content: center;
     white-space: nowrap;
 }
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) i,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) .fa,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) .fas,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) .fa-solid {
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):not(.page-link):not(.paginate_button) i,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):not(.page-link):not(.paginate_button) .fa,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):not(.page-link):not(.paginate_button) .fas,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):not(.page-link):not(.paginate_button) .fa-solid {
     color: #fff !important;
 }
 
@@ -3381,13 +3381,19 @@ td {
 .column-client .dataTables_wrapper td i.text-danger,
 .column-client .action-icon a i.text-danger,
 .column-client .action-icon a:hover i.text-danger,
-.column-client .action-icon i.text-danger {
+.column-client .action-icon i.text-danger,
+.column-client table td a:not(.comm-view-btn):not(.comm-action-btn) i.text-danger,
+.column-client table td a:not(.comm-view-btn):not(.comm-action-btn):hover i.text-danger,
+.column-client .dataTables_wrapper td a:not(.comm-view-btn):not(.comm-action-btn) i.text-danger,
+.column-client .dataTables_wrapper td a:not(.comm-view-btn):not(.comm-action-btn):hover i.text-danger {
     color: #dc3545 !important;
 }
 .column-client table td a i.text-warning,
 .column-client table td i.text-warning,
 .column-client .dataTables_wrapper td a i.text-warning,
-.column-client .dataTables_wrapper td i.text-warning {
+.column-client .dataTables_wrapper td i.text-warning,
+.column-client table td a:not(.comm-view-btn):not(.comm-action-btn) i.text-warning,
+.column-client .dataTables_wrapper td a:not(.comm-view-btn):not(.comm-action-btn) i.text-warning {
     color: #e6a700 !important;
 }
 /* Keep Active/Inactive status pills readable (colored inline backgrounds) */
@@ -3417,15 +3423,15 @@ td {
     margin: 0px;
 }
 
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):hover {
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):not(.page-link):not(.paginate_button):hover {
     background: #564BB0;
     border: none;
     color: #fff !important;
 }
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):hover i,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):hover .fa,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):hover .fas,
-.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):hover .fa-solid {
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):not(.page-link):not(.paginate_button):hover i,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):not(.page-link):not(.paginate_button):hover .fa,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):not(.page-link):not(.paginate_button):hover .fas,
+.column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):not(.page-link):not(.paginate_button):hover .fa-solid {
     color: #fff !important;
 }
 
@@ -5335,7 +5341,7 @@ button.app-doc-action-icon:focus-visible {
         padding: 16px 8px;
     }
 
-    .column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add) {
+    .column-client a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(.tab-add):not(.page-link):not(.paginate_button) {
         margin: 4px;
         white-space: normal;
     }

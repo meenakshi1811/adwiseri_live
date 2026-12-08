@@ -1035,10 +1035,14 @@ return '<div class="row child-row mt-2">'+
 '</div>';
 }
 
+// Pad the children list to 6 rows. Only when the list is on the form: with the Q8 section switched
+// off in Settings, #children_rows is not rendered and a "while < 6" loop would never end (frozen tab).
 let childRowIndex = $('#children_rows .child-row').length;
-while ($('#children_rows .child-row').length < 6) {
-    addRow('#children_rows', buildChildRow());
-    childRowIndex++;
+if ($('#children_rows').length) {
+    for (let i = childRowIndex; i < 6; i++) {
+        addRow('#children_rows', buildChildRow());
+        childRowIndex++;
+    }
 }
 
 $(document).on('click','.remove',function(){ $(this).closest('.row').remove(); });

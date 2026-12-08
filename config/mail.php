@@ -178,4 +178,10 @@ return [
     // Emails a subscriber may send per day to pasted "Marketing - Potential Clients" lists.
     'broadcast_marketing_daily_limit' => env('MAIL_BROADCAST_MARKETING_DAILY_LIMIT', 5000),
 
+    /*
+    | Check that an email's domain can receive mail (DNS) before saving it. Turn off with
+    | MAIL_VERIFY_EMAIL_DOMAINS=false on a server without internet / DNS access.
+    */
+    'verify_email_domains' => env('MAIL_VERIFY_EMAIL_DOMAINS', true),
+
 ];

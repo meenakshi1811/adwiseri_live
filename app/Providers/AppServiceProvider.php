@@ -93,8 +93,13 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Public sign-up boxes (newsletter): no placeholder, throwaway, dummy or non-existent addresses.
+        // Used on every form that saves an address, so fake entries / enquiries are refused. An empty value
+        // passes here: "required" or "nullable" on the same field decides whether it may be left blank.
         Validator::extendImplicit('real_email', function ($attribute, $value, $parameters, $validator) {
-            $check = EmailAddress::checkReal(is_string($value) ? $value : '');
+            if ($value === null || (is_string($value) && trim($value) === '')) {
+                return true;
+            }
+            $check = EmailAddress::checkReal(is_string($value) ? $value : '', (bool) config('mail.verify_email_domains', true));
             if (!$check['valid']) {
                 $validator->setCustomMessages([$attribute . '.real_email' => $check['message']]);
             }

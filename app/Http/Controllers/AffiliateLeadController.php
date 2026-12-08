@@ -79,7 +79,7 @@ class AffiliateLeadController extends Controller
         return [
             'name' => 'required|string|max:191',
             'business_name' => 'nullable|string|max:191',
-            'email' => 'nullable|email|max:191',
+            'email' => 'nullable|valid_email|real_email|max:191',
             'phone' => 'nullable|string|max:50',
             'country' => 'nullable|string|max:100',
             'city' => 'nullable|string|max:100',

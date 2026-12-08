@@ -19,7 +19,7 @@
                         </div>
                     @endif
                     <div class="mb-4">
-                        <input type="email" name="email" required
+                        <input type="email" name="email" data-email-check="off" required
                             class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1"
                             aria-describedby="emailHelp" value="{{ old('email') }}" placeholder="email">
                         @error('email')

@@ -17787,6 +17787,14 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
                 var EndDate = picker.endDate.format('DD-MM-YYYY');
                 console.log("Selected Date Range: " + StartDate + " - " + EndDate);
             });
+
+            // Changing the chart type redraws the chart on screen in the new type (no need to click
+            // View Chart again). Nothing happens before a chart has been viewed.
+            $('#chartType').on('change', function () {
+                if ($(this).val() && Chart.getChart('myChart')) {
+                    onClickGetReport();
+                }
+            });
         })(jQuery);
 
         //         $(document).ready(function() {

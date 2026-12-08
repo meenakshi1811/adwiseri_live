@@ -1,7 +1,7 @@
 @extends('web.layout.main')
 
 @push('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261207b">
+<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261208a">
 @endpush
 
 <style>
@@ -1047,8 +1047,9 @@
                 <!-- Services Tab -->
                 @unless(in_array('service', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="service" role="tabpanel" aria-labelledby="service-tab">
+                    <div class="service-entry">
                     <div class="row p-1 m-0">
-                        <p class="m-0 p-1" id="serviceSectionTitle" style="font-size:18px;font-weight: 550;">Services</p>
+                        <p class="m-0 p-1" id="serviceSectionTitle" style="font-size:18px;font-weight: 550;">Add New Service</p>
                     </div>
                     <form  id="add-service">
                         <input type="hidden" name="id" value=""  id="serviceId"/>
@@ -1093,10 +1094,14 @@
                         <div class="row p-1 mb-3 align-items-center">
                             <div class="col-6"></div>
                             <div class="col-6 text-right">
-                                <button type="button" class="btn btn-primary" id="save-add-service">Add New Service</button>
+                                <button type="button" class="btn btn-primary" id="save-add-service">Save</button>
                             </div>
                         </div>
                     </form>
+                    </div>
+                    <div class="row p-1 m-0">
+                        <p class="m-0 p-1 service-table-title" style="font-size:18px;font-weight: 550;">All Services</p>
+                    </div>
                     <div class="row p-1 m-0">
                         <div class="col-12">
                             <div class="table-wrapper">
@@ -3122,8 +3127,8 @@
         }
 
         function resetServiceFormMode() {
-            $('#serviceSectionTitle').text('Services');
-            $('#save-add-service').text('Add New Service');
+            $('#serviceSectionTitle').text('Add New Service');
+            $('#save-add-service').text('Save');
             $('#add-service #serviceId').val('');
             ensureServiceCountryOption('NA');
             $('#serviceName').val('');

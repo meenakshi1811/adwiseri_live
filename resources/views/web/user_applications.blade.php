@@ -72,9 +72,9 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                     <div class="assign-user-error" role="alert">{{ $errors->first('user_ids') ?: 'Please select at least one User/Advisor.' }}</div>
                                 </div>
                             </div>
-                            <div class="col-md-4 p-1"></div>
-                            <div class="col-md-8 p-1">
-                                <button type="submit" class="form-control btn btn-primary" style="width: fit-content;">Submit</button>
+                            <div class="col-12 p-1 mt-2 d-flex justify-content-center gap-2">
+                                <button type="button" id="back" class="btn btn-outline-primary">Back</button>
+                                <button type="submit" class="btn btn-primary">Submit</button>
                             </div>
                         </div>
                     </form>

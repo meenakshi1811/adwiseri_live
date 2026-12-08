@@ -72,7 +72,7 @@
                 {{-- Add Spouse/Dependant is the "+" in the Spouse/Dependants tab below. --}}
                 @section('tab_add_dependents')
                 @if(\App\Support\ModuleAvailability::hasClients($user))
-                <a href="javascript:void(0)" id="AddDependent" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+                <a href="javascript:void(0)" id="AddDependent" data-auto-open="add_dependent" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                 @else
                 <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                 @endif

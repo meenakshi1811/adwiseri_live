@@ -20,22 +20,19 @@
     $managementBlocked = section_blocked('Applications', 'management');
 @endphp
 
-<div class="col-12 client-btn d-flex justify-content-between align-items-center mt-3 mb-3">
+<div class="col-12 client-btn d-flex justify-content-between align-items-center mb-2">
     <h3 class="text-primary text-center flex-grow-1 text-center m-0">{{ $pageTitle }}</h3>
-    {{-- Each section's "Add ..." action is a "+" in its own tab below (.tab-add), so only Export and Back are up here. --}}
-    <div class="d-flex gap-2 mb-0 module-header-actions">
-        <a href="{{ route('export_applications') }}" class="m-0">Export</a>
-
-        @if(in_array($activeTab, ['documents', 'management'], true))
-            <a href="javascript:void(0)" style="display: none;" id="back" class="m-0">Back</a>
-        @endif
-    </div>
+    {{-- Actions live in the tabs below: "+" (Add) at the right end, other actions (Export) as icons at the
+         left end (.tab-tools). Back sits next to Submit in the Documents / Management forms. --}}
 </div>
 
 <div class="row m-0 pb-2 module-tab-row">
     @unless(section_blocked('Applications', 'applications'))
     <div class="col border p-1 text-center tab-anchor {{ $activeTab === 'applications' ? 'bg-info text-white' : 'top_modules' }}"
         @if($activeTab !== 'applications') onclick="window.location.href = '{{ route('applications') }}';" @else onclick="adwiseriShowTabMain('{{ route('applications') }}')" @endif>
+        <span class="tab-tools">
+            <a href="{{ route('export_applications') }}" class="tab-add tab-tool" title="Export Applications" aria-label="Export Applications"><i class="fa-solid fa-file-export" aria-hidden="true"></i></a>
+        </span>
         Applications
         @if($hasClients)
             <a @if($canWrite) href="{{ route('add_application') }}" @else href="#" @endif class="tab-add" title="Add Application" aria-label="Add Application"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>

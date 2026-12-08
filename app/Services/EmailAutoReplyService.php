@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Mail\MailboxAutoReplyMail;
 use App\Models\EmailAutoReplyLog;
 use App\Support\EmailAddress;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 class EmailAutoReplyService
@@ -33,6 +35,7 @@ class EmailAutoReplyService
 
         return [
             'from' => EmailAddress::extractFromHeader($headers['from'] ?? ''),
+            'from_name' => $this->extractSenderName($headers['from'] ?? ''),
             'message_id' => trim((string) ($headers['message-id'] ?? '')),
             'subject' => trim((string) ($headers['subject'] ?? '')),
             'auto_submitted' => strtolower(trim((string) ($headers['auto-submitted'] ?? ''))),
@@ -98,6 +101,15 @@ class EmailAutoReplyService
             return false;
         }
 
+        // "Hello {name},": the sender's name, else the mailbox's fallback, else just "Hello,".
+        $name = $this->resolveSenderName($sender, (string) ($parsedMessage['from_name'] ?? ''));
+        if ($name === '') {
+            $name = trim((string) ($config['fallback_name'] ?? ''));
+        }
+        $body = $name === ''
+            ? str_replace([' {name}', '{name}'], '', $body)
+            : str_replace('{name}', $name, $body);
+
         try {
             Mail::to($sender)->send(new MailboxAutoReplyMail($mailbox, $fromName, $subject, $body));
 
@@ -114,6 +126,92 @@ class EmailAutoReplyService
 
             return false;
         }
+    }
+
+    /**
+     * The display name in a From header: "Rahul Sharma" <rahul@x.com>, or rahul@x.com (Rahul Sharma).
+     */
+    protected function extractSenderName(?string $fromHeader): string
+    {
+        $value = trim((string) $fromHeader);
+
+        if (preg_match('/^(.*?)<[^>]*>/s', $value, $matches)) {
+            return $this->cleanName($matches[1]);
+        }
+        if (preg_match('/\(([^()]+)\)\s*$/', $value, $matches)) {
+            return $this->cleanName($matches[1]);
+        }
+
+        return '';
+    }
+
+    /**
+     * The name on the email, or else the name we already hold for that address.
+     */
+    public function resolveSenderName(string $sender, string $headerName = ''): string
+    {
+        $name = $this->cleanName($headerName);
+        if ($name !== '') {
+            return $name;
+        }
+
+        $sources = [
+            ['clients', 'name'],
+            ['visa_enquiries', 'full_name'],
+            ['demo_requests', 'name'],
+            ['users', 'name'],
+            ['affiliates', 'name'],
+        ];
+
+        foreach ($sources as [$table, $column]) {
+            try {
+                if (!Schema::hasTable($table) || !Schema::hasColumn($table, $column) || !Schema::hasColumn($table, 'email')) {
+                    continue;
+                }
+                $found = DB::table($table)
+                    ->whereRaw('LOWER(TRIM(email)) = ?', [EmailAddress::normalize($sender)])
+                    ->orderByDesc('id')
+                    ->value($column);
+                $name = $this->cleanName($found);
+                if ($name !== '') {
+                    return $name;
+                }
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        return '';
+    }
+
+    protected function cleanName($name): string
+    {
+        $name = trim((string) $name);
+        if ($name === '') {
+            return '';
+        }
+
+        // =?UTF-8?B?...?= encoded names (non-English names, some mail apps).
+        if (function_exists('iconv_mime_decode')) {
+            $decoded = @iconv_mime_decode($name, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8');
+            if (is_string($decoded) && $decoded !== '') {
+                $name = $decoded;
+            }
+        }
+
+        $name = trim(preg_replace('/\s+/u', ' ', str_replace(['\\"', '"'], '', $name)), " '\t");
+
+        // Not a usable name: an address typed as the name, or something far too long.
+        if ($name === '' || strpos($name, '@') !== false || mb_strlen($name) > 60) {
+            return '';
+        }
+
+        // "rahul sharma" / "RAHUL SHARMA" => "Rahul Sharma"; mixed case is kept as the sender wrote it.
+        if ($name === mb_strtolower($name) || $name === mb_strtoupper($name)) {
+            $name = mb_convert_case($name, MB_CASE_TITLE, 'UTF-8');
+        }
+
+        return $name;
     }
 
     protected function isAutomatedSender(string $sender, array $parsedMessage): bool

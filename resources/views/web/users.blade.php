@@ -5,17 +5,17 @@
 
         <div class="col-lg-10 column-client">
             <div class="client-dashboard users-module">
-                <div class="col-12 client-btn d-flex justify-content-between align-items-center mb-3">
+                <div class="col-12 client-btn d-flex justify-content-between align-items-center mb-2">
                     <h3 class="text-primary text-center flex-grow-1 text-center m-0">Users (Staff)</h3>
-                    <div class="d-flex gap-2 mb-0 module-header-actions">
-                        @if(count($siteusers) != 0)
-                        <a href="{{ route('export_users') }}">Export</a>
-                        @endif
-                    </div>
                 </div>
 
               <div class="row m-0 pb-2 users-module-tabs module-tab-row">
                 <div class="col-6 border p-1 text-center tab-anchor bg-info text-white">
+                  @if(count($siteusers) != 0)
+                  <span class="tab-tools">
+                    <a href="{{ route('export_users') }}" class="tab-add tab-tool" title="Export Users" aria-label="Export Users"><i class="fa-solid fa-file-export" aria-hidden="true"></i></a>
+                  </span>
+                  @endif
                   Users
                   <a href="{{ route('add_user') }}" class="tab-add" title="Add User" aria-label="Add User"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                 </div>

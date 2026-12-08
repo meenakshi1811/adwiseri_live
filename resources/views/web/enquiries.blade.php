@@ -7,7 +7,6 @@
 
 <div class="client-btn d-flex mb-2">
 <h3 class="text-primary text-center flex-grow-1 m-0">Enquiries (Leads)</h3>
-<p class="module-header-actions d-flex gap-2 mb-0">
 @php
 use App\Models\User;
 $subscriber = $user->user_type === 'Subscriber' ? $user : User::find($user->added_by);
@@ -26,9 +25,11 @@ $subscriberDisplayName = $subscriber->organization ?? $subscriber->name;
 @section('tab_add_enquiries')
 <a href="{{ route('enquiries.create') }}" class="tab-add" title="Add Lead" aria-label="Add Lead"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
 @endsection
-<a href="{{ route('createLead', [$encryptedId, 'from' => 'enquiries']) }}" class="btn btn-outline-primary btn-sm">Fill Enquiry Form</a>
-<a href="javascript:void(0)" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#qrModal">Get QR Code For Enquiry Form</a>
-</p>
+{{-- Fill Enquiry Form and Get QR Code are icons at the left of the Enquiries (Leads) tab. --}}
+@section('tab_tools_enquiries')
+<a href="{{ route('createLead', [$encryptedId, 'from' => 'enquiries']) }}" class="tab-add tab-tool" title="Fill Enquiry Form" aria-label="Fill Enquiry Form"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></a>
+<a href="javascript:void(0)" class="tab-add tab-tool" title="Get QR Code For Enquiry Form" aria-label="Get QR Code For Enquiry Form" data-bs-toggle="modal" data-bs-target="#qrModal"><i class="fa-solid fa-qrcode" aria-hidden="true"></i></a>
+@endsection
 </div>
 
 

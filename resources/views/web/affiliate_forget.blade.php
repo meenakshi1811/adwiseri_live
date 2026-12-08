@@ -15,7 +15,7 @@
                 <h3 class="mb-5 text-center">Recover Password</h3>
                 {{-- <div class="mb-4"> --}}
                   <div class="mb-4">
-                    <input id="email" type="email" minlength="3" maxlength="100" name="email" value="{{ old('email') }}" class="form-control mb-2" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Enter Email">
+                    <input id="email" type="email" minlength="3" maxlength="100" name="email" data-email-check="off" value="{{ old('email') }}" class="form-control mb-2" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Enter Email">
 
                     <label style="cursor: pointer;" id="send_otp" for="exampleInputmember1" class="form-label mb-4 col-12">Send OTP</label>
                   <!---  <img src="images/pass.png" width="16" height="18" class="useimg" alt=""> --->

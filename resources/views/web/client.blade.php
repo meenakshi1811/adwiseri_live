@@ -102,7 +102,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 
                 <div class="client-btn d-flex mb-2">
                     <h3 class="text-primary text-center flex-grow-1 text-center m-0">Clients</h3>
-                    <p class="module-header-actions d-flex gap-2 mb-0">
+                    {{-- No header buttons: Add Client / Enquiry / Spouse are the "+" in their tabs, Add Application an icon in the Clients tab. --}}
                     @php
                     $encryptedId = encrypt($user->id);
                     @endphp
@@ -117,21 +117,24 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                       @if($user->user_type == "Subscriber")
                         @if(ModuleAvailability::hasClients($user))
                         @unless(section_blocked('Applications', 'applications'))
-                        <a href="javascript:void(0)" id="AddApplication" class="btn btn-primary">Add Application</a>
+                        @section('tab_tools_clients')
+                        <a href="javascript:void(0)" id="AddApplication" class="tab-add tab-tool" title="Add Application" aria-label="Add Application"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i></a>
+                        @endsection
                         @endunless
                         @section('tab_add_dependents')
                         <a href="javascript:void(0)" id="AddDependent" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                         @endsection
                         @else
                         @unless(section_blocked('Applications', 'applications'))
-                        <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="btn btn-primary">Add Application</a>
+                        @section('tab_tools_clients')
+                        <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add tab-tool" title="Add Application" aria-label="Add Application"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i></a>
+                        @endsection
                         @endunless
                         @section('tab_add_dependents')
                         <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
                         @endsection
                         @endif
                       @endif
-                    </p>
                   </div>
                     <div id="myModal" class="modal" tabindex="-1">
                         <div class="modal-dialog modal-md">

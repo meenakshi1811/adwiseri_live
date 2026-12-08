@@ -25,7 +25,7 @@
             </div>
           </div>
         </div>
-        {{-- Five link columns: Product (with Solutions under it), Why adwiseri?, Resources, Company, Legal. --}}
+        {{-- Four link columns: Product (with Solutions under it), Resources, Company, Legal. --}}
         <div class="foot-col">
           <h4>Product</h4>
           <ul>
@@ -45,25 +45,10 @@
           </ul>
         </div>
         <div class="foot-col">
-          <h4>Why adwiseri?</h4>
-          <ul>
-            <li><a href="{{ $homeAnchor('why') }}">Data Security</a></li>
-            <li><a href="{{ $homeAnchor('why') }}">Dedicated Support</a></li>
-            <li><a href="{{ $homeAnchor('why') }}">Secure Payments</a></li>
-            <li><a href="{{ $homeAnchor('why') }}">Globally Available</a></li>
-            {{-- Use Cases, with its three filters; each opens the Use Cases section with that filter on. --}}
-            <li class="foot-sub-head"><a href="{{ $homeAnchor('use-cases') }}">Use Cases</a>
-              <ul class="foot-sub">
-                <li><a href="{{ $homeAnchor('use-cases-all') }}">All Use Cases</a></li>
-                <li><a href="{{ $homeAnchor('use-cases-practice') }}">By Practice Type</a></li>
-                <li><a href="{{ $homeAnchor('use-cases-region') }}">By Region</a></li>
-              </ul>
-            </li>
-          </ul>
-        </div>
-        <div class="foot-col">
           <h4>Resources</h4>
           <ul>
+            {{-- Opens the Why adwiseri? section on the homepage. --}}
+            <li><a href="{{ $homeAnchor('why') }}">Why adwiseri?</a></li>
             <li><a href="{{ route('help_centre') }}">Help Centre</a></li>
             <li><a href="{{ route('demo_videos') }}">Demo Videos</a></li>
             <li><a href="{{ route('user_guides') }}">User Guides</a></li>
