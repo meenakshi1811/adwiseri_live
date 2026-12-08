@@ -130,7 +130,7 @@
     </div>
 </nav>
 <!---Navbar END-->
-<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261204a" defer></script>
+<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261209a" defer></script>
 @if (
     $page != 'index' and
         $page != 'features' and

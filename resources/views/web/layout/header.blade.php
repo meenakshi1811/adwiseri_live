@@ -112,7 +112,7 @@ select.form-control {
   </style>
 
   {{-- Design system: loaded after the legacy styles so its tokens and component rules win. --}}
-  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-theme.css') }}?v=20261208a">
+  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-theme.css') }}?v=20261209a">
   <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-site.css') }}?v=20261207d">
 
   @stack('css')

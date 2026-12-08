@@ -552,15 +552,15 @@ button.dt-button:hover { border-color: rgba(105, 94, 238, .45) !important; color
 
 /* Top bar logo: a tightly cropped white logo (no empty margins inside the image), so its visible
    centre is its real centre. Centred vertically in the bar; on desktop app-topbar-logo.js also
-   lines it up with the centre of the sidebar menu box below. */
+   lines it up with the left edge of the sidebar menu panel below. */
 .navbar.app-topbar .navbar-brand { display: flex; align-items: center; align-self: center; padding: 0; line-height: 0; }
 .navbar.app-topbar .navbar-brand img.app-logo { display: block; height: 33px; width: auto !important; max-width: none !important; }
-/* Desktop: the logo starts centred over the module menu (menu column = 1/6 of the 12px-padded page;
-   logo about 134px wide), so it is placed even before app-topbar-logo.js measures and fine-tunes it. */
+/* Desktop: the logo starts on the page's left gutter, the line the module menu panel starts on, so it
+   is in place even before app-topbar-logo.js measures the panel and fine-tunes it. */
 @media (min-width: 992px) {
   /* The bar's own 30px side padding is dropped, so its content lines up with the page's 12px gutter. */
   .navbar.app-topbar { padding-left: 0 !important; padding-right: 0 !important; }
-  .navbar.app-topbar .navbar-brand { margin-left: max(0px, calc((100vw - 24px) / 12 - 73px)); }
+  .navbar.app-topbar .navbar-brand { margin-left: 0; }
 }
 
 /* Top bar — deep brand gradient instead of the flat violet fill */

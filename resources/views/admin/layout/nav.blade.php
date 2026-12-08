@@ -73,7 +73,7 @@
     </div>
   </nav>
   <!---Navbar END-->
-<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261204a" defer></script>
+<script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261209a" defer></script>
 <script src="{{ asset('web_assets/js/app-sidebar-fit.js') }}?v=20261202a" defer></script>
 <script src="{{ asset('web_assets/js/tab-add.js') }}?v=20261207a" defer></script>
   <div class="container-fluid dashboard-box mt-3 mb-3">
