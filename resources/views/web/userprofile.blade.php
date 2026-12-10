@@ -103,8 +103,10 @@
                         </button>
                     </div>
                     <div class="profile-media">
-                        @if ($user->profile_img != '')
-                            <img class="profile-photo" src="{{ asset('web_assets/users/user' . $user->id . '/' . $user->profile_img) }}" alt="Profile picture">
+                        @php $profilePhotoUrl = \App\Support\UserUpload::url($user, 'profile_img'); @endphp
+                        @if ($profilePhotoUrl)
+                            <img class="profile-photo" src="{{ $profilePhotoUrl }}" alt="Profile picture"
+                                onerror="this.onerror=null;this.src='{{ asset('web_assets/images/profile.jpg') }}';">
                         @else
                             <img class="profile-photo" src="{{ asset('web_assets/images/profile.jpg') }}" alt="Profile picture">
                         @endif
@@ -121,8 +123,10 @@
                             </button>
                         </div>
                         <div class="profile-media">
-                            @if ($user->organization_logo != '')
-                                <img class="profile-logo-img" src="{{ asset('web_assets/users/user' . $user->id . '/' . $user->organization_logo) }}" alt="Organization logo">
+                            @php $orgLogoUrl = \App\Support\UserUpload::url($user, 'organization_logo'); @endphp
+                            @if ($orgLogoUrl)
+                                <img class="profile-logo-img" src="{{ $orgLogoUrl }}" alt="Organization logo"
+                                    onerror="this.onerror=null;this.src='{{ asset('web_assets/images/default_logo.png') }}';">
                             @else
                                 <img class="profile-logo-img" src="{{ asset('web_assets/images/default_logo.png') }}" alt="Default logo">
                             @endif

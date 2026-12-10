@@ -61,11 +61,9 @@
           @if(isset($user))
           @include('partials.topbar_notifications')
           <a href="{{ route('admin_profile') }}" class="btn btn-outline-success login-btn" title="{{ $user->name }}" aria-label="My profile: {{ $user->name }}">@include('partials.topbar_user_avatar') <span class="topbar-btn-label">{{ $user->name }}</span></a>
-          <a href="{{ route('logout') }}" class="btn btn-outline-success demo-btn" title="Logout" aria-label="Logout"><img src="{{ asset('web_assets/images/logout.png') }}" width="20"
-            height="20" alt=""> <span class="topbar-btn-label">Logout</span></a>
+          <a href="{{ route('logout') }}" class="btn btn-outline-success demo-btn" title="Logout" aria-label="Logout"><i class="fa-solid fa-right-from-bracket topbar-btn-icon" aria-hidden="true"></i> <span class="topbar-btn-label">Logout</span></a>
           @else
-          <a href="{{ route('login') }}" class="btn btn-outline-success login-btn"><img src="{{ asset('web_assets/images/login.png') }}" width="20"
-            height="20" alt=""> Login</a>
+          <a href="{{ route('login') }}" class="btn btn-outline-success login-btn"><i class="fa-solid fa-circle-user topbar-btn-icon" aria-hidden="true"></i> Login</a>
 
           @endif
         </form>

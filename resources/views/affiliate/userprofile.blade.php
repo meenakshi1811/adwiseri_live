@@ -127,9 +127,10 @@
                     </div>
                     <div class="row">
                         <div class="col-lg-7 profilepic-row">
-                            @if ($user->profile_img != '')
-                                <img src="{{ asset('web_assets/users/user' . $user->id . '/' . $user->profile_img) }}" width="200"
-                                    height="200" alt="">
+                            @php $profilePhotoUrl = \App\Support\UserUpload::url($user, 'profile_img'); @endphp
+                            @if ($profilePhotoUrl)
+                                <img src="{{ $profilePhotoUrl }}" width="200" height="200" alt=""
+                                    onerror="this.onerror=null;this.src='{{ asset('web_assets/images/profile.jpg') }}';">
                             @else
                                 <img src="{{ asset('web_assets/images/profile.jpg') }}" width="200" height="200"
                                     alt="">
@@ -149,9 +150,10 @@
                         </div>
                         <div class="row">
                             <div class="col-lg-7 profilepic-row">
-                                @if ($user->organization_logo != '')
-                                    <img src="{{ asset('web_assets/users/user'.$user->id .'/'.$user->organization_logo) }}"
-                                        width="100%" height="auto" alt="">
+                                @php $orgLogoUrl = \App\Support\UserUpload::url($user, 'organization_logo'); @endphp
+                                @if ($orgLogoUrl)
+                                    <img src="{{ $orgLogoUrl }}" width="100%" height="auto" alt=""
+                                        onerror="this.onerror=null;this.src='{{ asset('web_assets/images/Style2_violet.png') }}';">
                                 @else
                                     <img src="{{ asset('web_assets/images/Style2_violet.png') }}?v=20261126" width="100%" height="auto"
                                         alt="">

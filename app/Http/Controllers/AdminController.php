@@ -428,9 +428,7 @@ class AdminController extends Controller
         } elseif (isset($request->profile_image)) {
             if ($request->hasFile('profile_img')) {
                 $file = $request->file('profile_img');
-                $extension = $file->getClientOriginalName();
-                $filename = time() . $extension;
-                $file->move('web_assets/users/user' . $user->id . '/', $filename);
+                $filename = \App\Support\UserUpload::store($file, $user->id);
                 $user->profile_img = $filename;
             }
             $user->save();
@@ -446,9 +444,7 @@ class AdminController extends Controller
         } elseif (isset($request->logo_image)) {
             if ($request->hasFile('organization_logo')) {
                 $file = $request->file('organization_logo');
-                $extension = $file->getClientOriginalName();
-                $filename = time() . $extension;
-                $file->move('web_assets/users/user' . $user->id . '/', $filename);
+                $filename = \App\Support\UserUpload::store($file, $user->id);
                 $user->organization_logo = $filename;
             }
             $user->save();

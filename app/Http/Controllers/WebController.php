@@ -2010,9 +2010,7 @@ class WebController extends Controller
             } elseif (isset($request->profile_image)) {
                 if ($request->hasFile('profile_img')) {
                     $file = $request->file('profile_img');
-                    $extension = $file->getClientOriginalName();
-                    $filename = time() . $extension;
-                    $file->move('web_assets/users/user' . $user_update->id . '/', $filename);
+                    $filename = \App\Support\UserUpload::store($file, $user_update->id);
                     $user_update->profile_img = $filename;
                 }
                 $user_update->save();
@@ -2033,9 +2031,7 @@ class WebController extends Controller
             } elseif (isset($request->logo_image)) {
                 if ($request->hasFile('organization_logo')) {
                     $file = $request->file('organization_logo');
-                    $extension = $file->getClientOriginalName();
-                    $filename = time() . $extension;
-                    $file->move('web_assets/users/user' . $user_update->id . '/', $filename);
+                    $filename = \App\Support\UserUpload::store($file, $user_update->id);
                     $user_update->organization_logo = $filename;
                 }
                 $user_update->save();
@@ -2147,9 +2143,7 @@ class WebController extends Controller
             } elseif (isset($request->profile_image)) {
                 if ($request->hasFile('profile_img')) {
                     $file = $request->file('profile_img');
-                    $extension = $file->getClientOriginalName();
-                    $filename = time() . $extension;
-                    $file->move('web_assets/users/user' . $affiliateUser->id . '/', $filename);
+                    $filename = \App\Support\UserUpload::store($file, $affiliateUser->id);
                     $affiliateUser->profile_img = $filename;
                 }
                 $affiliateUser->save();
@@ -2170,9 +2164,7 @@ class WebController extends Controller
             } elseif (isset($request->logo_image)) {
                 if ($request->hasFile('organization_logo')) {
                     $file = $request->file('organization_logo');
-                    $extension = $file->getClientOriginalName();
-                    $filename = time() . $extension;
-                    $file->move('web_assets/users/user' . $affiliateUser->id . '/', $filename);
+                    $filename = \App\Support\UserUpload::store($file, $affiliateUser->id);
                     $affiliateUser->organization_logo = $filename;
                 }
                 $affiliateUser->save();
@@ -2276,9 +2268,7 @@ class WebController extends Controller
         if ($isStaffImageUpdate) {
             if ($request->hasFile('profile_img')) {
                 $file = $request->file('profile_img');
-                $extension = $file->getClientOriginalName();
-                $filename = time() . $extension;
-                $file->move('web_assets/users/user' . $siteuser_update->id . '/', $filename);
+                $filename = \App\Support\UserUpload::store($file, $siteuser_update->id);
                 $siteuser_update->profile_img = $filename;
             }
             $siteuser_update->save();

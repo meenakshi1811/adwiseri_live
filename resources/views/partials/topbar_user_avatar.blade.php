@@ -1,8 +1,10 @@
 {{-- The signed-in user's profile picture on the top bar's profile button (subscriber, staff, admin,
-     affiliate); the generic person icon when they have not uploaded one, or if the file is missing. --}}
-@if (!empty($user->profile_img))
-    <img class="topbar-avatar" src="{{ asset('web_assets/users/user' . $user->id . '/' . $user->profile_img) }}" width="26" height="26" alt=""
-        onerror="this.onerror=null;this.className='';this.width=20;this.height=20;this.src='{{ asset('web_assets/images/login.png') }}';">
+     affiliate). Without a picture, or when its file is missing on the server, a person icon in the
+     button's text colour is shown (the old white login.png vanished on the white button). --}}
+@php $topbarAvatarUrl = \App\Support\UserUpload::url($user ?? null, 'profile_img'); @endphp
+@if ($topbarAvatarUrl)
+    <img class="topbar-avatar" src="{{ $topbarAvatarUrl }}" width="26" height="26" alt=""
+        onerror="this.onerror=null;var i=document.createElement('i');i.className='fa-solid fa-circle-user topbar-btn-icon';i.setAttribute('aria-hidden','true');this.replaceWith(i);">
 @else
-    <img src="{{ asset('web_assets/images/login.png') }}" width="20" height="20" alt="">
+    <i class="fa-solid fa-circle-user topbar-btn-icon" aria-hidden="true"></i>
 @endif

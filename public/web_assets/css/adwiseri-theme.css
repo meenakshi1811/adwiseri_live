@@ -1347,3 +1347,7 @@ form.details-box > input[type="submit"] {
 .tab-anchor > .tab-add:focus-visible,
 .comm-nav-tab > .tab-add:hover,
 .comm-nav-tab > .tab-add:focus-visible { transform: translateY(-50%) scale(1.15); }
+
+/* Top bar profile / logout buttons: icon glyphs in the button's text colour (the old white PNG icons
+   disappeared on the white buttons, leaving blank squares when the labels hide on narrow screens). */
+.navbar.app-topbar .topbar-btn-icon { font-size: 18px; line-height: 1; color: inherit; flex: 0 0 auto; }

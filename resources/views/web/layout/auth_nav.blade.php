@@ -89,8 +89,9 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
           @if(isset($user))
           @if($user->user_type !== 'admin' && (!empty($user->organization) || !empty($user->organization_logo)))
           <span class="app-topbar-org" title="{{ $user->organization }}">
-            @if(!empty($user->organization_logo))
-            <img src="{{ asset('web_assets/users/user'.$user->id.'/'.$user->organization_logo) }}" alt="">
+            @php $topbarOrgLogoUrl = \App\Support\UserUpload::url($user, 'organization_logo'); @endphp
+            @if($topbarOrgLogoUrl)
+            <img src="{{ $topbarOrgLogoUrl }}" alt="" onerror="this.remove();">
             @endif
             @if(!empty($user->organization))
             <span class="app-topbar-org-name">{{ $user->organization }}</span>
@@ -99,11 +100,9 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
           @endif
           @include('partials.topbar_notifications')
           <a href="{{ route('userprofile') }}" class="btn btn-outline-success login-btn" title="{{ $user->name }}" aria-label="My profile: {{ $user->name }}">@include('partials.topbar_user_avatar') <span class="topbar-btn-label">{{ $user->name }}</span></a>
-          <a href="{{ route('logout') }}" class="btn btn-outline-success demo-btn" title="Logout" aria-label="Logout"><img src="{{ asset('web_assets/images/logout.png') }}" width="20"
-            height="20" alt=""> <span class="topbar-btn-label">Logout</span></a>
+          <a href="{{ route('logout') }}" class="btn btn-outline-success demo-btn" title="Logout" aria-label="Logout"><i class="fa-solid fa-right-from-bracket topbar-btn-icon" aria-hidden="true"></i> <span class="topbar-btn-label">Logout</span></a>
           @else
-          <a href="{{ route('login') }}" class="btn btn-outline-success login-btn"><img src="{{ asset('web_assets/images/login.png') }}" width="20"
-            height="20" alt=""> Login</a>
+          <a href="{{ route('login') }}" class="btn btn-outline-success login-btn"><i class="fa-solid fa-circle-user topbar-btn-icon" aria-hidden="true"></i> Login</a>
             <a href="{{ route('user_register') }}" class="btn btn-outline-success demo-btn">Get a Demo</a>
           @endif
         </form>
