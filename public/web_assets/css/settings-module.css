@@ -27,6 +27,29 @@
     font-weight: 550;
 }
 
+/* Section titles nested one level deeper than the rules above reach get the same brand blue:
+   Appointments (Scheduler / Records, each in its own column), the card headings inside the
+   Countries & Categories, Dashboard and Enquiry Form tabs, and the Notifications intro box. */
+.settings-module #settingsTabContent .appointment-split > [class*="col-"] > .row > p {
+    text-align: center !important;
+    width: 100%;
+    font-size: 18px;
+    font-weight: 550;
+    color: var(--adwiseri-primary, #695EEE) !important;
+}
+/* A tab's one-line explanation follows its centred title: the muted line just under the title
+   (or inside the title row) is centred too. Busier tabs with their own intro box keep theirs. */
+.settings-module #settingsTabContent .tab-pane > .row > p + small.text-muted,
+.settings-module #settingsTabContent .tab-pane > .row:has(> p) + p.text-muted {
+    display: block;
+    width: 100%;
+    text-align: center !important;
+}
+.settings-module #settingsTabContent .cc-picker-header h6,
+.settings-module #settingsTabContent .adw-notif-prefs-hero h5 {
+    color: var(--adwiseri-primary, #695EEE) !important;
+}
+
 /* Settings tab strip — round-cut tabs with gap (matches system nav-tabs) */
 .settings-module #settingsTab.nav-tabs {
     position: relative;

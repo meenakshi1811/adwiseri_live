@@ -126,7 +126,9 @@
 </style>
 
 <script>
-    (function () {
+    // Runs once the page has loaded: this tab is included above the page's jQuery script, so starting
+    // straight away failed ("$ is not defined"), leaving the list empty and the Save button doing nothing.
+    function initApplicationStatusSettings() {
         const systemDefaultStatuses = @json($appStatusSystemDefault);
         const systemDefaultEndDateRequired = @json($appStatusPayload['system_default_end_date_required'] ?? \App\Support\ApplicationStatuses::END_DATE_REQUIRED);
         const initialPayload = @json($appStatusPayload);
@@ -197,6 +199,7 @@
             $list.empty();
 
             statuses.forEach(function (status) {
+                // trim(): jQuery reads a string as HTML only when it starts with "<" (a leading line break made it a selector).
                 const item = $(`
                     <li class="list-group-item app-status-item" draggable="true" data-status="${$('<div>').text(status).html()}">
                         <span class="app-status-handle" title="Drag to reorder"><i class="fa fa-grip-vertical"></i></span>
@@ -211,7 +214,7 @@
                             <button type="button" class="btn btn-sm btn-outline-danger app-status-remove" title="Remove"><i class="fa fa-trash"></i></button>
                         </div>
                     </li>
-                `);
+                `.trim());
 
                 item.find('.app-status-name').text(status);
                 item.find('.app-status-end-date').prop('checked', endDateRequired.has(status));
@@ -384,5 +387,11 @@
 
         bindDragAndDrop();
         renderList();
-    })();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApplicationStatusSettings);
+    } else {
+        initApplicationStatusSettings();
+    }
 </script>

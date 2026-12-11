@@ -70,16 +70,52 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
   #message_form .select2-container {
     width: 100% !important;
   }
+  /* Send To looks like a normal one-line dropdown (same height and arrow as .form-select). Several
+     recipients can still be picked: their names show as one comma-separated line (ellipsis when
+     long) instead of chips that make the box grow; while the list is open the line is a search box. */
   #message_form .select2-container--default .select2-selection--multiple {
     border: 1px solid #ced4da;
     border-radius: 0.375rem;
+    height: 38px;
     min-height: 38px;
-    max-height: 110px;
-    overflow-y: auto;
-    padding: 4px 28px 4px 8px;
-    background-color: #fff;
+    overflow: hidden;
+    padding: 0 3.6rem 0 0.75rem;
+    display: flex;
+    align-items: center;
+    background: #fff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") no-repeat right 0.75rem center / 16px 12px;
     position: relative;
+    cursor: pointer;
   }
+  #message_form .select2-selection--multiple .select2-selection__choice { display: none !important; }
+  #message_form .select2-selection--multiple .select2-search--inline {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  #message_form .select2-container--default .select2-selection--multiple .select2-search--inline .select2-search__field {
+    width: 100% !important;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    line-height: 24px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    resize: none;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  #message_form .msg-recipients-summary {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.95rem;
+    color: #212529;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: none;
+  }
+  /* Closed with names chosen: show the summary line. Open, or nothing chosen: show the search / placeholder. */
+  #message_form .select2-container.msg-has-recipients:not(.select2-container--open) .msg-recipients-summary { display: block; }
+  #message_form .select2-container.msg-has-recipients:not(.select2-container--open) .select2-search--inline { display: none; }
   #message_form .select2-container--default.select2-container--focus .select2-selection--multiple,
   #message_form .form-select:focus,
   #message_form .form-control:focus {
@@ -88,17 +124,16 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
     box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
   }
   #message_form .select2-container--default .select2-selection--multiple .select2-selection__rendered {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 0;
-    max-height: 100px;
-    overflow-y: auto;
+    display: contents;
   }
   #message_form .select2-container--default .select2-selection--multiple .select2-selection__clear {
     position: absolute;
-    right: 8px;
-    top: 6px;
+    right: 2.3rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: 0;
+    color: #6c757d;
     margin: 0;
     z-index: 2;
     font-size: 1rem;
@@ -144,10 +179,6 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  #message_form .select2-container--default .select2-search--inline .select2-search__field {
-    margin-top: 3px;
-    height: 24px;
   }
   #message_form .select2-dropdown {
     border: 1px solid #ced4da;
@@ -307,8 +338,30 @@ $(document).ready(function () {
         }
     });
 
-    $recipients.on('change', syncStaffLock);
+    // One-line summary of the chosen recipients ("Asha, Ravi, Meera"), shown while the list is closed.
+    const $summary = $('<span class="msg-recipients-summary" aria-hidden="true"></span>');
+    function renderSummary() {
+        const $container = $recipients.next('.select2-container');
+        const $selection = $container.find('.select2-selection--multiple');
+        if (!$selection.find('.msg-recipients-summary').length) {
+            $selection.prepend($summary);
+        }
+        const names = [];
+        $recipients.find('option:selected').each(function () {
+            if ($(this).val() !== allOptionValue) {
+                names.push($.trim($(this).text()));
+            }
+        });
+        $summary.text(names.join(', ')).attr('title', names.join(', '));
+        $container.toggleClass('msg-has-recipients', names.length > 0);
+    }
+
+    $recipients.on('change', function () {
+        syncStaffLock();
+        renderSummary();
+    });
     syncStaffLock();
+    renderSummary();
 
     $('#message_form').on('submit', function (e) {
         let selected = $recipients.val() || [];

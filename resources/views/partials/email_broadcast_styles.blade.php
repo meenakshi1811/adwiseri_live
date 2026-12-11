@@ -469,9 +469,132 @@
         display: block;
     }
 
+    /* Compose card on top, Recent Broadcasts filling the space underneath. */
+    .eb-main-col {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .eb-card.eb-card-auto {
+        height: auto;
+    }
+
+    .eb-card.eb-recent-card {
+        height: auto;
+        flex: 1 1 auto;
+    }
+
+    /* All selection fields on one line, so the email body shows without scrolling. */
+    .eb-select-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0.75rem 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .eb-select-row > .eb-form-group {
+        flex: 1 1 0;
+        min-width: 140px;
+        margin-bottom: 0;
+    }
+
+    .eb-select-row > .eb-type-group {
+        flex: 0 0 auto;
+    }
+
+    .eb-select-row .eb-type-toggle {
+        width: auto;
+        max-width: none;
+    }
+
+    .eb-select-row .eb-type-btn {
+        padding: 0.55rem 0.65rem;
+        white-space: nowrap;
+    }
+
+    .eb-select-row .eb-form-label {
+        white-space: nowrap;
+    }
+
+    /* Narrow fields: the list still opens wide enough to read names. */
+    .eb-select-row .eb-recipient-panel {
+        min-width: 280px;
+    }
+
+    .eb-select-row .eb-recipient-trigger-text {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .eb-select-row .eb-recipient-trigger > span:last-child {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .eb-label-info {
+        color: #94a3b8;
+        font-size: 0.75rem;
+        margin-left: 3px;
+        cursor: help;
+    }
+
+    .eb-card-header .eb-recent-note {
+        margin-left: auto;
+        font-size: 0.8rem;
+        font-weight: 500;
+        opacity: 0.85;
+    }
+
+    .eb-recent-table {
+        font-size: 0.84rem;
+    }
+
+    .eb-recent-table thead th {
+        background: #f8f9fc;
+        color: #475569;
+        font-weight: 700;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        padding: 0.6rem 0.75rem;
+        border-bottom: 1px solid #e8eaf3;
+    }
+
+    .eb-recent-table tbody td {
+        padding: 0.55rem 0.75rem;
+        color: #334155;
+        vertical-align: middle;
+        border-color: #f1f5f9;
+    }
+
+    .eb-recent-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .eb-recent-table .eb-recent-name {
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 600;
+    }
+
     @media (max-width: 575px) {
         .eb-type-toggle {
             max-width: 100%;
+        }
+
+        .eb-select-row > .eb-form-group,
+        .eb-select-row > .eb-type-group {
+            flex: 1 1 100%;
+        }
+
+        .eb-select-row .eb-form-label {
+            white-space: normal;
         }
     }
 </style>

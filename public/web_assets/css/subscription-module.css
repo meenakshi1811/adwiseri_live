@@ -7,8 +7,9 @@
     justify-content: center !important;
     text-align: center;
     gap: 0.75rem;
-    padding-left: 30px !important;
-    padding-right: 30px !important;
+    /* No side padding: the title's separator line runs the full width, as on the other modules. */
+    padding-left: 0 !important;
+    padding-right: 0 !important;
 }
 
 .subscription-module .subscription-module-header .subscription-module-title-wrap {
@@ -35,6 +36,27 @@
 
 .subscription-module .profile-detail {
     justify-content: center;
+}
+
+/* Information-only page: the details panel is about half the page wide, centred, not full width. */
+.subscription-module .profile-detail > .profile-data {
+    flex: 0 0 auto;
+    width: 50%;
+    min-width: min(560px, 100%);
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.subscription-module .profile-detail > .profile-data .det-row {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+
+@media (max-width: 991.98px) {
+    .subscription-module .profile-detail > .profile-data {
+        width: 100%;
+        min-width: 0;
+    }
 }
 
 .subscription-module .det-row {

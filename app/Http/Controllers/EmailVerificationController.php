@@ -24,7 +24,12 @@ class EmailVerificationController extends Controller
                 'ok' => true,
                 'message' => 'A code was sent a moment ago. You can request a new one in ' . $wait . ' seconds.',
             ]),
-            default => response()->json(['ok' => false, 'message' => 'We could not send the code just now. Please try again in a few minutes.'], 503),
+            // Nothing is held back after a failure (no cooldown is set), so the user can retry at once.
+            default => response()->json([
+                'ok' => false,
+                'retry' => true,
+                'message' => 'We could not send the code to ' . $request->user()->email . '. Please press Try Again.',
+            ], 503),
         };
     }
 

@@ -1,7 +1,7 @@
 @extends('admin.layout.main')
 
 @push('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261208a">
+<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261211b">
 @endpush
 
 <style>
@@ -864,7 +864,7 @@
                 <div class="tab-pane fade" id="reports" role="tabpanel" aria-labelledby="reports-tab">
                     <div class="row p-1 m-0">
                         <p class="m-0 p-1" style="font-size:18px;font-weight:550;">Reports Settings</p>
-                        <small class="text-muted px-2">A single PDF will be generated for the selected modules and sent on the selected frequency.</small>
+                        <small class="text-muted d-block w-100 text-center px-2">A single PDF will be generated for the selected modules and sent on the selected frequency.</small>
                     </div>
 
                     <form id="reports-settings-form">

@@ -1294,7 +1294,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
     <script>
     window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
     </script>
-    <script src="{{ asset('web_assets/js/analytics-client-visa-charts.js') }}?v=20261021a"></script>
+    <script src="{{ asset('web_assets/js/analytics-client-visa-charts.js') }}?v=20261211a"></script>
 
     <script>
         function onChangeSub() {

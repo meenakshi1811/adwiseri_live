@@ -3106,17 +3106,24 @@ class WebController extends Controller
             return response()->json([]);
         }
 
+        // Status changes are saved in UTC; show date and time (dd/mm/yyyy hh:mm:ss) in the viewer's timezone
+        // (or their consultancy's when they have none set).
+        $displayTz = $this->applicationTrackingTimezone($user, $application);
+
         $timeline = ApplicationStatusTrack::where('application_id', $application->id)
             ->orderBy('created_at')
             ->get()
-            ->map(function ($track, $idx) {
-                $changedAt = $track->changed_at ? Carbon::parse($track->changed_at) : ($track->created_at ? $track->created_at->copy() : null);
+            ->map(function ($track, $idx) use ($displayTz) {
+                $changedAt = $track->changed_at
+                    ? Carbon::parse($track->changed_at, config('app.timezone'))
+                    : ($track->created_at ? $track->created_at->copy() : null);
+                $shown = $changedAt ? $changedAt->setTimezone($displayTz)->format('d/m/Y H:i:s') : '--';
 
                 return [
                     'index' => $idx + 1,
                     'status' => $track->status,
-                    'start_date' => $changedAt ? $changedAt->format('d/m/Y') : '--',
-                    'end_date' => $changedAt ? $changedAt->format('d/m/Y') : '--',
+                    'start_date' => $shown,
+                    'end_date' => $shown,
                     'user' => $track->updated_by_name ?: '--',
                 ];
             })
@@ -3137,6 +3144,19 @@ class WebController extends Controller
         }
 
         return response()->json($timeline);
+    }
+
+    private function applicationTrackingTimezone($user, $application): string
+    {
+        $owner = $application->subscriber_id ? User::find($application->subscriber_id) : null;
+        foreach ([$user->timezone ?? null, $owner->timezone ?? null] as $tz) {
+            $tz = trim((string) $tz);
+            if ($tz !== '' && in_array($tz, \DateTimeZone::listIdentifiers(), true)) {
+                return $tz;
+            }
+        }
+
+        return config('app.timezone', 'UTC');
     }
 
     private function formatApplicationTrackingDate($value): string
@@ -5969,11 +5989,12 @@ class WebController extends Controller
             } else {
                 echo 'Success';
             }
-            if ($user->type_user == 'Affiliate') {
-                return redirect()->route('ask_support')->with('success', 'Your support request was sent successfully.');
-            } else {
+            // Back to the support page the ticket was raised from: affiliates (signed in on the affiliate
+            // portal, see affiliatePortalUser()) to their own page, everyone else to the main one.
+            if (strtolower((string) $user->type_user) === 'affiliate') {
                 return redirect()->route('ask_support_affiliate')->with('success', 'Your support request was sent successfully.');
             }
+            return redirect()->route('ask_support')->with('success', 'Your support request was sent successfully.');
         } else {
             return redirect()->route('login');
         }
@@ -6408,8 +6429,10 @@ class WebController extends Controller
         $marketingUsage = app(EmailBroadcastService::class)->marketingUsageToday((int) $subscriber->id);
         // Ready-made New Visa Category, Promotions and Anniversary Offer emails to start from.
         $broadcastTemplates = app(\App\Services\EmailTemplateService::class)->broadcastTemplatesFor($subscriber);
+        // The last 10 EB Log entries, shown under the compose form.
+        $recentBroadcasts = app(\App\Services\EmailBroadcastLogService::class)->getSubscriberLogs((int) $subscriber->id, 10);
 
-        return view('web.email_broadcast', compact('user', 'page', 'staffMembers', 'clients', 'associates', 'subscriber', 'subscriberFooter', 'broadcastLimits', 'broadcastUsage', 'marketingUsage', 'broadcastTemplates'));
+        return view('web.email_broadcast', compact('user', 'page', 'staffMembers', 'clients', 'associates', 'subscriber', 'subscriberFooter', 'broadcastLimits', 'broadcastUsage', 'marketingUsage', 'broadcastTemplates', 'recentBroadcasts'));
     }
 
     /**
@@ -6853,16 +6876,6 @@ class WebController extends Controller
                     ->orderBy('created_at', 'desc')
                     ->get();
             }
-            $userApplicationFilters = TableFilterCountService::countBy(
-                $assignments,
-                function ($assignment) {
-                    $assignedUser = $assignment->user;
-
-                    return $assignedUser
-                        ? $assignedUser->name
-                        : trim((string) ($assignment->user_name ?: ('User #' . $assignment->user_id)));
-                }
-            );
             $clients = Clients::where('subscriber_id', '=', $subscriber->id)
                 ->whereHas('applications', function ($query) {
                     $query->whereNull('assign_to');
@@ -6873,6 +6886,61 @@ class WebController extends Controller
                 ->where('added_by', '=', $subscriber->id)
                 ->orderBy('name')
                 ->get();
+
+            // One row per application: an application given to several users is one assignment, with
+            // "Assigned To" listing them (or "All" when every advisor has it), like messages to many users.
+            $advisorIds = $siteusers->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $filterCounts = [];
+            $assignmentRows = $assignments->groupBy('application_id')->map(function ($group) use ($advisorIds, &$filterCounts) {
+                $people = $group->map(function ($assignment) {
+                    $name = optional($assignment->user)->name
+                        ?: trim((string) ($assignment->user_name ?: ('User #' . $assignment->user_id)));
+                    return ['id' => (int) $assignment->user_id, 'name' => $name];
+                })->unique('id')->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
+
+                $ids = $people->pluck('id')->all();
+                $isAll = count($advisorIds) > 1 && empty(array_diff($advisorIds, $ids));
+                foreach ($people as $person) {
+                    $filterCounts[$person['name']] = ($filterCounts[$person['name']] ?? 0) + 1;
+                }
+
+                $first = $group->sortBy('created_at')->first();
+                $assignedOn = $group->min('created_at');
+                // Changed later = a row edited after it was saved, or a user added over a minute after the
+                // first (the users ticked together are saved a second or so apart, which is not an update).
+                $firstTime = strtotime($assignedOn);
+                $updatedOn = $group->map(function ($a) use ($firstTime) {
+                    $created = strtotime($a->created_at);
+                    $updated = $a->updated_at ? strtotime($a->updated_at) : $created;
+                    $times = [];
+                    if ($updated > $created) {
+                        $times[] = $updated;
+                    }
+                    if ($created - $firstTime > 60) {
+                        $times[] = $created;
+                    }
+                    return $times ? max($times) : null;
+                })->filter()->max();
+                $updatedOn = $updatedOn ? date('Y-m-d H:i:s', $updatedOn) : null;
+
+                return (object) [
+                    'assignment' => $group->sortByDesc('created_at')->first(),
+                    'client' => $first->client,
+                    'client_id' => $first->client_id,
+                    'application' => $first->application,
+                    'application_id' => $first->application_id,
+                    'assigned_to' => $isAll
+                        ? 'All'
+                        : $people->map(fn ($p) => $p['name'] . ' (' . $p['id'] . ')')->implode(', '),
+                    'assigned_to_full' => $people->map(fn ($p) => $p['name'] . ' (' . $p['id'] . ')')->implode(', '),
+                    'user_count' => $people->count(),
+                    'filter_keys' => $people->map(fn ($p) => TableFilterCountService::keyFor($p['name']))->unique()->implode('|'),
+                    'assigned_on' => $assignedOn,
+                    'updated_on' => $updatedOn,
+                ];
+            })->sortByDesc(fn ($row) => $row->assignment->created_at)->values();
+            $userApplicationFilters = TableFilterCountService::toFilterItems($filterCounts);
+
             $visibility = app(ApplicationVisibilityService::class);
             $applications = $visibility->queryForUser($user, $subscriber)->get();
             $unassignedApplicationsCount = $visibility->hasSubscriberLevelApplicationsAccess($user)
@@ -6883,7 +6951,7 @@ class WebController extends Controller
                     ->count()
                 : 0;
             $page = "applications";
-            return view('web.user_applications', compact('roles', 'assignments', 'user', 'page', 'clients', 'siteusers', 'applications', 'unassignedApplicationsCount', 'userApplicationFilters'));
+            return view('web.user_applications', compact('roles', 'assignments', 'assignmentRows', 'user', 'page', 'clients', 'siteusers', 'applications', 'unassignedApplicationsCount', 'userApplicationFilters'));
         } else {
             return redirect()->route('login');
         }

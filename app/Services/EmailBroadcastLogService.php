@@ -25,7 +25,8 @@ class EmailBroadcastLogService
         'group:hr_accountant' => 'HR / Accountant',
     ];
 
-    public function getSubscriberLogs(int $subscriberId): Collection
+    /** Newest first; pass $limit for just the latest few (e.g. the Recent Broadcasts table). */
+    public function getSubscriberLogs(int $subscriberId, ?int $limit = null): Collection
     {
         if ($subscriberId <= 0) {
             return collect();
@@ -34,6 +35,7 @@ class EmailBroadcastLogService
         return Email_broadcasts::query()
             ->where('subscriber_id', $subscriberId)
             ->orderByDesc('created_at')
+            ->when($limit, fn ($query) => $query->limit($limit))
             ->get()
             ->map(fn (Email_broadcasts $broadcast) => $this->formatLogRow($broadcast));
     }

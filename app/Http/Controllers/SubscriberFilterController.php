@@ -608,6 +608,22 @@ class SubscriberFilterController extends Controller
                 ->select('visa_country', DB::raw('COUNT(DISTINCT client_id) as total_clients')) // Count distinct clients per visa_country
                 ->get();
             return response()->json(['data' => $clientByVisaCountry]);
+        } elseif (request()->type == "byClientsPerApplicationType") {
+            // Clients By Application Type: how many clients chose each visa / application category.
+            // A client counts once per type, however many applications of that type they have.
+            $query = Applications::query();
+            if ($scopeToConsultancy || !empty(request()->subid)) {
+                $query->where('subscriber_id', request()->subid);
+            }
+            $clientsPerApplicationType = $query->whereBetween('created_at', [$startDate, $endDate])
+                ->whereNotNull('client_id')
+                ->whereNotNull('application_name')->where('application_name', '!=', '')
+                ->groupBy('application_name')
+                ->select('application_name', DB::raw('COUNT(DISTINCT client_id) as total_clients'))
+                ->orderByDesc('total_clients')
+                ->get();
+
+            return response()->json(['data' => $clientsPerApplicationType]);
         } elseif (request()->type === 'clientVisaChartFilterAvailability') {
             $subscriberId = $user->user_type === 'admin'
                 ? (int) request()->subid

@@ -46,38 +46,56 @@
                         </tr>
                         </thead>
                         <tbody>
-                        @foreach($assignments as $key=>$assign)
+                        {{-- One row per application: an application given to several users lists them all in "Assigned To". --}}
+                        @php
+                            $assignmentGroups = $assignments->groupBy(fn ($a) => ($a->client_id ?? '') . '|' . ($a->application_id ?? $a->id))->values();
+                        @endphp
+                        @foreach($assignmentGroups as $key=>$group)
+                        @php
+                            $assign = $group->sortByDesc('created_at')->first();
+                            $first = $group->sortBy('created_at')->first();
+                            $people = $group->map(fn ($a) => trim((string) $a->user_name) . ' (' . $a->user_id . ')')->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->values();
+                            $assignedOn = $group->min('created_at');
+                            // Changed later = a row edited after saving, or a user added over a minute after the first.
+                            $firstTime = strtotime($assignedOn);
+                            $updatedTs = $group->map(function ($a) use ($firstTime) {
+                                $c = strtotime($a->created_at); $u = $a->updated_at ? strtotime($a->updated_at) : $c; $t = [];
+                                if ($u > $c) { $t[] = $u; }
+                                if ($c - $firstTime > 60) { $t[] = $c; }
+                                return $t ? max($t) : null;
+                            })->filter()->max();
+                            $updatedOn = $updatedTs ? date('Y-m-d H:i:s', $updatedTs) : null;
+                        @endphp
                         <tr>
                         <td class="text-center"> {{ $key+1 }} </td>
                             <td class="text-center">
-                                {{ $assign->subscriber_id ?? '' }} <!-- Replace with actual column name from clients -->
+                                {{ $assign->subscriber_id ?? '' }}
                             </td>
                             <td>
                                 {{ $assign->user_name ? 'Yes' : 'No' }}
                             </td>
                             <td class="text-center">
-                                {{ isset($assign->client_id) ? ($assign->client->name . ' (' . $assign->client_id . ')') : '' }} <!-- Replace 'name' with the actual column name -->
+                                {{ isset($first->client_id) && $first->client ? ($first->client->name . ' (' . $first->client_id . ')') : '' }}
                             </td>
                             <td class="text-center">
-                                {{ $assign->application->application_name ?? '' }} ({{ $assign->application->id }}) <!-- Replace with actual column name for application name -->
+                                {{ $first->application->application_name ?? '' }} ({{ $first->application->id ?? '' }})
                             </td>
                             <td>
-                                {{ $assign->user_name  .' ('. $assign->user_id.')'}}
-                                <!-- {{ $assign->user_name ?? '' }} -->
+                                {{ $people->implode(', ') }}
                             </td>
                             <td>
-                                {{ date("d-m-Y H:i:s", strtotime($assign->created_at)) }}
+                                {{ date("d-m-Y H:i:s", strtotime($assignedOn)) }}
                             </td>
                             <td class="text-center">
-                                @if($assign->updated_at && $assign->created_at && strtotime($assign->updated_at) > strtotime($assign->created_at))
-                                    {{ date('d-m-Y H:i:s', strtotime($assign->updated_at)) }}
+                                @if($updatedOn)
+                                    {{ date('d-m-Y H:i:s', strtotime($updatedOn)) }}
                                 @else
                                     -
                                 @endif
                             </td>
                             <td>
                                 <i class="fa-solid fa-edit btn text-primary p-1 m-0" style="font-size:14px;" onclick="updateassignmentt({{ $assign->id }})"></i>
-                                <i class="fa-solid fa-trash btn p-1 text-danger" style="font-size:14px;" onclick="deleteassignmentt({{ $assign->id }})"></i>
+                                <i class="fa-solid fa-trash btn p-1 text-danger" style="font-size:14px;" onclick="deleteassignmentt({{ $assign->id }}, {{ $people->count() }})"></i>
                             </td>
                         </tr>
                         {{-- <tr> --}}
@@ -113,10 +131,10 @@
 
   </div>
   <script>
-    function deleteassignmentt(id){
+    function deleteassignmentt(id, userCount){
       Swal.fire({
         title: 'Are you sure?',
-        text: "This action cannot be undone.",
+        text: userCount > 1 ? "This removes the application's assignment for all " + userCount + " users. This action cannot be undone." : "This action cannot be undone.",
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#695EEE',
@@ -124,7 +142,7 @@
         confirmButtonText: 'Yes, delete it!'
       }).then((result) => {
         if (result.isConfirmed) {
-          window.location.href = "delete_app_assignment/"+id+"";
+          window.location.href = "delete_app_assignment/"+id+"?all=1";
         }
       })
     }

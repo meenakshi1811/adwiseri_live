@@ -311,17 +311,20 @@ a:hover { color: var(--ds-primary); }
    its box still scrolls inside .table-wrapper. */
 .dataTables_wrapper table.dataTable:not(.dataTables_scroll *) { width: 100% !important; }
 
-/* Icons inside links in table cells (view / edit / delete) are brand purple. style.css paints every
-   link icon in the content area white for its purple link-buttons
-   (.column-client a:not(...):not(...):not(.btn) i), and that rule out-ranked its own table-cell
-   exception, so a link with its background removed showed a white icon on a white cell
-   (e.g. the eye icon in Support > Tickets). */
-.column-client table td a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) i,
-.column-client table td a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) .fa,
-.column-client table td a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) .fas,
-.column-client table td a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) .far,
-.column-client table td a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) .fa-solid,
-.column-client table td a:not(.comm-view-btn):not(.comm-action-btn):not(.btn) .fa-regular {
+/* Links in table cells (Action column view / edit / delete icons, linked numbers or names) are not
+   purple buttons: icons are brand purple, link text keeps the cell colour.
+   style.css paints every link in the content area as a purple button with white text and icons
+   (.column-client a:not(...)...:not(...) and its :hover). Its table-cell exception has lower
+   specificity, so links whose background is removed showed white on a white cell: the Action
+   column looked empty (Invoices, Support > Tickets, ...). Each :not() added to that rule (.tab-add,
+   .page-link, .paginate_button) raised its rank again, so this exception carries an ID-level boost
+   (:not(#adw-no-id), true for every element) and keeps winning however long that list gets. */
+.column-client :is(table td, .action-icon) a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(#adw-no-id),
+.column-client :is(table td, .action-icon) a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(#adw-no-id):hover {
+  color: inherit !important;
+}
+.column-client :is(table td, .action-icon) a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(#adw-no-id) :is(i, .fa, .fas, .far, .fa-solid, .fa-regular),
+.column-client :is(table td, .action-icon) a:not(.comm-view-btn):not(.comm-action-btn):not(.btn):not(#adw-no-id):hover :is(i, .fa, .fas, .far, .fa-solid, .fa-regular) {
   color: var(--adwiseri-primary, #695EEE) !important;
 }
 

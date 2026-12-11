@@ -79,12 +79,12 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         </div>
                     </form>
                 </div>
-                @if(($assignments ?? collect())->count() > 0)
+                @if(($assignmentRows ?? collect())->count() > 0)
                 @include('partials.table_filter_toolbar', [
                     'filterItems' => $userApplicationFilters ?? [],
                     'tableId' => 'clientTable',
                     'toolbarTitle' => 'Users (Staff) By Applications (Assigned)',
-                    'totalCount' => ($assignments ?? collect())->count(),
+                    'totalCount' => ($assignmentRows ?? collect())->count(),
                 ])
                 @endif
                 <div id="assignments" class="table-wrapper">
@@ -101,29 +101,24 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         </tr>
                         </thead>
                         <tbody>
-                        @foreach($assignments as $key=>$assign)
-                        @php
-                            $assignmentFilterKey = \App\Services\TableFilterCountService::keyFor(
-                                optional($assign->user)->name ?: ($assign->user_name ?? ('User #' . $assign->user_id))
-                            );
-                        @endphp
-                        <tr data-filter-value="{{ $assignmentFilterKey }}">
+                        {{-- One row per application; "Assigned To" lists every user it is assigned to ("All" = every advisor). --}}
+                        @foreach($assignmentRows as $key=>$row)
+                        <tr data-filter-value="{{ $row->filter_keys }}">
                         <td class="text-center">{{ $key+1 }} </td>
-                            <td class="text-center">{{ $assign->client ?  $assign->client->name .' ('. $assign->client_id.')' : '' }}</td>
-                            <td class="text-center">{{ $assign->application_id ?  $assign->application->application_name .' ('. $assign->application_id.')' : '' }}</td>
-                            <td class="text-center">{{ $assign->user_name  .' ('. $assign->user_id.')'}}</td>
-                            <td class="text-center">{{ date("d-m-Y H:i:s",strtotime($assign->created_at)) }}</td>
+                            <td class="text-center">{{ $row->client ?  $row->client->name .' ('. $row->client_id.')' : '' }}</td>
+                            <td class="text-center">{{ $row->application ?  $row->application->application_name .' ('. $row->application_id.')' : '' }}</td>
+                            <td class="text-center" @if($row->user_count > 1) title="{{ $row->assigned_to_full }}" @endif>{{ $row->assigned_to }}</td>
+                            <td class="text-center">{{ date("d-m-Y H:i:s",strtotime($row->assigned_on)) }}</td>
                             <td class="text-center">
-                                @if($assign->updated_at && $assign->created_at && strtotime($assign->updated_at) > strtotime($assign->created_at))
-                                    {{ date('d-m-Y H:i:s', strtotime($assign->updated_at)) }}
+                                @if($row->updated_on)
+                                    {{ date('d-m-Y H:i:s', strtotime($row->updated_on)) }}
                                 @else
                                     -
                                 @endif
                             </td>
                             <td class="text-center">
-                                {{-- <a style="background:transparent;border:none;" class="p-0 m-0 text-dark" href="{{ route('application_view', $doc->id)}}"><i class="fa-solid fa-eye btn text-info p-1 m-0"></i></a> --}}
-                                <i class="fa-solid fa-edit btn text-primary p-1 m-0" style="font-size:14px;" @if($application_roles->update_only ==1) onclick="updateassignmentt({{ $assign->id }})" @endif></i>
-                                <i class="fa-solid fa-trash btn p-1 text-danger" style="font-size:14px;" @if($application_roles->delete_only ==1) onclick="deleteassignmentt({{ $assign->id }})" @endif></i>
+                                <i class="fa-solid fa-edit btn text-primary p-1 m-0" style="font-size:14px;" @if($application_roles->update_only ==1) onclick="updateassignmentt({{ $row->assignment->id }})" @endif></i>
+                                <i class="fa-solid fa-trash btn p-1 text-danger" style="font-size:14px;" @if($application_roles->delete_only ==1) onclick="deleteassignmentt({{ $row->assignment->id }}, {{ $row->user_count }})" @endif></i>
                             </td>
                             {{-- <td>
                                 <a class="p-1 text-dark" href=""><i class="fa-solid fa-eye"></i></a>
@@ -146,10 +141,12 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 
   </div>
   <script>
-    function deleteassignmentt(id){
+    function deleteassignmentt(id, userCount){
       Swal.fire({
         title: 'Are you sure?',
-        text: "This action cannot be undone.",
+        text: userCount > 1
+          ? "This removes the application's assignment for all " + userCount + " users. This action cannot be undone."
+          : "This action cannot be undone.",
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#695EEE',
@@ -157,7 +154,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
         confirmButtonText: 'Yes, delete it!'
       }).then((result) => {
         if (result.isConfirmed) {
-          window.location.href = "delete_app_assignment/"+id+"";
+          window.location.href = "delete_app_assignment/"+id+"?all=1";
         }
       })
     }

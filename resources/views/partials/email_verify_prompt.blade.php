@@ -98,6 +98,20 @@
                 return;
             }
             if (!body.ok) {
+                if (body.retry) {
+                    // Sending failed: offer an immediate resend instead of asking the user to come back later.
+                    Swal.fire({
+                        icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' }, title: 'Oops!',
+                        text: body.message || 'We could not send the code.',
+                        showCancelButton: true, confirmButtonText: 'Try Again', cancelButtonText: 'Close',
+                        confirmButtonColor: brand
+                    }).then(function (r) {
+                        if (r.isConfirmed) {
+                            sendCode();
+                        }
+                    });
+                    return;
+                }
                 Swal.fire({ icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' }, title: 'Oops!', text: body.message || 'We could not send the code.', confirmButtonColor: brand });
                 return;
             }

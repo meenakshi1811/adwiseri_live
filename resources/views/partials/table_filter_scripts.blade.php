@@ -11,7 +11,8 @@
     function rowMatchesTableFilters(row, filters) {
         return Object.keys(filters || {}).every(function (attr) {
             var value = filters[attr];
-            return !value || (row.getAttribute(attr) || '') === value;
+            // A row may carry several keys separated by "|" (e.g. an application assigned to several users).
+            return !value || (row.getAttribute(attr) || '').split('|').indexOf(value) !== -1;
         });
     }
 

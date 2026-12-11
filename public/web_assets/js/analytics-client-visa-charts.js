@@ -2,7 +2,9 @@
     'use strict';
 
     var OPTIONAL_CLIENT_VISA_FILTERS = {
+        // "always" charts are listed by the page itself (in their place in the list), not by availability.
         web: [
+            { key: 'by_application_type', always: true, text: 'By Application Type', value: 'ByClientsPerApplicationType', apiType: 'byClientsPerApplicationType', labelField: 'application_name' },
             { key: 'by_university', text: 'By University', value: 'ByClientUniversity', apiType: 'byClientUniversity', labelField: 'institution' },
             { key: 'by_course', text: 'By Course', value: 'ByClientCourse', apiType: 'byClientCourse', labelField: 'course_name' },
             { key: 'by_course_duration', text: 'By Course Duration', value: 'ByClientCourseDuration', apiType: 'byClientCourseDuration', labelField: 'course_duration' },
@@ -11,6 +13,7 @@
             { key: 'by_job_role', text: 'By Job Role', value: 'ByClientJobRole', apiType: 'byClientJobRole', labelField: 'employment_role' },
         ],
         admin: [
+            { key: 'by_application_type', always: true, text: 'By Application Type', value: 'By Client Application Type', apiType: 'byClientsPerApplicationType', labelField: 'application_name' },
             { key: 'by_university', text: 'By University', value: 'By Client University', apiType: 'byClientUniversity', labelField: 'institution' },
             { key: 'by_course', text: 'By Course', value: 'By Client Course', apiType: 'byClientCourse', labelField: 'course_name' },
             { key: 'by_course_duration', text: 'By Course Duration', value: 'By Client Course Duration', apiType: 'byClientCourseDuration', labelField: 'course_duration' },
@@ -36,7 +39,7 @@
         var availability = window.clientVisaChartFilters || {};
 
         definitions.forEach(function (definition) {
-            if (availability[definition.key]) {
+            if (!definition.always && availability[definition.key]) {
                 langArray.push({
                     text: definition.text,
                     value: definition.value,
@@ -87,6 +90,43 @@
             return definition.value === selectedFilter;
         }) || null;
     };
+
+    // "Download Chart" saves the chart on screen as an A4 PDF. onclick (not addEventListener), so
+    // running the chart again doesn't add a second handler.
+    function attachChartPdfDownload(title) {
+        var button = document.getElementById('downloadPdf');
+        if (!button || !window.html2canvas || !window.jspdf) {
+            return;
+        }
+
+        button.onclick = function (event) {
+            event.preventDefault();
+            if (button.getAttribute('data-downloading') === 'true') {
+                return;
+            }
+            button.setAttribute('data-downloading', 'true');
+            button.disabled = true;
+
+            window.html2canvas(document.getElementById('myChart')).then(function (canvas) {
+                var pdfWidth = 595;
+                var pdfHeight = 842;
+                var pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'px', format: [pdfWidth, pdfHeight] });
+                var scale = Math.min(pdfWidth / canvas.width, pdfHeight / canvas.height);
+                var imgWidth = canvas.width * scale;
+                var imgHeight = canvas.height * scale;
+
+                pdf.addImage(canvas.toDataURL('image/png'), 'PNG', (pdfWidth - imgWidth) / 2, 20, imgWidth, imgHeight);
+                pdf.save(title + '.pdf');
+            }).catch(function (error) {
+                console.error('Error generating PDF: ', error);
+            }).finally(function () {
+                setTimeout(function () {
+                    button.removeAttribute('data-downloading');
+                    button.disabled = false;
+                }, 1000);
+            });
+        };
+    }
 
     window.renderClientVisaDetailChart = function (options) {
         var chartStatus = Chart.getChart('myChart');
@@ -177,6 +217,8 @@
                         },
                     },
                 });
+
+                attachChartPdfDownload(options.title);
 
                 if (typeof options.onComplete === 'function') {
                     options.onComplete();

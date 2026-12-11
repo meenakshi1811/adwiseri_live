@@ -3,7 +3,7 @@
     <div class="row p-1 m-0">
         <p class="m-0 p-1" style="font-size:18px;font-weight: 550;">Documents Checklist</p>
     </div>
-    <p class="text-muted px-1 small">
+    <p class="text-muted px-1 small text-center">
         Standard document requirements by country and visa category. Use the builder under <strong>Countries &amp; Categories</strong> to add or edit lists.
     </p>
     <div class="px-1 mt-3">

@@ -23,6 +23,8 @@ class EmailVerificationService
     public const CODE_TTL_MINUTES = 15;
     public const RESEND_COOLDOWN_SECONDS = 60;
     public const MAX_ATTEMPTS = 5;
+    /** Tries at sending the code email before the user is told it failed. */
+    public const SEND_ATTEMPTS = 3;
 
     public const SENT = 'sent';
     public const COOLDOWN = 'cooldown';
@@ -73,10 +75,7 @@ class EmailVerificationService
         $maildata->email = $user->email;
         $maildata->otp = $code;
 
-        try {
-            Mail::to($user->email)->send(new EmailVerification($maildata));
-        } catch (\Throwable $e) {
-            Log::error('Email verification code failed for user ' . $user->id . ': ' . $e->getMessage());
+        if (!$this->deliver($user, $maildata)) {
             return [self::FAILED, 0];
         }
 
@@ -118,6 +117,36 @@ class EmailVerificationService
         Cache::forget($this->key($user, 'cooldown'));
 
         return self::OK;
+    }
+
+    /**
+     * Send the code email. A mail server hiccup (dropped or timed-out SMTP connection) is retried
+     * straight away on a fresh connection, so the user is not told to come back later for a blip.
+     * Every failed try is logged with the mail error, so a lasting problem (login, sender address,
+     * host) can be found in laravel.log.
+     */
+    private function deliver(User $user, \stdClass $maildata): bool
+    {
+        for ($attempt = 1; $attempt <= self::SEND_ATTEMPTS; $attempt++) {
+            try {
+                Mail::to($user->email)->send(new EmailVerification($maildata));
+                return true;
+            } catch (\Throwable $e) {
+                Log::error('Email verification code failed for user ' . $user->id
+                    . ' (try ' . $attempt . ' of ' . self::SEND_ATTEMPTS . '): '
+                    . get_class($e) . ': ' . $e->getMessage());
+                // Drop the possibly broken SMTP connection so the next try opens a new one.
+                try {
+                    app('mail.manager')->purge();
+                } catch (\Throwable $ignored) {
+                }
+                if ($attempt < self::SEND_ATTEMPTS) {
+                    usleep(400000);
+                }
+            }
+        }
+
+        return false;
     }
 
     private function key(User $user, string $what): string

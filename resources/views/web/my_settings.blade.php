@@ -1,7 +1,7 @@
 @extends('web.layout.main')
 
 @push('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261208a">
+<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261211b">
 @endpush
 
 <style>

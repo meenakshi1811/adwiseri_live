@@ -3880,7 +3880,14 @@ class AdminController extends Controller
                     }
                 }
                 $app_id = $assignment->application_id;
-                $assignment->delete();
+                if (request()->boolean('all') && $app_id) {
+                    // The list shows one row per application: deleting it removes every user's assignment.
+                    Application_assignments::where('application_id', $app_id)
+                        ->where('client_id', $assignment->client_id)
+                        ->delete();
+                } else {
+                    $assignment->delete();
+                }
                 $app = Applications::where('application_id', '=', $app_id)->first();
                 if ($app) {
                     // Other advisors may still hold the application; it only becomes unassigned once none do.

@@ -72,16 +72,15 @@ $broadcastErrorMessage = session('broadcast_error');
 
 <div class="col-lg-10 column-client">
     <div class="client-dashboard">
-        <div class="client-btn d-flex justify-content-between align-items-center mb-2">
+        <div class="client-btn d-flex justify-content-between align-items-center mb-4">
             <h3 class="text-primary text-center flex-grow-1 text-center m-0">Email Broadcast</h3>
         </div>
-        <p class="eb-page-subtitle text-center mb-3">Send bulk emails to your staff, clients, associates or potential clients. The footer shows your organisation address, website, and email.</p>
 
         @include('partials.communication_tabs', ['activeTab' => 'email_broadcast'])
 
         <div class="row g-4">
-            <div class="col-lg-8">
-                <div class="eb-card">
+            <div class="col-lg-8 eb-main-col">
+                <div class="eb-card eb-card-auto">
                     <div class="eb-card-header">
                         <i class="fa-solid fa-envelope-open-text"></i>
                         Compose Broadcast
@@ -113,8 +112,11 @@ $broadcastErrorMessage = session('broadcast_error');
                             <input type="hidden" name="local_time" class="localtime" />
                             <input type="hidden" id="communicate_type" name="communicate_type" value="{{ $defaultType }}" />
 
-                            <div class="eb-form-group">
-                                <label class="eb-form-label">Communicate Type <span class="required">*</span></label>
+                            {{-- Every selection field on one line, so the email body shows without scrolling. --}}
+                            <div class="eb-select-row">
+                            <div class="eb-form-group eb-type-group">
+                                <label class="eb-form-label">Communicate Type <span class="required">*</span>
+                                    <i class="fa-solid fa-circle-info eb-label-info" title="Internal sends to staff. External sends to clients, associates or potential clients." aria-hidden="true"></i></label>
                                 <div class="eb-type-toggle" role="group" aria-label="Communicate type">
                                     <button type="button" class="eb-type-btn {{ $defaultType === 'internal' ? 'active' : '' }}" data-type="internal" @if(!$canSend) disabled @endif>
                                         <i class="fa-solid fa-users"></i> Internal
@@ -123,7 +125,6 @@ $broadcastErrorMessage = session('broadcast_error');
                                         <i class="fa-solid fa-user-group"></i> External
                                     </button>
                                 </div>
-                                <div class="eb-form-hint">Internal sends to staff. External sends to clients, associates or potential clients.</div>
                                 @error('communicate_type')
                                 <span class="eb-error-text">{{ $message }}</span>
                                 @enderror
@@ -169,7 +170,8 @@ $broadcastErrorMessage = session('broadcast_error');
                             </div>
 
                             <div class="eb-form-group external-group-section" style="display:none;">
-                                <label class="eb-form-label" for="external_group">Select Group <span class="required">*</span></label>
+                                <label class="eb-form-label" for="external_group">Select Group <span class="required">*</span>
+                                    <i class="fa-solid fa-circle-info eb-label-info" title="Each group is emailed separately: one group per broadcast." aria-hidden="true"></i></label>
                                 <select id="external_group" name="external_group" class="eb-select" @if(!$canSend) disabled @endif>
                                     {{-- Always listed: picking it with no clients shows the "No clients" message. --}}
                                     <option value="clients" {{ $defaultExternalGroup === 'clients' ? 'selected' : '' }}>Clients ({{ $reachableClients }})</option>
@@ -178,7 +180,6 @@ $broadcastErrorMessage = session('broadcast_error');
                                     @endif
                                     <option value="marketing" {{ $defaultExternalGroup === 'marketing' ? 'selected' : '' }}>Marketing - Potential Clients</option>
                                 </select>
-                                <div class="eb-form-hint">Each group is emailed separately: one group per broadcast.</div>
                                 @error('external_group')
                                 <span class="eb-error-text">{{ $message }}</span>
                                 @enderror
@@ -247,6 +248,21 @@ $broadcastErrorMessage = session('broadcast_error');
                             </div>
                             @endif
 
+                            @if(!empty($broadcastTemplates))
+                            {{-- Ready-made emails (Settings > Email Templates holds the subscriber's own wording). --}}
+                            <div class="eb-form-group eb-template-group">
+                                <label class="eb-form-label" for="broadcast_template">Start from a Template
+                                    <i class="fa-solid fa-circle-info eb-label-info" title="Fills in the subject and body below. Replace the text in [square brackets] with your own details before sending. You can reword these templates in Settings &gt; Email Templates." aria-hidden="true"></i></label>
+                                <select id="broadcast_template" class="eb-select" @if(!$canSend) disabled @endif>
+                                    <option value="">Write my own email</option>
+                                    @foreach($broadcastTemplates as $broadcastTemplate)
+                                        <option value="{{ $broadcastTemplate['key'] }}">{{ $broadcastTemplate['name'] }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @endif
+                            </div>
+
                             <div class="eb-form-group marketing-recipient-section" style="display:none;">
                                 <label class="eb-form-label" for="marketing_emails">Potential Clients' Email Addresses <span class="required">*</span></label>
                                 <textarea id="marketing_emails" class="eb-textarea eb-marketing-emails" name="marketing_emails" rows="5" placeholder="e.g. name@example.com, another@example.com" disabled>{{ old('marketing_emails') }}</textarea>
@@ -259,20 +275,6 @@ $broadcastErrorMessage = session('broadcast_error');
                                 <span class="eb-error-text">{{ $message }}</span>
                                 @enderror
                             </div>
-
-                            @if(!empty($broadcastTemplates))
-                            {{-- Ready-made emails (Settings > Email Templates holds the subscriber's own wording). --}}
-                            <div class="eb-form-group">
-                                <label class="eb-form-label" for="broadcast_template">Start from a Template</label>
-                                <select id="broadcast_template" class="eb-select" @if(!$canSend) disabled @endif>
-                                    <option value="">Write my own email</option>
-                                    @foreach($broadcastTemplates as $broadcastTemplate)
-                                        <option value="{{ $broadcastTemplate['key'] }}">{{ $broadcastTemplate['name'] }}</option>
-                                    @endforeach
-                                </select>
-                                <div class="eb-form-hint">Fills in the subject and body below. Replace the text in [square brackets] with your own details before sending. You can reword these templates in Settings &gt; Email Templates.</div>
-                            </div>
-                            @endif
 
                             <div class="eb-form-group">
                                 <label class="eb-form-label" for="broadcast_subject">Email Subject <span class="required">*</span></label>
@@ -302,6 +304,17 @@ $broadcastErrorMessage = session('broadcast_error');
                                 @endif
                             </div>
                         </form>
+                    </div>
+                </div>
+
+                <div class="eb-card eb-recent-card">
+                    <div class="eb-card-header">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        Recent Broadcasts
+                        <span class="eb-recent-note">Last 10 from EB Log</span>
+                    </div>
+                    <div class="eb-card-body p-0">
+                        @include('partials.email_broadcast_recent_table', ['recentBroadcasts' => $recentBroadcasts ?? collect()])
                     </div>
                 </div>
             </div>
