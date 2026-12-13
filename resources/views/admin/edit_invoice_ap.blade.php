@@ -21,7 +21,7 @@
                     <input type="hidden" name="local_time" class="localtime" />
                     <div class="row">
                         <div class="col-md-4 p-1">
-                            <label>Invoice ID<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Invoice ID<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="invoice_vendor_id" type="text" minlength="2" maxlength="100" required
@@ -33,7 +33,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Vendor Name<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Vendor Name<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="vendor_name" type="text" minlength="2" maxlength="150" required
@@ -45,7 +45,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Product/Service Taken<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Product/Service Taken<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="service_taken" type="text" minlength="2" maxlength="200" required
@@ -57,7 +57,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Subtotal<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Subtotal<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="amount" required type="number" min="0" step="0.01"
@@ -69,7 +69,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Discount (%)<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Discount (%)<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="discount" id="discount_percent" type="number" min="0" max="100" step="0.01" required
@@ -81,7 +81,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Tax (%)<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Tax (%)<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="tax" id="tax_percent" type="number" min="0" max="100" step="0.01" required
@@ -98,7 +98,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Total To Pay<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Total To Pay<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="total_to_pay" id="total_to_pay" type="number" min="0" step="0.01" required
@@ -138,7 +138,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Invoice Status<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Invoice Status<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <select name="status" class="form-control form-select @error('status') is-invalid @enderror" required>
@@ -158,7 +158,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Payment Due Date<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Payment Due Date<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="due_date" type="text" required

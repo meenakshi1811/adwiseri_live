@@ -12,9 +12,9 @@ date_default_timezone_set("Asia/Kolkata");
   @include('partials.favicon')
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet"
     integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-  <link rel="stylesheet" href="{{ asset('web_assets/css/style.css') }}?v=20261208a">
+  <link rel="stylesheet" href="{{ asset('web_assets/css/style.css') }}?v=20261213b">
   <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-responsive.css') }}?v=20261208a">
-  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-tabs.css') }}?v=20261021a">
+  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-tabs.css') }}?v=20261213a">
   <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-alerts.css') }}">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -95,7 +95,8 @@ select.form-control {
 
   {{-- Design system (loaded after legacy styles) --}}
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Lato:wght@300;400;700;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-theme.css') }}?v=20261211a">
+  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-theme.css') }}?v=20261213b">
+  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-forms.css') }}?v=20261213a">
   <style>
     /* Affiliate portal tables: every column title and value sits in the centre of its column
        (cells marked text-start/text-end included); a totals row keeps its own alignment. */

@@ -237,3 +237,22 @@
         font-size: clamp(10px, 2.6vw, 13px);
     }
 }
+
+/* ------------------------------------------------------------------ */
+/* Page title separator -> tab strip: one gap on every page and login  */
+/* ------------------------------------------------------------------ */
+
+/* The gap is the title's own spacing (as on Clients): no extra margin above the tab strip,
+   whichever tab bar the module uses. */
+.client-btn + :is(.module-tab-strip, .invoice-module-tabs, .payment-module-tabs, .module-tab-row, .client-module-tabs, .users-module-tabs, .comm-nav-wrap, .nav-tabs),
+.column-client .client-dashboard > .col-12.d-flex.justify-content-between.align-items-center + :is(.module-tab-strip, .invoice-module-tabs, .payment-module-tabs, .module-tab-row, .client-module-tabs, .users-module-tabs, .comm-nav-wrap, .nav-tabs) {
+    margin-top: 0 !important;
+}
+
+/* A header's action holder with nothing in it (its buttons moved into the tabs, or this login may
+   not use them) takes no room, so it doesn't push the tabs down. */
+.client-btn > :is(p, div, form):not(:has(*)),
+.client-btn > form > :is(p, div):not(:has(*)),
+.column-client .client-dashboard > .col-12.d-flex.justify-content-between.align-items-center > :is(p, div):not(:has(*)) {
+    display: none !important;
+}

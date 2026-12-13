@@ -56,6 +56,12 @@ class ClientAutoEmailTemplates
         ];
     }
 
+    /** Picture shown under the header of every Birthday Greeting (cake, flowers, balloons, gifts). */
+    public static function birthdayBannerUrl(): string
+    {
+        return url('web_assets/images/email/birthday-banner.png');
+    }
+
     /** @return array{template_key: string, template_name: string, subject: string, body: string}|null */
     public static function default(string $key): ?array
     {

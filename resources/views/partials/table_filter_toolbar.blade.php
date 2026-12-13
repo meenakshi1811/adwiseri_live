@@ -22,7 +22,7 @@
         'toolbarLabel' => $toolbarLabel,
     ])
 @elseif(count($filterItems) > 0)
-<link rel="stylesheet" href="{{ asset('web_assets/css/table-filter-toolbar.css') }}">
+<link rel="stylesheet" href="{{ asset('web_assets/css/table-filter-toolbar.css') }}?v=20261213a">
 <div class="table-filter-toolbar{{ $inlineToolbar ? ' table-filter-toolbar--inline' : '' }}"
      data-table-filter-toolbar
      data-table-id="{{ $tableId }}"

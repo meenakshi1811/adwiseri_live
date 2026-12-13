@@ -40,16 +40,21 @@ class ClientAutoEmailMail extends Mailable
         $subject = html_entity_decode(BrandedMail::replacePlaceholders($subjectTemplate, $this->payload), ENT_QUOTES);
         $content = BrandedMail::replacePlaceholders($bodyTemplate, $this->payload);
 
-        $headerTitle = $this->templateKey === ClientAutoEmailTemplates::BIRTHDAY ? 'Happy Birthday' : 'Visa Renewal Reminder';
+        $isBirthday = $this->templateKey === ClientAutoEmailTemplates::BIRTHDAY;
+        $headerTitle = $isBirthday ? 'Happy Birthday' : 'Visa Renewal Reminder';
         $footerMode = 'subscriber';
         $subscriberFooter = BrandedMail::subscriberFooterContext($this->subscriber);
+        // Birthday Greeting: a picture of a cake, flowers, balloons and gifts under the header, whatever
+        // wording the subscriber has saved for the template.
+        $heroImageUrl = $isBirthday ? ClientAutoEmailTemplates::birthdayBannerUrl() : null;
+        $heroImageAlt = $isBirthday ? 'Birthday cake, flowers, balloons and gifts' : null;
 
         $mail = $this->subject($subject)
             ->from(
                 BrandedMail::alertsFromAddress(),
                 BrandedMail::alertsFromName(BrandedMail::businessName($this->subscriber))
             )
-            ->view(BrandedMail::LAYOUT, compact('content', 'headerTitle', 'footerMode', 'subscriberFooter'));
+            ->view(BrandedMail::LAYOUT, compact('content', 'headerTitle', 'footerMode', 'subscriberFooter', 'heroImageUrl', 'heroImageAlt'));
 
         $subscriberEmail = trim((string) ($this->subscriber->email ?? ''));
         if ($subscriberEmail !== '') {

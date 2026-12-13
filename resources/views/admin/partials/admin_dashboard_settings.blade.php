@@ -377,4 +377,6 @@
     dashRefreshHeaderOptions();
 })(jQuery);
 </script>
+{{-- "2 charts in one row" allows at most 2 charts. --}}
+<script src="{{ asset('web_assets/js/dashboard-chart-limit.js') }}?v=20261213a"></script>
 @endpush

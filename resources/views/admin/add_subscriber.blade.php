@@ -18,7 +18,7 @@
                             <!-- First Column -->
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label>Name<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Name<span class="text-danger required-mark">*</span></label>
                                     <input name="name" minlength="3" maxlength="100" required type="text" class="form-control @error('name') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ $subscriber->name }}" placeholder="Name" autocomplete="name">
                                 @error('name')
                                     <span class="invalid-feedback" role="alert">
@@ -48,7 +48,7 @@
                             <!-- First Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Category<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Category<span class="text-danger required-mark">*</span></label>
                                         <select id="category" name="category" class="form-control form-select @error('category') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email ID">
                                             <option value="">Select Category</option>
                                             @foreach($subscriber_categories as $subs_category)
@@ -64,7 +64,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Sub Category<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Sub Category<span class="text-danger required-mark">*</span></label>
                                         <select id="subcategory" name="subcategory" class="form-control form-select @error('subcategory') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email ID">
                                             <option value="">Select Sub-Category</option>
                                             @foreach($subscriber_subcategories as $subs_subcategory)
@@ -89,7 +89,7 @@
 
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Organization<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Organization<span class="text-danger required-mark">*</span></label>
                                         <input name="organization" minlength="3" maxlength="100" type="text" class="form-control @error('organization') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ $subscriber->organization }}" required placeholder="Organization" autocomplete="organization">
                                         @error('organization')
                                             <span class="invalid-feedback" role="alert">
@@ -103,7 +103,7 @@
                             <!-- First Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Designation<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Designation<span class="text-danger required-mark">*</span></label>
                                         <input name="designation" minlength="3" maxlength="100" type="text" class="form-control @error('designation') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ $subscriber->designation }}" required placeholder="Designation" autocomplete="designation">
                                         @error('designation')
                                             <span class="invalid-feedback" role="alert">
@@ -116,7 +116,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Employee Strength<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Employee Strength<span class="text-danger required-mark">*</span></label>
                                         <select name="employee_strength" required class="form-select" id="exampleInputEmail1" aria-describedby="emailHelp">
                                             <option value="">Employee Strength</option>
                                             <option {{ ($subscriber->employee_strength == "1-10") ? 'selected' : '' }} value="1-10">1-10</option>
@@ -134,7 +134,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Address<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Address<span class="text-danger required-mark">*</span></label>
                                         <input name="address_line" minlength="3" maxlength="150" type="text" class="form-control @error('address_line') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ $subscriber->address_line }}" required placeholder="Address" autocomplete="address_line">
                                         @error('address_line')
                                             <span class="invalid-feedback" role="alert">
@@ -149,7 +149,7 @@
                             <!-- First Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Country<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Country<span class="text-danger required-mark">*</span></label>
                                         <select name="country" id="country" class="form-control form-select @error('country') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
                                             <option value="">Select Country</option>
                                             @include('partials.country_select_options', [
@@ -171,7 +171,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>State/County<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>State/County<span class="text-danger required-mark">*</span></label>
                                         <select name="state" id="state" class="form-control form-select @error('state') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
                                             <option value="">Select State/County</option>
                                             @foreach ($states as $state)
@@ -188,7 +188,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>City/Town<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>City/Town<span class="text-danger required-mark">*</span></label>
                                         <input name="city" type="text" minlength="3" maxlength="100" class="form-control @error('city') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ $subscriber->city }}" required placeholder="City/Town" autocomplete="city">
                                         @error('city')
                                             <span class="invalid-feedback" role="alert">
@@ -202,7 +202,7 @@
                             <!-- First Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Postcode<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Postcode<span class="text-danger required-mark">*</span></label>
                                         <input name="pincode" minlength="3" maxlength="10" style="text-transform:uppercase" type="text" class="form-control @error('pincode') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ $subscriber->pincode }}" required placeholder="Postcode" autocomplete="pincode">
                                         @error('pincode')
                                             <span class="invalid-feedback" role="alert">
@@ -215,7 +215,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Timezone<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Timezone<span class="text-danger required-mark">*</span></label>
                                         <select name="timezone" id="timezone" class="form-control form-select @error('timezone') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
                                             <option value="">Select Timezone</option>
                                             @foreach($tzlist as $zone)
@@ -231,7 +231,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Price Plan<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Price Plan<span class="text-danger required-mark">*</span></label>
                                         <input type="hidden" name="membership" value="{{ $subscriber->membership }}">
                                         <select name="membership_display" class="form-select" aria-label="Default select example" disabled>
                                             @foreach($membership as $plan)
@@ -247,7 +247,7 @@
 
 
                             <div class="col-md-4 p-1 other_field" style="display: none;">
-                                <label>Other<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Other<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1 other_field" style="display: none;">
                                 <input id="other" name="other" minlength="3" maxlength="100" type="text" class="form-control @error('other') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ $subscriber->other_subcategory }}" placeholder="Enter other category">
@@ -289,7 +289,7 @@
                             <!-- First Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>Name<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Name<span class="text-danger required-mark">*</span></label>
                                     <input name="name" minlength="3" maxlength="100" required type="text" class="form-control @error('name') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('name') }}" placeholder="Name" autocomplete="name">
                                     @error('name')
                                         <span class="invalid-feedback" role="alert">
@@ -302,7 +302,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>Email<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Email<span class="text-danger required-mark">*</span></label>
                                     <input name="email" minlength="3" maxlength="100" type="email" class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('email') }}" required placeholder="Email ID" autocomplete="email">
                                 @error('email')
                                     <span class="invalid-feedback" role="alert">
@@ -331,7 +331,7 @@
                             <!-- First Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                <label>Category<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Category<span class="text-danger required-mark">*</span></label>
                                 <select id="category" name="category" class="form-control form-select @error('category') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email ID">
                                     <option value="">Select Category</option>
                                     @foreach($subscriber_categories as $subs_category)
@@ -349,7 +349,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                <label>Sub Category<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Sub Category<span class="text-danger required-mark">*</span></label>
                                 <select id="subcategory" name="subcategory" class="form-control form-select @error('subcategory') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email ID">
                                     <option value="">Select Sub-Category</option>
                                     @if(old('subcategory'))
@@ -365,14 +365,14 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                <label>Organization<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Organization<span class="text-danger required-mark">*</span></label>
                                 <input name="organization" minlength="3" maxlength="150" type="text" class="form-control @error('organization') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('organization') }}" required placeholder="Organization" autocomplete="organization">
                                 @error('organization')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
-                               {{-- <label>Other<span class="text-danger" style="font-size: 18px;">*</span></label>
+                               {{-- <label>Other<span class="text-danger required-mark">*</span></label>
                                <input id="other" name="other" type="text" class="form-control @error('other') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Enter other category">
                                @error('other')
                                    <span class="invalid-feedback" role="alert">
@@ -386,7 +386,7 @@
                             <!-- First Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Designation<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Designation<span class="text-danger required-mark">*</span></label>
                                         <input name="designation" minlength="3" maxlength="100" type="text" class="form-control @error('designation') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('designation') }}" required placeholder="Designation" autocomplete="designation">
                                         @error('designation')
                                             <span class="invalid-feedback" role="alert">
@@ -399,7 +399,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Employee Strength<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Employee Strength<span class="text-danger required-mark">*</span></label>
                                         <select name="employee_strength" required class="form-select" id="exampleInputEmail1" aria-describedby="emailHelp">
                                             <option value="">Employee Strength</option>
                                             <option {{ (old('employee_strength') == "1-10") ? 'selected':'' }} value="1-10">1-10</option>
@@ -417,7 +417,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Address<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Address<span class="text-danger required-mark">*</span></label>
                                         <input name="address_line" minlength="3" maxlength="150" type="text" class="form-control @error('address_line') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('address_line') }}" required placeholder="Address" autocomplete="address_line">
                                         @error('address_line')
                                             <span class="invalid-feedback" role="alert">
@@ -432,7 +432,7 @@
                             <!-- First Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Country<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Country<span class="text-danger required-mark">*</span></label>
                                         <select name="country" id="country" class="form-control form-select @error('country') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
                                             <option value="">Select Country</option>
                                             @include('partials.country_select_options', [
@@ -452,7 +452,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>State/County<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>State/County<span class="text-danger required-mark">*</span></label>
                                         <select name="state" id="state" class="form-control form-select @error('state') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
                                             <option value="">Select State/County</option>
                                             @if(old('state'))
@@ -468,7 +468,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>City/Town<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>City/Town<span class="text-danger required-mark">*</span></label>
                                         <input name="city" type="text" minlength="3" maxlength="100" class="form-control @error('city') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('city') }}" required placeholder="City/Town" autocomplete="city">
                                         @error('city')
                                             <span class="invalid-feedback" role="alert">
@@ -482,7 +482,7 @@
                             <!-- First Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Postcode<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Postcode<span class="text-danger required-mark">*</span></label>
                                         <input name="pincode" style="text-transform:uppercase" minlength="3" max="10" type="text" class="form-control @error('pincode') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('pincode') }}" required placeholder="Postcode" autocomplete="pincode">
                                         @error('pincode')
                                             <span class="invalid-feedback" role="alert">
@@ -495,7 +495,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Timezone<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Timezone<span class="text-danger required-mark">*</span></label>
                                         <select name="timezone" id="timezone" class="form-control form-select @error('timezone') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
                                             <option value="">Select Timezone (Asia/Kolkata)</option>
                                             @foreach($tzlist as $zone)
@@ -511,7 +511,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Price Plan<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Price Plan<span class="text-danger required-mark">*</span></label>
                                         {{-- New subscriber: the admin picks the starting plan (FREE unless chosen otherwise). --}}
                                         @php $newPlan = old('membership', optional($membership->first(fn ($p) => strtoupper(trim($p->plan_name)) === 'FREE'))->plan_name); @endphp
                                         <select name="membership" class="form-select @error('membership') is-invalid @enderror" aria-label="Price Plan" required>
@@ -524,7 +524,7 @@
                         </div>
                         <div class="row">
                             <div class="col-md-4">
-                                <label>Password<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Password<span class="text-danger required-mark">*</span></label>
 
                                 <input id="password" name="password" type="password" class="form-control @error('password') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Password">
                                 @error('password')

@@ -16,7 +16,7 @@
                         <input type="hidden" name="id" value="{{ $faq->id }}" />
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Question<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Question<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="question" minlength="3" maxlength="255" required type="text" class="form-control @error('question') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ $faq->question }}" placeholder="Question" autocomplete="question">
@@ -27,7 +27,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Answer<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Answer<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <textarea name="answer" minlength="3" maxlength="1000" class="form-control" required rows="5" placeholder="Answer">{{ $faq->answer }}</textarea>
@@ -57,7 +57,7 @@
                         @csrf
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Question<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Question<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="question" required type="text" minlength="5" maxlength="200" class="form-control @error('question') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('question') }}" placeholder="Question" autocomplete="question">
@@ -68,7 +68,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Answer<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Answer<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <textarea name="answer" class="form-control" minlength="5" maxlength="2000" required rows="5" placeholder="Answer"></textarea>

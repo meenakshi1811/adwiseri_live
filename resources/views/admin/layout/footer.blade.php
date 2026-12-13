@@ -59,6 +59,7 @@
         }
         if ($('#errorLogTable').length) {
             $('#errorLogTable').DataTable({
+                autoWidth: false, // keep the page's fixed column widths
                 order: [[0, 'desc']],
                 pageLength: 25
             });

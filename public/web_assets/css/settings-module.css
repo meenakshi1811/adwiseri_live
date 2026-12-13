@@ -107,7 +107,7 @@
   max-width: 100%;
   margin: 12px auto 4px;
   padding: 12px 22px 14px;
-  background: var(--section-panel-bg, var(--ds-bg-soft, #F5F6FA));
+  background: var(--section-panel-bg, var(--ds-bg-soft, #F0F3FF));
   border-radius: 14px;
 }
 /* Widths per screen (the others use the full width). */

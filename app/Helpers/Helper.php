@@ -23,6 +23,13 @@ use Illuminate\Support\Facades\Log;
 if (!function_exists('commission_amount')) {
     function commission_amount($commission, $amount, $find_referral)
     {
+        // Admin Settings > Commissions (flat or tiered on referred revenue), once saved.
+        $configuredRate = app(\App\Services\CommissionSettingsService::class)->rateFor($find_referral);
+        if ($configuredRate !== null) {
+            return round($amount * $configuredRate / 100, 2);
+        }
+
+        // Built-in rates, used until the admin saves Commissions settings.
         if ($find_referral->user_type === 'Subscriber') {
             // Always apply 15% commission for Subscribers
             $total = $amount * 0.15;

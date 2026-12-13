@@ -9,7 +9,6 @@
         <div class="client-btn d-flex justify-content-between align-items-center mb-2">
             <h3 class="text-primary text-center flex-grow-1 text-center m-0">Email Broadcast</h3>
         </div>
-        <p class="eb-page-subtitle text-center mb-3">Send bulk emails to subscribers using the standard Adwiseri email format.</p>
 
         @include('partials.admin_communication_tabs', ['activeTab' => 'email_broadcast'])
 

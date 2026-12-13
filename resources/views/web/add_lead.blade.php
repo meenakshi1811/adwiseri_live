@@ -3,13 +3,10 @@
 @section('main-section')
 
 <div class="col-lg-10 column-client">
-    <div class="col-12 d-flex justify-content-between align-items-center mb-3">
-        <h3 class="text-primary text-center flex-grow-1 m-0">Add Lead / Enquiry</h3>
-        <a href="{{ route('enquiries') }}" class="text-nowrap">Back to Enquiries</a>
-    </div>
+    <h3 class="text-primary entry-form-title">Add Lead / Enquiry</h3>
 
     <div class="col">
-        <form class="register-box login-box" method="POST" action="{{ route('enquiries.store') }}">
+        <form class="register-box login-box entry-form" method="POST" action="{{ route('enquiries.store') }}">
             @csrf
             <input type="hidden" name="local_time" class="localtime" />
 
@@ -180,8 +177,9 @@
                     @enderror
                 </div>
 
-                <div class="col-md-12 p-1 text-center">
-                    <button type="submit" class="btn btn-primary px-4">Save Lead</button>
+                <div class="col-12 p-1 mt-2 d-flex justify-content-center gap-2">
+                    <a href="{{ route('enquiries') }}" class="btn btn-outline-primary">Back</a>
+                    <button type="submit" class="btn btn-primary">Save Lead</button>
                 </div>
             </div>
         </form>

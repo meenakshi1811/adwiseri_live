@@ -92,6 +92,26 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                 <div class="col-6">
                                     <p>{{ date("d-m-Y", strtotime($client->dob))}}</p>
                                 </div>
+                                @if(!empty($client->guardian_name))
+                                <div class="col-6">
+                                    <p style="font-weight:550;">Parent / Guardian</p>
+                                </div>
+                                <div class="col-6">
+                                    <p>{{ $client->guardian_name }}</p>
+                                </div>
+                                <div class="col-6">
+                                    <p style="font-weight:550;">Guardian Email</p>
+                                </div>
+                                <div class="col-6">
+                                    <p>{{ $client->guardian_email }}</p>
+                                </div>
+                                <div class="col-6">
+                                    <p style="font-weight:550;">Guardian Phone No</p>
+                                </div>
+                                <div class="col-6">
+                                    <p>{{ \App\Support\PhoneNumber::displayE164($client->guardian_phone) }}</p>
+                                </div>
+                                @endif
                                 <div class="col-6">
                                     <p style="font-weight:550;">Country</p>
                                 </div>
@@ -302,7 +322,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         <label>Document Type</label>
                         <select name="letter_type" id="ccl_letter_type" class="form-select" required>
                             <option value="">Select</option>
-                            <option value="oisc_iaa">Client Care Letter (UK IAA/OISC)</option>
+                            <option value="oisc_iaa">Client Care Letter (UK IAA, formerly OISC)</option>
                             <option value="service_agreement">Service Agreement (Non-IAA)</option>
                         </select>
                     </div>
@@ -395,7 +415,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         <textarea name="complaint_handling_details" class="form-control" rows="3" maxlength="1500"></textarea>
                     </div>
                     <div class="mb-3 ccl-iaa-only">
-                        <label>IAA / OISC Registration Number</label>
+                        <label>IAA Registration Number (formerly OISC)</label>
                         <input type="text" name="oisc_registration_number" class="form-control" maxlength="100">
                     </div>
                     <div class="mb-3 ccl-iaa-only">
@@ -475,6 +495,8 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         <input name="dob" value="{{ $client->dob }}" required type="date" max="{{ date('Y-m-d') }}" class="form-control date"
                             id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Date of Birth">
                     </div>
+                    {{-- Under 18: Parent / Guardian, Email, Phone No. --}}
+                    @include('partials.client_guardian_fields', ['guardianClient' => $client, 'guardianColClass' => 'col-12'])
                     <div class="mb-4">
                         <select name="country" id="country" required class="form-select"
                             aria-label="Default select example">

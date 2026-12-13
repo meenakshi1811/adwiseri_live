@@ -56,7 +56,7 @@
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
-    <script src="{{ asset('web_assets/js/adwiseri-chart-types.js') }}?v=20261119a"></script>
+    <script src="{{ asset('web_assets/js/adwiseri-chart-types.js') }}?v=20261213a"></script>
     <script src="{{ asset('web_assets/js/analytics-chart-overlap.js') }}?v=20261119a"></script>
     <script>
         window.__DASHBOARD_CHARTS__ = @json($charts ?? []);

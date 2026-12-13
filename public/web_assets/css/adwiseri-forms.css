@@ -1,0 +1,171 @@
+/**
+ * Adwiseri — one look for every Record Entry and View Data screen (subscriber, staff, admin, affiliate).
+ * Loaded after adwiseri-theme.css on every signed-in layout.
+ *
+ * Model: Communication > Meeting Notes > Add Meeting Note.
+ *
+ * To build a new entry form, copy that one:
+ *   <h4 class="text-primary entry-form-title">Add …</h4>          (or above the form, outside it)
+ *   <form class="register-box login-box entry-form"> <div class="row">
+ *     <div class="col-md-4 p-1"><label>Name<span class="text-danger required-mark">*</span></label></div>
+ *     <div class="col-md-8 p-1"><input class="form-control" …></div>
+ *     …
+ *     <div class="col-12 p-1 mt-2 d-flex justify-content-center gap-2"> Back | Submit </div>
+ *   </div></form>
+ * Labels sit beside their fields (right-aligned, 210px column, set in adwiseri-theme.css). A long form laid
+ * out in two or three columns may put labels above fields (class="form-label"): same font, left-aligned.
+ * A heading that splits a long form into parts: <div class="col-12 p-1 entry-form-section">Client Detail</div>.
+ *
+ * View Data screens use the same sizes: a field name is a label, its value is form text. Change a size
+ * here (the variables below) and every form and view screen follows.
+ */
+
+:root {
+    --form-title-size: 1.5rem;          /* the "Add Meeting Note" title */
+    --form-title-weight: 500;
+    --form-section-size: 1rem;          /* headings inside a form or view (Client Detail, Personal Details) */
+    --form-section-weight: 700;
+    --form-label-size: 14px;            /* field names, in forms and on view screens */
+    --form-label-weight: 600;
+    --form-label-color: var(--ds-ink-2, #1E293B);
+    --form-view-label-color: #475569;   /* field names on view screens: a shade lighter than their values */
+    --form-text-size: 14px;             /* what is typed or shown: inputs, drop-downs, text areas, values */
+    --form-text-weight: 400;
+    --form-text-color: var(--ds-ink-2, #1E293B);
+    --form-placeholder-color: #9AA4B8;
+    --form-help-size: 12.5px;           /* hints and error messages under a field */
+    --form-muted: var(--ds-muted, #6B7185);
+    --form-required-color: #DC3545;
+    --form-control-height: var(--adwiseri-btn-min-height, 38px); /* fields line up with the buttons */
+}
+
+/* ------------------------------------------------------------------ */
+/* Titles                                                              */
+/* ------------------------------------------------------------------ */
+
+.entry-form-title,
+.column-client > h3.text-primary:has(+ .col > form.entry-form),
+.client-dashboard > .client-btn:has(+ .col > form.entry-form) h3 {
+    font-size: var(--form-title-size) !important;
+    font-weight: var(--form-title-weight) !important;
+    line-height: 1.25 !important;
+}
+
+/* Section headings inside a form */
+form.entry-form .entry-form-section,
+.entry-form-section {
+    font-family: var(--ds-font-head) !important;
+    font-size: var(--form-section-size) !important;
+    font-weight: var(--form-section-weight) !important;
+    color: var(--ds-primary, #695EEE);
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--ds-border, #E2E6F0);
+}
+
+/* ------------------------------------------------------------------ */
+/* Entry forms (page forms marked .entry-form, and forms in pop-ups)  */
+/* ------------------------------------------------------------------ */
+
+/* Every form that enters a record: page forms (.entry-form), forms set inside another panel (.adw-form:
+   the same type, no panel of its own), invoice edit forms and forms in pop-ups. */
+:is(form.entry-form, form.adw-form, form.invoice-edit-form, .modal form) label {
+    font-size: var(--form-label-size) !important;
+    font-weight: var(--form-label-weight) !important;
+    color: var(--form-label-color);
+    line-height: 1.35;
+}
+
+/* Tick-box and option labels read as text, not as field names */
+:is(form.entry-form, form.adw-form, form.invoice-edit-form, .modal form) :is(.form-check-label, label:has(> input[type="checkbox"]), label:has(> input[type="radio"])) {
+    font-weight: 500 !important;
+}
+
+/* Required marker: the label's own size, in red, right after the label */
+label .text-danger,
+.required-mark {
+    font-size: 1em !important;
+    font-weight: 700;
+    color: var(--form-required-color) !important;
+    margin-left: 2px;
+    line-height: 1;
+}
+
+:is(form.entry-form, form.adw-form, form.invoice-edit-form, .modal form) :is(.form-control, .form-select, select, textarea) {
+    font-family: var(--ds-font-body) !important;
+    font-size: var(--form-text-size) !important;
+    font-weight: var(--form-text-weight);
+    color: var(--form-text-color) !important;
+    line-height: 1.4;
+    min-height: var(--form-control-height);
+}
+
+/* A drop-down still showing its "Select …" prompt looks like a placeholder */
+:is(form.entry-form, form.adw-form, form.invoice-edit-form, .modal form) select:has(> option:checked[value=""]) {
+    color: var(--form-placeholder-color) !important;
+}
+:is(form.entry-form, form.adw-form, form.invoice-edit-form, .modal form) select option {
+    color: var(--form-text-color);
+}
+
+:is(form.entry-form, form.adw-form, form.invoice-edit-form, .modal form) :is(.form-control, textarea)::placeholder {
+    font-size: var(--form-text-size) !important;
+    font-weight: 400 !important;
+    color: var(--form-placeholder-color) !important;
+}
+
+:is(form.entry-form, form.adw-form, form.invoice-edit-form, .modal form) :is(.form-control, .form-select, select, textarea):disabled {
+    background-color: var(--ds-bg-soft, #F5F6FA) !important;
+    color: #475569 !important;
+}
+
+/* Hints and errors under a field */
+:is(form.entry-form, form.adw-form, form.invoice-edit-form, .modal form) :is(.form-text, small.text-muted, .invalid-feedback, small.text-danger, .text-danger.small) {
+    font-size: var(--form-help-size) !important;
+    line-height: 1.4;
+}
+:is(form.entry-form, form.adw-form, form.invoice-edit-form, .modal form) .invalid-feedback strong {
+    font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/* View Data screens: field name (label) and its value                 */
+/* ------------------------------------------------------------------ */
+
+/* Field names */
+.app-detail-label,
+.det-row label,
+.info-row .col-6:first-child > p,
+.subscription-detail-list .subscription-detail-label,
+.field-label,
+.record-view-label,
+.view-record-table th,
+.record-view-summary strong {
+    font-size: var(--form-label-size) !important;
+    font-weight: var(--form-label-weight) !important;
+    color: var(--form-view-label-color) !important;
+}
+
+/* Values */
+.app-detail-value,
+.det-row > [class*="col-"]:not(:has(label)),
+.info-row .col-6 + .col-6 > p,
+.subscription-detail-list .subscription-detail-value,
+.field-value,
+.record-view-value,
+.view-record-table td {
+    font-size: var(--form-text-size) !important;
+    font-weight: var(--form-text-weight) !important;
+    color: var(--form-text-color) !important;
+}
+
+/* Section headings on view screens (Personal Details, Lead Follow-up, card headers …) */
+.section-title,
+.record-view-section,
+.app-detail-card-header,
+.app-detail-card-header :is(h5, h6) {
+    font-family: var(--ds-font-head) !important;
+    font-size: var(--form-section-size) !important;
+    font-weight: var(--form-section-weight) !important;
+}

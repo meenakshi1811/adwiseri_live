@@ -20,7 +20,7 @@
 
                 <div class="row">
                     <div class="col-md-4 p-1">
-                        <label>Client <span class="text-danger" style="font-size: 18px;">*</span></label>
+                        <label>Client <span class="text-danger required-mark">*</span></label>
                     </div>
                     <div class="col-md-8 p-1">
                         <select name="client_id" id="client_id" required class="form-control form-select @error('client_id') is-invalid @enderror">
@@ -54,7 +54,7 @@
                     </div>
 
                     <div class="col-md-4 p-1">
-                        <label>Transaction Type <span class="text-danger" style="font-size: 18px;">*</span></label>
+                        <label>Transaction Type <span class="text-danger required-mark">*</span></label>
                     </div>
                     <div class="col-md-8 p-1">
                         <div class="form-check form-check-inline">
@@ -73,7 +73,7 @@
                     </div>
 
                     <div class="col-md-4 p-1">
-                        <label>Amount <span class="text-danger" style="font-size: 18px;">*</span></label>
+                        <label>Amount <span class="text-danger required-mark">*</span></label>
                     </div>
                     <div class="col-md-8 p-1">
                         <input name="amount" type="number" min="0.01" step="0.01" required
@@ -87,7 +87,7 @@
                     @include('partials.mode_of_payment_select', ['selected' => old('payment_mode', $account->payment_mode)])
 
                     <div class="col-md-4 p-1">
-                        <label>Description <span class="text-danger" style="font-size: 18px;">*</span></label>
+                        <label>Description <span class="text-danger required-mark">*</span></label>
                     </div>
                     <div class="col-md-8 p-1">
                         <select name="description" id="description" required class="form-control form-select @error('description') is-invalid @enderror">
@@ -103,7 +103,7 @@
                     </div>
 
                     <div class="col-md-4 p-1">
-                        <label>Transaction Date <span class="text-danger" style="font-size: 18px;">*</span></label>
+                        <label>Transaction Date <span class="text-danger required-mark">*</span></label>
                     </div>
                     <div class="col-md-8 p-1">
                         <input name="transaction_date" type="text" required

@@ -15,7 +15,7 @@
     }
 
     .comm-nav-tab {
-        flex: 1 1 calc(25% - 6px);
+        flex: 1 1 0; /* tabs share one row equally, however many the user sees (4 or 5) */
         min-width: 120px;
         text-align: center;
         padding: 11px 10px;

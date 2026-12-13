@@ -55,6 +55,28 @@
         return [null, null];
     };
 
+    // A feature card shows whole sentences up to about 260 characters, never a sentence cut off with "...".
+    $wholeSentences = function ($text, $max = 260) {
+        $text = trim((string) preg_replace('/\s+/', ' ', (string) $text));
+        if (mb_strlen($text) <= $max) { return $text; }
+        preg_match_all('/[^.!?]+[.!?]+(?:\s|$)/u', $text, $m);
+        $out = '';
+        foreach ($m[0] as $sentence) {
+            if ($out !== '' && mb_strlen($out . $sentence) > $max) { break; }
+            $out .= $sentence;
+        }
+        return $out !== '' ? trim($out) : $text;
+    };
+
+    // What the free plan includes, read from the plan itself, so the banner always matches the pricing table.
+    $freeIncludes = [];
+    $freePaidOnly = [];
+    if ($freePlan) {
+        foreach (['invoicing' => 'invoicing', 'analytics' => 'analytics'] as $label => $field) {
+            ((string) ($freePlan->{$field} ?? 'No') === 'Yes') ? $freeIncludes[] = $label : $freePaidOnly[] = $label;
+        }
+    }
+
     $aboutUsCopy = 'We care about your business, so tried our best to offer you a solution to manage your daily tasks with efficiency & security leaving you time to focus on the core.';
 @endphp
 
@@ -85,9 +107,14 @@
           <a class="btn btn-ghost" href="{{ route('membership') }}">View Price Plans</a>
         @endif
       </div>
+      @if($freePlan)
+        <p class="hero-free-note" data-reveal style="--d:.28s;margin:12px 0 0;font-size:14px;color:var(--ds-muted)">
+          Free {{ (int) $freePlan->validity }}-day plan, no credit card needed{{ $freeIncludes ? ' · includes ' . implode(' & ', $freeIncludes) : '' }}{{ $freePaidOnly ? ' · ' . ucfirst(implode(' & ', $freePaidOnly)) . ' on paid plans' : '' }}.
+        </p>
+      @endif
       <div class="hero-note" data-reveal style="--d:.32s">
         <span><svg class="icon"><use href="#i-check"/></svg>Instant activation</span>
-        <span><svg class="icon"><use href="#i-check"/></svg>Unlimited data</span>
+        <span><svg class="icon"><use href="#i-check"/></svg>Generous cloud storage</span>
         <span><svg class="icon"><use href="#i-check"/></svg>Upgrade anytime</span>
       </div>
     </div>
@@ -229,7 +256,7 @@
               @endif
             </span>
             <h3>{{ $feature->name }}</h3>
-            <p>{{ \Illuminate\Support\Str::limit((string) $feature->content, 230) }}</p>
+            <p>{{ $wholeSentences($feature->content) }}</p>
           @if($fVisual)
             </div>
             @if($fVisual === 'case')
@@ -368,7 +395,7 @@
         <ul class="ticks">
           <li><span class="tk"><svg class="icon"><use href="#i-check"/></svg></span>Documents attached directly to each application/case</li>
           <li><span class="tk"><svg class="icon"><use href="#i-check"/></svg></span>Pre-identified categories with suggested labels</li>
-          <li><span class="tk"><svg class="icon"><use href="#i-check"/></svg></span>Unlimited data with secure cloud storage</li>
+          <li><span class="tk"><svg class="icon"><use href="#i-check"/></svg></span>Secure cloud storage, with generous fair-use limits by plan</li>
         </ul>
         <div class="zz-actions">
           <a class="btn btn-primary" href="{{ route('get_demo') }}">Get A Demo <svg class="icon icon-arrow"><use href="#i-arrow"/></svg></a>
@@ -485,7 +512,7 @@
         @endphp
         <div class="stat"><b><span data-count="{{ $capacity }}" @if($capacity >= 1000) data-format="k" @endif>{{ $capacityLabel }}</span></b><span>Client capacity on {{ $largestPlan->plan_name }}</span></div>
       @else
-        <div class="stat"><b>∞</b><span>Unlimited data</span></div>
+        <div class="stat"><b>$<span data-count="0">0</span></b><span>Extra fees for storage or add-ons</span></div>
       @endif
       @if($freePlan)
         <div class="stat"><b>$<span data-count="0">0</span></b><span>To start — {{ (int) $freePlan->validity }}-day {{ $freePlan->plan_name }} plan</span></div>
@@ -639,10 +666,10 @@
             $faqItems[] = ['q' => 'Is there a free plan?', 'a' => 'Yes. The ' . $freePlan->plan_name . ' plan costs $0 for ' . (int) $freePlan->validity . ' days and includes up to ' . $num($freePlan->client_limit) . ' clients, ' . $num($freePlan->no_of_users) . ' user license' . ((int) $freePlan->no_of_users === 1 ? '' : 's') . ', ' . $num($freePlan->messaging) . ' messages and ' . strtolower((string) $freePlan->reports) . ' reports.'];
         }
         $faqItems[] = ['q' => 'Will I receive extra invoices for add-on features?', 'a' => "No. adwiseri follows a flat pricing model, so you know exactly what you'll pay over the year. Most of our plans are inclusive of all needed features — there are no surprise invoices for add-ons."];
-        $faqItems[] = ['q' => 'Is there a limit on how much data I can store?', 'a' => 'No cap has been imposed on data usage. You pay one-time fixed fees per year and get unlimited data as an in-built facility. Plans differ by client limit, user licenses, messages and report level.'];
+        $faqItems[] = ['q' => 'Is there a limit on how much data I can store?', 'a' => 'Cloud storage is included in every plan at no extra cost, under a fair-use policy: from 10 GB to 1 TB depending on your plan. Plans also differ by client limit, user licenses, messages and report level.'];
         $faqItems[] = ['q' => 'Can my whole team work on cases together?', 'a' => 'Yes. With Multi-User Access your registered users can work anytime, anywhere, and cases can be assigned to one or multiple advisors/consultants.' . ($userCounts->count() ? ' User licenses range from ' . $userCounts->min() . ' to ' . number_format($userCounts->max()) . ', depending on the plan.' : '')];
         $faqItems[] = ['q' => 'Which consultancies is adwiseri built for?', 'a' => 'adwiseri serves ' . collect($useCases)->pluck('name')->implode(', ') . '.'];
-        $faqItems[] = ['q' => 'Can I upgrade my plan later?', 'a' => 'Yes — choose the plan that fits your practice today and upgrade anytime as your client base and team grow.'];
+        $faqItems[] = ['q' => 'Can I upgrade my plan later?', 'a' => 'Yes, at any time, without waiting for your renewal. The unused days of your current plan are credited towards the new plan, so you only pay the difference.'];
     }
 @endphp
 <section class="section faq2" id="faq">

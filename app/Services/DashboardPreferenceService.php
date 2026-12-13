@@ -359,6 +359,8 @@ class DashboardPreferenceService
         'marquee' => 'Moving strip: 2 charts at a time, sliding through all',
     ];
     public const DEFAULT_CHART_LAYOUT = 'grid_4';
+    /** Most charts that can be chosen with the "2 charts in one row" layout. */
+    public const GRID_2_MAX_CHARTS = 2;
 
     public function chartLayoutOptions(): array
     {
@@ -397,9 +399,16 @@ class DashboardPreferenceService
             ? $this->normalizeChartCount($chartCount)
             : $this->resolveChartCount($subscriber);
 
+        $normalizedCharts = $this->normalizeCharts($charts, $resolvedCount);
+        // "2 charts in one row" shows 2 charts, so at most 2 are kept (any 2 of the 4 positions).
+        if ($this->resolveChartLayout($subscriber) === 'grid_2') {
+            $kept = array_slice(array_values(array_filter($normalizedCharts)), 0, self::GRID_2_MAX_CHARTS);
+            $normalizedCharts = array_pad($kept, count($normalizedCharts), null);
+        }
+
         $payload = [
             'headers' => $this->normalizeHeaders($headers),
-            'charts' => $this->normalizeCharts($charts, $resolvedCount),
+            'charts' => $normalizedCharts,
         ];
 
         if (Schema::hasColumn('subscriber_dashboard_settings', 'chart_count')) {

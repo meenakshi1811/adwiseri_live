@@ -19,7 +19,7 @@
                 <h5 class="modal-title" id="{{ $modalId }}Label">Add Document</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form id="{{ $formId }}" method="POST" action="{{ $uploadAction }}" enctype="multipart/form-data"
+            <form id="{{ $formId }}" class="adw-form" method="POST" action="{{ $uploadAction }}" enctype="multipart/form-data"
                 data-doc-folders='@json($documentFolders)'>
                 @csrf
                 <input type="hidden" name="local_time" class="localtime" />

@@ -53,6 +53,13 @@ class EnsureMembershipAccess
             return $next($request);
         }
 
+        // Data-claim time: after the 30-day lapse term the account owner can still download all their
+        // data, until 60 days after expiry (the download action itself checks who and when).
+        if ($routeName === 'download_all_data' && $subscriber
+            && app(SubscriptionLapseService::class)->withinDataClaimTime($subscriber)) {
+            return $next($request);
+        }
+
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'message' => 'Your subscription has lapsed. Please renew or choose a new plan to continue.',

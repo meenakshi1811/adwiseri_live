@@ -90,7 +90,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                             <td class="p-1 text-center">{{ $app->visa_country ?: ($app->client->visa_country ?? '') }}</td>
                             <td class="p-1 text-center">{{ $app->application_country }}</td>
                             @php
-                                $currentStatus = $app->application_status ?: 'Client Registered';
+                                $currentStatus = ApplicationStatuses::normalize($app->application_status);
                                 $statusFlow = $resolveApplicationStatusFlow($app->application_name, $currentStatus);
                                 $currentIndex = array_search($currentStatus, $statusFlow, true);
                                 $currentIndex = $currentIndex === false ? 0 : $currentIndex;
@@ -100,11 +100,11 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                 <select class="form-control form-select application-status-select"
                                         data-application-id="{{ $app->id }}"
                                         @if(!($application_roles->update_only == 1 || $application_roles->read_write_only == 1)) disabled @endif>
-                                    @foreach($statusFlow as $statusOption)
-                                        @php $optionIndex = array_search($statusOption, $statusFlow, true); @endphp
-                                        <option value="{{ $statusOption }}"
-                                            @if($currentStatus === $statusOption) selected @endif
-                                            @if($optionIndex < $currentIndex || ($isTerminalStatus && $statusOption !== $currentStatus)) disabled @endif>
+                                    {{-- Only the current status and the later ones in this visa category's list:
+                                         past statuses are left out, and a closed/withdrawn/cancelled one offers only itself. --}}
+                                    @foreach($statusFlow as $optionIndex => $statusOption)
+                                        @continue($optionIndex < $currentIndex || ($isTerminalStatus && $statusOption !== $currentStatus))
+                                        <option value="{{ $statusOption }}" @if($currentStatus === $statusOption) selected @endif>
                                             {{ $statusOption }}
                                         </option>
                                     @endforeach

@@ -1813,21 +1813,33 @@ class WebController extends Controller
         $user = Auth::user();
         $this->set_timezone();
         $data = new Clients();
+        // Every applicant is a client of their own (a spouse or child applying later is a new client),
+        // and family members often share an email or phone (a minor uses a parent's). So only a true
+        // duplicate is refused: the same name with the same email or phone in this consultancy.
+        $ownerId = empty($user->added_by) ? (int) $user->id : (int) $user->added_by;
+        $sameClient = function ($query) use ($ownerId, $request) {
+            $query->where('subscriber_id', $ownerId)->where('name', trim((string) $request->input('name')));
+        };
         $this->validate(
             $request,
-            [
+            array_merge([
                 'name' => 'required|string|min:3|max:255',
-                'phone' => 'required|phone_intl|unique:clients',
-                'email' => 'required|valid_email|real_email|max:255|unique:clients',
+                'phone' => ['required', 'phone_intl', Rule::unique('clients', 'phone')->where($sameClient)],
+                'email' => ['required', 'valid_email', 'real_email', 'max:255', Rule::unique('clients', 'email')->where($sameClient)],
                 'nationality' => 'required',
                 'alternate_no' => 'nullable|phone_intl',
                 'passport_no' => 'nullable|regex:/^[A-Z0-9]{6,14}$/',
+                'dob' => 'nullable|date|before_or_equal:today',
                 'country' => 'required',
                 'address' => 'required|string|min:3|max:1000',
                 'state' => 'required',
                 'city' => 'required|string|min:3|max:255',
                 'pincode' => 'required|regex:/^[A-Za-z0-9\s\-]{3,10}$/',
-            ]
+            ], \App\Support\ClientGuardian::rules($request)),
+            array_merge([
+                'phone.unique' => 'A client with this name and phone number already exists.',
+                'email.unique' => 'A client with this name and email already exists.',
+            ], \App\Support\ClientGuardian::messages())
         );
         if ($user->user_type == "Subscriber") {
             $subscriber = $user;
@@ -1860,6 +1872,7 @@ class WebController extends Controller
         $data->state = $request['state'];
         $data->city = $request['city'];
         $data->pincode = $request['pincode'];
+        \App\Support\ClientGuardian::apply($data, $request);
         $data->save();
         $activity = new Activities();
         $activity->subscriber_id = $subscriber->id;
@@ -2380,7 +2393,7 @@ class WebController extends Controller
                         'state' => 'required',
                         'city' => 'required|string|min:3|max:255',
                         'pincode' => 'required|regex:/^[A-Za-z0-9\s\-]{3,10}$/',
-                    ]);
+                    ] + \App\Support\ClientGuardian::rules($request), \App\Support\ClientGuardian::messages());
 
                     $country = Countries::find($request->country);
                     $nationality = Countries::find($request->nationality);
@@ -2396,6 +2409,7 @@ class WebController extends Controller
                     $client_update->state = $request['state'];
                     $client_update->city = $request['city'];
                     $client_update->pincode = $request['pincode'];
+                    \App\Support\ClientGuardian::apply($client_update, $request);
                     $client_update->save();
                     $activity = new Activities();
                     $activity->subscriber_id = $subscriber->id;
@@ -3365,8 +3379,11 @@ class WebController extends Controller
             $subscriberId = (int) app(CountryCategorySettingsService::class)->resolveSubscriber($user)->id;
         }
 
+        // Editing keeps the application's own status valid even when it is not in the category's list.
         $statusFlow = $subscriberId
-            ? $statusService->resolveFlow($subscriberId, $request->input('job_role'))
+            ? (isset($existingApplication) && $existingApplication
+                ? $statusService->flowForApplication($subscriberId, $request->input('job_role'), (string) $existingApplication->application_status)
+                : $statusService->resolveFlow($subscriberId, $request->input('job_role')))
             : ApplicationStatuses::FLOW;
         $endDateRequiredStatuses = $subscriberId
             ? $statusService->resolveEndDateRequired($subscriberId, $request->input('job_role'))
@@ -3443,6 +3460,17 @@ class WebController extends Controller
                 $oldStatus = $application->application_status ?: 'Client Registered';
                 $client = Clients::find($request->client_id);
                 $subscriber = User::find($client->subscriber_id);
+                // A status only moves forward: past statuses (and any change after Withdrawn / Cancelled /
+                // Closed) are refused, as on the Applications list.
+                $statusError = $statusService->transitionError(
+                    (int) $application->subscriber_id,
+                    (string) $request['job_role'],
+                    $oldStatus,
+                    (string) $request['job_status']
+                );
+                if ($statusError) {
+                    return back()->withInput()->withErrors(['job_status' => $statusError]);
+                }
                 $ccErrors = $ccService->validateEntrySelection(
                     $subscriber,
                     $resolveVisaCountry($request['visa_country']),
@@ -4129,6 +4157,15 @@ class WebController extends Controller
             return back()->with('download_error', 'Only the account owner can download all consultancy data.');
         }
         $subscriber = $user;
+
+        // Data-claim time: the data can be downloaded until 60 days after the subscription expired.
+        $lapseService = app(\App\Services\SubscriptionLapseService::class);
+        if ($user->user_type === 'Subscriber' && !$lapseService->withinDataClaimTime($subscriber)) {
+            $claimEnd = $lapseService->dataClaimEnd($subscriber);
+            return back()->with('download_error', 'The data-claim time ended on '
+                . ($claimEnd ? $claimEnd->format('d-m-Y') : 'day 60 after expiry')
+                . ' (' . \App\Services\SubscriptionLapseService::DATA_CLAIM_DAYS . ' days after your subscription expired). Please renew to access your data.');
+        }
 
         $timestamp = now()->format('Ymd_His');
         $baseDir = storage_path('app/temp_exports/' . $subscriber->id . '_' . $timestamp);

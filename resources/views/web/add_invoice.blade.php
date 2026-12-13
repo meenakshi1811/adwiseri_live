@@ -18,7 +18,7 @@
                         <input type="hidden" name="local_time" class="localtime" />
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Client Name<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Client Name<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="client" id="client_id" required
@@ -37,7 +37,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Service Offered (Application/Other)<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Service Offered (Application/Other)<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="application_id" id="application_id" class="form-control form-select @error('application_id') is-invalid @enderror" aria-describedby="emailHelp" required>
@@ -50,7 +50,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Service Description<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Service Description<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="detail" type="text" minlength="2" maxlength="200"
@@ -64,7 +64,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Amount To Pay<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Amount To Pay<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="amount" required type="number" min="0" step="0.01"
@@ -82,7 +82,7 @@
                                 'isLocked' => false,
                             ])
                             <div class="col-md-4 p-1">
-                                <label>Invoice Status<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Invoice Status<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="status" id="status"
@@ -101,7 +101,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Payment Due Date<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Payment Due Date<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="due_date" type="text" required

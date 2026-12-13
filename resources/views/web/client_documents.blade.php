@@ -29,12 +29,12 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 
                 <div style="display: {{ (old('client_id') || $errors->any()) ? 'block' : 'none' }};" class="col" id="new_document">
                     <h3 class="text-primary entry-form-title">Add New Document</h3>
-                    <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('upload_client_document') }}" enctype="multipart/form-data">
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('upload_client_document') }}" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" name="local_time" class="localtime" />
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Client ID<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Client ID<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="client_id" id="client_id" class="form-control form-select @error('client_id') is-invalid @enderror" required>
@@ -52,7 +52,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Application ID<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application ID<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="application_id" id="application_id" required class="form-control form-select @error('application_id') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
@@ -74,7 +74,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                 'selectedDocType' => old('doc_type'),
                             ])
                             <div class="col-md-4 p-1">
-                                <label>Document Name<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Document Name<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="doc_name" type="text" minlength="3" maxlength="100" class="form-control @error('doc_name') is-invalid @enderror" id="doc_name" aria-describedby="emailHelp" value="{{ old('doc_name') }}" required placeholder="Document Name" autocomplete="doc_name">
@@ -85,7 +85,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                             @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Upload Document (File)<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Upload Document (File)<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="doc_file" type="file" class="form-control @error('doc_file') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" accept=".jpg,.jpeg,.png,.pdf" required>

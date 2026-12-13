@@ -33,6 +33,7 @@ class NotificationService
         'eligibility_criteria' => 'Eligibility criteria changes',
         'task_reminders' => 'Task Reminders',
         'meeting_reminders' => 'Meeting Reminders',
+        'team_meetings' => 'Team meeting invitations & replies',
         'deadline_reminders' => 'Deadline Reminders',
         'support_ticket_updates' => 'Support ticket responses & closures',
     ];

@@ -170,6 +170,18 @@ class SubscriptionCheckout
         } else {
             SubscriptionTermPricing::applyMembershipDates($user, $duration, $category, $previousExpiry);
         }
+        // The term just bought, for the plan limits: a renewal runs on from the old expiry date (or
+        // today, if that has passed) and its allowance starts then, without the old term's leftovers.
+        $termStart = $category === 'renewal' && $previousExpiry && $previousExpiry->gt(now())
+            ? $previousExpiry->copy()
+            : Carbon::parse($user->membership_start_date);
+        app(UsageLedgerService::class)->recordTerm(
+            $user,
+            $termStart,
+            Carbon::parse($user->membership_expiry_date),
+            $this->isFreePlan($plan) ? 1 : $duration,
+            $plan->plan_name
+        );
         $walletAfterPayment = $forfeitWallet ? 0.0 : max(0.0, round($previousWallet - $walletApplied, 2));
         $user->wallet = round($walletAfterPayment + $creditExcess, 2);
         app(SubscriptionLapseService::class)->clearOnPurchase($user);

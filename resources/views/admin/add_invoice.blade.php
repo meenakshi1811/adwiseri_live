@@ -16,7 +16,7 @@
                         @csrf
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Subscriber<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Subscriber<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="subscriber" id="subscriber" required class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
@@ -43,7 +43,7 @@
                                 'isLocked' => false,
                             ])
                             <div class="col-md-4 p-1">
-                                <label>Invoice Status<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Invoice Status<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="status" id="status" class="form-control form-select @error('status') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -60,7 +60,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Payment Due Date<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Payment Due Date<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="due_date" required type="text" class="form-control datepicker @error('due_date') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('due_date', date('d-m-Y')) }}"

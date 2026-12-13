@@ -7,7 +7,7 @@
         --do-muted: #5A6275;
         --do-line: #E2E6F0;
         --do-surface: #FFFFFF;
-        --do-wash: #F5F6FA;
+        --do-wash: #F0F3FF;
         --do-primary: #695EEE;
         --do-primary-deep: #4C3BB7;
         --do-primary-soft: rgba(105, 94, 238, 0.1);
@@ -296,7 +296,7 @@
     }
 
     .do-btn-primary:hover {
-        background: #F5F6FA;
+        background: #F0F3FF;
         color: var(--do-primary-deep);
         transform: translateY(-1px);
     }

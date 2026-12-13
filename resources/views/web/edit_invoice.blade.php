@@ -21,7 +21,7 @@
                     <input type="hidden" name="local_time" class="localtime" />
                     <div class="row">
                         <div class="col-md-4 p-1">
-                            <label>Client Name<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Client Name<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <select name="client" id="client_id" required
@@ -46,7 +46,7 @@
                         @endphp
 
                         <div class="col-md-4 p-1">
-                            <label>Service Offered (Application/Other)<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Service Offered (Application/Other)<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <select name="application_id" id="application_id"
@@ -62,7 +62,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Service Description<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Service Description<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="detail" type="text" minlength="2" maxlength="200"
@@ -75,7 +75,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Amount To Pay<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Amount To Pay<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="amount" type="number" min="0" step="0.01" required
@@ -87,7 +87,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>{{ $taxLabel ?? 'Tax' }} (%)<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>{{ $taxLabel ?? 'Tax' }} (%)<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="tax" type="number" min="0" max="100" step="0.01" required
@@ -104,7 +104,7 @@
                         ])
 
                         <div class="col-md-4 p-1">
-                            <label>Invoice Status<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Invoice Status<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <select name="status" class="form-control form-select @error('status') is-invalid @enderror" required>
@@ -124,7 +124,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Payment Due Date<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Payment Due Date<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="due_date" type="text" required

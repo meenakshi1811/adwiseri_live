@@ -36,7 +36,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                     <input type="hidden" name="local_time" class="localtime" />
                     <div class="row">
                         <div class="col-md-4 p-1">
-                            <label>Client<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Client<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <select name="client" id="client" class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -52,7 +52,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                             @enderror
                         </div>
                         <div class="col-md-4 p-1">
-                            <label>Application<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Application<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <select name="application" id="application" class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -65,7 +65,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                             @enderror
                         </div>
                         <div class="col-md-4 p-1">
-                            <label>Communication Type<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Communication Type<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <select name="communication_type" class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -82,7 +82,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                             @enderror
                         </div>
                         <div class="col-md-4 p-1">
-                            <label>Communication Date<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Communication Date<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input type="datetime-local" id="comm_date" max="{{ now()->format('Y-m-d\TH:i') }}" value="{{ now()->format('Y-m-d\TH:i') }}" onfocus="set_max()" name="communication_date" class="form-control" autocomplete="off" required />
@@ -93,10 +93,10 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                             @enderror
                         </div>
                         <div class="col-md-4 p-1">
-                            <label>Details<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Note (Detail)<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
-                            <textarea name="discussion" class="form-control" rows="3" minlength="5" maxlength="25000" placeholder="Details" required>{{old('discussion')}}</textarea>
+                            <textarea name="discussion" class="form-control" rows="3" minlength="5" maxlength="25000" placeholder="Note (Detail)" required>{{old('discussion')}}</textarea>
                             @error('discussion')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>

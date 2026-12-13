@@ -28,6 +28,9 @@ class SubscriptionLapseService
     public const LAPSE_TERM_DAYS = 30;
     public const LOST_BUSINESS_DAYS = 60;
 
+    /** Days after expiry during which the subscriber can still download all their data (data-claim time). */
+    public const DATA_CLAIM_DAYS = 60;
+
     /** Wallet ledger row type for the credit removed when the lapse term ends. */
     public const WALLET_FORFEIT_TYPE = 'Wallet Forfeited (Lapse Term Ended)';
 
@@ -47,6 +50,25 @@ class SubscriptionLapseService
     public function isLapsed(User $subscriber): bool
     {
         return SubscriptionTermPricing::isSubscriptionLapsed($subscriber);
+    }
+
+    /**
+     * True while the subscriber may still claim (download) their data: while the subscription runs and
+     * for DATA_CLAIM_DAYS after it expires, lapse term included.
+     */
+    public function withinDataClaimTime(User $subscriber): bool
+    {
+        $days = $this->daysSinceExpiry($subscriber);
+
+        return $days === null || $days <= self::DATA_CLAIM_DAYS;
+    }
+
+    /** The last day the data can be downloaded (expiry + 60 days), for messages. */
+    public function dataClaimEnd(User $subscriber): ?Carbon
+    {
+        return empty($subscriber->membership_expiry_date)
+            ? null
+            : Carbon::parse($subscriber->membership_expiry_date)->startOfDay()->addDays(self::DATA_CLAIM_DAYS);
     }
 
     public function isLostBusiness(User $subscriber): bool

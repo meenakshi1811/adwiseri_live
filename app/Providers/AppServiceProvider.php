@@ -34,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         View::share('copyrightYears', BrandedMail::copyrightYears());
         View::share('supportEmail', BrandedMail::supportEmail());
 
+        $this->countDeletedRecordsTowardsLimits();
+
         // Ensure platform default Reply-To is registered even when MAIL_REPLY_TO_ADDRESS is blank in .env
         Mail::alwaysReplyTo(BrandedMail::supportEmail(), BrandedMail::supportName());
 
@@ -105,6 +107,35 @@ class AppServiceProvider extends ServiceProvider
             }
 
             return $check['valid'];
+        });
+    }
+
+    /**
+     * Clients, staff users, associates and messages count towards the plan's limits once created or
+     * sent, even if they are deleted later: each deletion is recorded (UsageLedgerService) and added
+     * to the usage OfferBenefitService checks.
+     */
+    private function countDeletedRecordsTowardsLimits(): void
+    {
+        $ledger = fn () => app(\App\Services\UsageLedgerService::class);
+
+        \App\Models\Clients::deleted(function ($client) use ($ledger) {
+            $ledger()->recordDeletion((int) $client->subscriber_id, 'clients', (int) $client->id, $client->created_at);
+        });
+
+        \App\Models\User::deleted(function ($user) use ($ledger) {
+            // Only staff users of a subscriber count (not subscribers, admins or affiliates themselves).
+            if (!empty($user->added_by) && !in_array(strtolower((string) $user->user_type), ['subscriber', 'admin', 'affiliate'], true)) {
+                $ledger()->recordDeletion((int) $user->added_by, 'users', (int) $user->id, $user->created_at);
+            }
+        });
+
+        \App\Models\Associate::deleted(function ($associate) use ($ledger) {
+            $ledger()->recordDeletion((int) $associate->added_by, 'associates', (int) $associate->id, $associate->created_at);
+        });
+
+        \App\Models\Internal_communications::deleted(function ($message) use ($ledger) {
+            $ledger()->recordDeletion((int) $message->subscriber_id, 'messages', (int) $message->id, $message->created_at);
         });
     }
 }

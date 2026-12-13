@@ -121,6 +121,19 @@ html{scroll-padding-top:var(--ds-header-h)}
 .ds .mega{position:absolute;top:calc(100% + 14px);left:-24px;width:min(760px,90vw);display:grid;grid-template-columns:1.1fr 1fr .95fr;gap:8px;padding:14px;background:#fff;border:1px solid var(--ds-border);border-radius:var(--ds-r-lg);box-shadow:var(--ds-shadow-lg);opacity:0;visibility:hidden;transform:translateY(8px) scale(.98);transform-origin:top left;transition:opacity .22s,transform .22s var(--ds-ease),visibility .22s}
 .ds .mega::before{content:"";position:absolute;top:-16px;left:0;right:0;height:16px}
 .ds .dd.open .mega{opacity:1;visibility:visible;transform:none}
+/* Solutions menu: a short single-column list under its toggle, styled like the mega menu. */
+.ds .dd-menu{position:absolute;top:calc(100% + 14px);left:-12px;width:300px;display:grid;gap:2px;padding:12px;background:#fff;border:1px solid var(--ds-border);border-radius:var(--ds-r-lg);box-shadow:var(--ds-shadow-lg);opacity:0;visibility:hidden;transform:translateY(8px) scale(.98);transform-origin:top left;transition:opacity .22s,transform .22s var(--ds-ease),visibility .22s}
+.ds .dd-menu::before{content:"";position:absolute;top:-16px;left:0;right:0;height:16px}
+.ds .dd.open .dd-menu{opacity:1;visibility:visible;transform:none}
+.ds .dd-menu .dd-menu-all{margin:6px 10px 2px;padding-top:10px;border-top:1px solid var(--ds-border);font-size:14px}
+.ds .site-nav .dd-toggle.active{color:var(--ds-primary-700)}
+/* Seven menu items: a little tighter on narrower desktops so the header stays on one line. */
+@media (min-width:1101px) and (max-width:1280px){
+  .ds .site-header .wrap{gap:16px}
+  .ds .site-nav{margin-left:0;gap:2px}
+  .ds .site-nav > a,.ds .site-nav .dd-toggle{padding:10px 10px;font-size:14.5px}
+  .ds .header-cta .login{padding:10px}
+}
 .ds .mega-col{padding:8px}
 .ds .mega-col h6{margin:0 0 8px;padding:0 10px;font-family:var(--ds-font-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ds-muted);font-weight:600}
 .ds .mega-link{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;font-size:14.5px;font-weight:700;color:var(--ds-ink-2);transition:background .2s,color .2s}

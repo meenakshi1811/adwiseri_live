@@ -12,7 +12,7 @@
 @endphp
 
 <div class="col-md-4 p-1">
-    <label>Service to abroad-based client<span class="text-danger" style="font-size: 18px;">*</span></label>
+    <label>Service to abroad-based client<span class="text-danger required-mark">*</span></label>
 </div>
 <div class="col-md-8 p-1">
     <div class="d-flex flex-column gap-2">
@@ -35,7 +35,7 @@
 <div id="invoice-ar-tax-wrap" class="col-12 px-0" style="{{ $isExempt ? 'display:none' : '' }}">
     <div class="row mx-0 w-100">
         <div class="col-md-4 p-1">
-            <label>{{ $taxLabel }} (%)<span class="text-danger export-tax-required" style="font-size: 18px;">*</span></label>
+            <label>{{ $taxLabel }} (%)<span class="text-danger required-mark export-tax-required">*</span></label>
         </div>
         <div class="col-md-8 p-1">
             <input name="tax" id="tax_percent" type="number" min="0" max="100" step="0.01"

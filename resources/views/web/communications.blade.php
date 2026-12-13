@@ -21,13 +21,14 @@ $canDeleteMessages = $user->user_type == 'admin'
 @endphp
 
         <div class="col-lg-10 column-client">
-            <div class="col-12 d-flex justify-content-between align-items-center  mb-3">
-                    <h3 class="text-primary text-center flex-grow-1 text-center m-0">Communications</h3>
-              </div>
             <div class="client-dashboard">
+              {{-- Same title and separator line as the other Communication tabs. --}}
+              <div class="client-btn d-flex justify-content-between align-items-center mb-4">
+                  <h3 class="text-primary text-center flex-grow-1 text-center m-0">Communication Log</h3>
+              </div>
               @include('partials.communication_tabs', ['activeTab' => 'communication'])
 
-              <link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}">
+              <link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}?v=20261213b">
               @include('partials.communication_inbox_toolbar')
 
               <div class="table-wrapper m-0 communication">

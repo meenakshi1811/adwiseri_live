@@ -29,7 +29,7 @@
 }
 
 .adw-topbar-icon:hover {
-    background: #F5F6FA;
+    background: #F0F3FF;
     border-color: #fff;
     color: #4C3BB7;
     transform: translateY(-1px);
@@ -85,7 +85,7 @@
 }
 
 .icon-round:hover {
-    background: #F5F6FA;
+    background: #F0F3FF;
     border-color: #fff;
     color: #4C3BB7;
 }
@@ -386,32 +386,38 @@
     display: flex;
     flex-direction: column;
     gap: 0.9rem;
+    /* A line's gap below the section's separator line, as with every filters panel. */
+    margin-top: 1rem;
     margin-bottom: 1rem;
     padding: 1rem 1.1rem;
 }
 
+/* Title, explanation line and the unread / "Mark all as read" actions centred in the panel, above the
+   filter boxes (like the other modules' filter panels). */
 .comm-inbox-toolbar__header {
     align-items: center;
-    display: grid;
-    gap: 0.75rem 1rem;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    text-align: center;
 }
 
 .comm-inbox-toolbar__title-group {
     align-items: center;
     display: flex;
     gap: 0.75rem;
+    justify-content: center;
     min-width: 0;
+    text-align: left;
 }
 
 .comm-inbox-toolbar__header-actions {
     align-items: center;
     display: inline-flex;
     flex-shrink: 0;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 0.55rem;
-    justify-content: flex-end;
-    justify-self: end;
+    justify-content: center;
 }
 
 .comm-inbox-toolbar__main {
@@ -500,15 +506,6 @@
 }
 
 @media (max-width: 767px) {
-    .comm-inbox-toolbar__header {
-        grid-template-columns: 1fr;
-    }
-
-    .comm-inbox-toolbar__header-actions {
-        justify-content: flex-start;
-        justify-self: stretch;
-        width: 100%;
-    }
 
     .comm-inbox-toolbar__legend {
         align-items: center;
@@ -640,7 +637,7 @@
 }
 
 .comm-status-sent {
-    background: #F5F6FA;
+    background: #F0F3FF;
     border-color: #bbf7d0;
     color: #047857;
 }
@@ -748,14 +745,14 @@ tr.comm-row-unread .comm-view-btn {
 }
 
 .comm-mark-read-btn {
-    background: #F5F6FA !important;
+    background: #F0F3FF !important;
     border-color: #bbf7d0 !important;
     color: #047857 !important;
 }
 
 .column-client .comm-mark-read-btn,
 .column-client .action-icon .comm-mark-read-btn {
-    background: #F5F6FA !important;
+    background: #F0F3FF !important;
     border-color: #bbf7d0 !important;
     color: #047857 !important;
 }

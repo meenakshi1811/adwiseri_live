@@ -26,11 +26,16 @@
     max-width: 50%;
     padding-right: 0.75rem;
   }
+  /* Captions styled like the entry-form labels (e.g. Add Meeting Note): the body font (Lato), 14px,
+     semi-bold. They are h6 tags, which the theme otherwise sets in the heading font. */
   #message_form .msg-label h6 {
     margin: 0;
-    font-size: 1rem;
+    font-family: var(--ds-font-body, 'Lato', sans-serif) !important;
+    font-size: 14px;
     font-weight: 600;
+    letter-spacing: normal;
     line-height: 1.4;
+    color: var(--ds-ink-2, #1E293B);
   }
   #message_form .msg-field {
     flex: 0 0 50%;

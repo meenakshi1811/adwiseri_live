@@ -9,7 +9,7 @@
                 @csrf
                 <input type="hidden" name="id" value="{{ $invoice->id }}" />
                 <div class="row">
-                    <div class="col-md-4 p-1"><label>Select Associate<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Select Associate<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <select name="associate_id" id="associateSelect" class="form-control form-select @error('associate_id') is-invalid @enderror" required>
                             <option value="">Select Associate</option>
@@ -20,7 +20,7 @@
                         @error('associate_id')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Select Client<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Select Client<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <select name="client_id" id="clientSelect" class="form-control form-select @error('client_id') is-invalid @enderror" required>
                             <option value="">Select Client</option>
@@ -31,7 +31,7 @@
                         @error('client_id')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Link Application<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Link Application<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <select name="application_id" id="applicationSelect" class="form-control form-select @error('application_id') is-invalid @enderror" required>
                             <option value="">Select Application</option>
@@ -42,19 +42,19 @@
                         @error('application_id')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Select Services<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Select Services<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         @php $selectedInvoiceServices = old('services', array_filter(array_map('trim', explode(',', (string)($invoice->services ?: $invoice->service_provided))))); @endphp
                         @include('web.associates._service_checkboxes', ['services' => $services, 'selectedServices' => $selectedInvoiceServices])
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Fees<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Fees<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <input name="fees" type="number" step="0.01" min="0" class="form-control @error('fees') is-invalid @enderror" value="{{ old('fees', $invoice->fees) }}" required placeholder="Fees">
                         @error('fees')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Status<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Status<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <select name="status" class="form-control form-select @error('status') is-invalid @enderror" required>
                             @foreach($statusOptions as $value => $label)

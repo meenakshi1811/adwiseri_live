@@ -81,35 +81,35 @@
   if (drawer && burger) {
     burger.addEventListener('click', openDrawer);
     $$('[data-close]', drawer).forEach(function (el) { el.addEventListener('click', closeDrawer); });
-    var mAcc = $('#mAcc');
-    if (mAcc) {
+    // Accordions in the drawer (Solutions, Use Cases).
+    $$('.m-acc', drawer).forEach(function (mAcc) {
       $('button', mAcc).addEventListener('click', function (e) {
         var o = mAcc.classList.toggle('open');
         e.currentTarget.setAttribute('aria-expanded', o ? 'true' : 'false');
       });
-    }
+    });
     window.addEventListener('resize', function () { if (window.innerWidth > 1100) { closeDrawer(); } });
   }
 
-  /* ---------- Mega menu: hover on desktop, click + keyboard everywhere ---------- */
-  var dd = $('#ucDropdown');
+  /* ---------- Nav menus (Solutions, Use Cases): hover on desktop, click + keyboard everywhere ---------- */
   var setFilter = function () {};
-  if (dd) {
+  $$('.site-nav .dd').forEach(function (dd) {
     var ddBtn = $('.dd-toggle', dd);
+    if (!ddBtn) { return; }
     var ddTimer;
     var openDD = function (o) { dd.classList.toggle('open', o); ddBtn.setAttribute('aria-expanded', o ? 'true' : 'false'); };
     dd.addEventListener('mouseenter', function () { if (canHover) { clearTimeout(ddTimer); openDD(true); } });
     dd.addEventListener('mouseleave', function () { ddTimer = setTimeout(function () { openDD(false); }, 160); });
     ddBtn.addEventListener('click', function () { openDD(!dd.classList.contains('open')); });
     document.addEventListener('click', function (e) { if (!dd.contains(e.target)) { openDD(false); } });
-    $$('.mega-link', dd).forEach(function (a) {
+    $$('.mega-link, .dd-menu-all', dd).forEach(function (a) {
       a.addEventListener('click', function () {
         openDD(false);
         if (a.dataset.uc) { setFilter(a.dataset.uc); }
       });
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { openDD(false); } });
-  }
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeDrawer(); } });
 
   /* ---------- Reveal on scroll ---------- */

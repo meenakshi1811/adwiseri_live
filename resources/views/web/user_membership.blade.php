@@ -1,7 +1,7 @@
 @extends('web.layout.main')
 
 @push('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/subscription-module.css') }}?v=20261211a">
+<link rel="stylesheet" href="{{ asset('web_assets/css/subscription-module.css') }}?v=20261213a">
 @endpush
 
 @section('main-section')

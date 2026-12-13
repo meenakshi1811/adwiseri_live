@@ -40,6 +40,7 @@ class SectionAccessService
             'messaging' => ['label' => 'Messaging', 'entry' => 'messaging', 'routes' => ['messaging', 'send_message', 'view_message', 'messages_delete', 'messages_mark_read', 'messages_mark_all_read']],
             'meeting_notes' => ['label' => 'Meeting Notes', 'entry' => 'client_discussion', 'routes' => ['client_discussion', 'post_client_discussion']],
             'communication' => ['label' => 'Communication', 'entry' => 'communications', 'routes' => ['communications', 'communicate', 'view_communication']],
+            'team_meetings' => ['label' => 'Team Meetings', 'entry' => 'team_meetings', 'routes' => ['team_meetings', 'team_meetings.store']],
             'email_broadcast' => ['label' => 'Email Broadcast', 'entry' => 'email_broadcast', 'routes' => ['email_broadcast', 'send_email_broadcast', 'upload_email_broadcast_image', 'email_broadcast_log_data', 'email_broadcast_log_recipients']],
         ],
         'Associates' => [

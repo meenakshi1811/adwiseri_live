@@ -21,8 +21,14 @@
         @endunless
         @unless(section_blocked('Communication', 'communication'))
         <button type="button" class="comm-nav-tab {{ $activeTab === 'communication' ? 'active' : '' }}" onclick="window.location.href='{{ route('communications') }}'">
-            <i class="fa-solid fa-inbox"></i>
-            Communication
+            <i class="fa-solid fa-envelope"></i>
+            Communication Log
+        </button>
+        @endunless
+        @unless(section_blocked('Communication', 'team_meetings'))
+        <button type="button" class="comm-nav-tab {{ $activeTab === 'team_meetings' ? 'active' : '' }}" onclick="window.location.href='{{ route('team_meetings') }}'">
+            <i class="fa-solid fa-video"></i>
+            Team Meetings
         </button>
         @endunless
         @unless(section_blocked('Communication', 'email_broadcast'))

@@ -22,7 +22,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
     border: 0;
     border-radius: 12px;
     padding: 14px 16px;
-    background: var(--ds-bg-soft, #F5F6FA);
+    background: var(--ds-bg-soft, #F0F3FF);
 }
 
 /* The form sits straight on the panel (no white box of its own). */
@@ -184,7 +184,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         {{-- The page title above already says "Application Tracking". --}}
                         <div class="row tracking-filters">
                             <div class="col-12 col-md-6 col-xl">
-                                <label class="tracking-label" for="client">Select Client<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label class="tracking-label" for="client">Select Client<span class="text-danger required-mark">*</span></label>
                                 <select name="client_id" id="client" required class="form-control form-select @error('client') is-invalid @enderror">
                                     <option value="">Select Client</option>
                                     {{-- Options will be loaded via AJAX --}}
@@ -198,7 +198,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                             </div>
                             <!-- APPLICATION DROPDOWN -->
                             <div class="col-12 col-md-6 col-xl">
-                                <label class="tracking-label" for="application">Select Application<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label class="tracking-label" for="application">Select Application<span class="text-danger required-mark">*</span></label>
                                 <select name="application" id="application" required class="form-control form-select @error('client') is-invalid @enderror">
                                     <option value="">Select Application</option>
                                 </select>

@@ -112,7 +112,7 @@
     .doc-tree-folder { margin: 0 0 4px; }
     .doc-tree-folder > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; user-select: none; color: var(--ds-ink, #1F2240); }
     .doc-tree-folder > summary::-webkit-details-marker { display: none; }
-    .doc-tree-folder > summary:hover { background: var(--ds-bg-soft, #F5F6FA); }
+    .doc-tree-folder > summary:hover { background: var(--ds-bg-soft, #F0F3FF); }
     .doc-tree-folder > summary strong { font-weight: 700; font-size: 15px; }
     .doc-tree-chevron { font-size: 11px; width: 12px; color: #6B7185; transition: transform .15s ease; }
     .doc-tree-folder[open] > summary .doc-tree-chevron { transform: rotate(90deg); }

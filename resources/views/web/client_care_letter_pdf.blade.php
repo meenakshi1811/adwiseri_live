@@ -28,7 +28,7 @@
     <p>Thank you for instructing {{ $organisation_name }}.</p>
 
     @if($letter_type === 'oisc_iaa')
-        <p>We are a registered immigration advice and services provider regulated in the UK by the Immigration Advice Authority (IAA). Our IAA/OISC registration number is {{ $oisc_registration_number }}.</p>
+        <p>We are a registered immigration advice and services provider regulated in the UK by the Immigration Advice Authority (IAA). Our IAA registration number (formerly OISC) is {{ $oisc_registration_number }}.</p>
         <p>We are authorised to provide immigration advice and services at {{ $authorisation_level }}. The regulator has the power to examine your file as part of its oversight role.</p>
     @endif
 

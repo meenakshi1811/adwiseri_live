@@ -23,7 +23,7 @@
 </div>
 
 <div class="col-md-4 p-1">
-    <label>Document Type<span class="text-danger" style="font-size: 18px;">*</span></label>
+    <label>Document Type<span class="text-danger required-mark">*</span></label>
 </div>
 <div class="col-md-8 p-1">
     <select name="doc_type" id="{{ $typeFieldId }}" class="form-control form-select @error('doc_type') is-invalid @enderror" required

@@ -1,7 +1,7 @@
 @extends('admin.layout.main')
 
 @push('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261211b">
+<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261213b">
 @endpush
 
 <style>
@@ -350,6 +350,56 @@
         padding-top: 1.15rem;
     }
 
+    /* Each step's inputs on one line (wrapping on narrow screens), to leave room for the table. */
+    .offers-inline-row {
+        align-items: flex-start;
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem 1rem;
+    }
+
+    .offers-inline-row > .offers-inline-item {
+        flex: 1 1 200px;
+        min-width: 0;
+    }
+
+    .offers-inline-row > .offers-inline-item--wide {
+        flex: 2 1 380px;
+    }
+
+    .offers-inline-row .offers-field-label {
+        display: block;
+    }
+
+    /* Applicable on (Plan) / in (Region): a select-like button opening a checkbox list. */
+    .offers-check-dropdown {
+        position: relative;
+    }
+
+    #offers-settings-form .offers-check-dropdown__toggle {
+        background-color: #fff;
+        overflow: hidden;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        width: 100%;
+    }
+
+    .offers-check-dropdown .offers-check-dropdown__menu {
+        box-shadow: 0 10px 24px rgba(15, 23, 42, .12);
+        display: none;
+        grid-template-columns: 1fr;
+        left: 0;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        z-index: 30;
+    }
+
+    .offers-check-dropdown.is-open .offers-check-dropdown__menu {
+        display: grid;
+    }
+
     .offers-section-hidden {
         display: none !important;
     }
@@ -463,6 +513,10 @@
                 <li class="nav-item">
                     <button class="nav-link" id="service-tab" data-bs-toggle="tab" href="#service" role="tab"
                         aria-controls="service" aria-selected="false">Discounts & Offers</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="commissions-tab" data-bs-toggle="tab" href="#commissions" role="tab"
+                        aria-controls="commissions" aria-selected="false">Commissions</button>
                 </li>
                 <li class="nav-item">
                     <button class="nav-link" id="reports-tab" data-bs-toggle="tab" href="#reports" role="tab"
@@ -676,7 +730,9 @@
                                     Offer Detail
                                 </div>
 
-                                <div id="offer-subtype-row" class="mb-3 offers-section-hidden">
+                                {{-- Offer Type, Start / End Date and the amount sit on one line. --}}
+                                <div class="offers-inline-row">
+                                <div id="offer-subtype-row" class="offers-inline-item offers-section-hidden">
                                     <label class="offers-field-label" id="offer-subtype-label" for="discount_type">Offer Type</label>
                                     <select id="discount_type" name="discount_type" class="form-control form-select">
                                         <option value="">Select an option</option>
@@ -701,22 +757,21 @@
                                     @enderror
                                 </div>
 
-                                <div id="offer-date-range" class="offers-section-hidden">
-                                    <label class="offers-field-label">Offer Duration</label>
+                                <div id="offer-date-range" class="offers-inline-item offers-inline-item--wide offers-section-hidden">
                                     <div class="offers-date-grid">
                                         <div>
-                                            <label class="offers-field-hint mb-1" for="offer_start_date">Start Date</label>
+                                            <label class="offers-field-label" for="offer_start_date">Offer Start Date</label>
                                             <input type="text" id="offer_start_date" name="offer_start_date" class="form-control offer-date-input" value="{{ old('offer_start_date') }}" placeholder="dd-mm-yyyy" autocomplete="off" />
                                         </div>
                                         <div>
-                                            <label class="offers-field-hint mb-1" for="offer_end_date">End Date</label>
+                                            <label class="offers-field-label" for="offer_end_date">Offer End Date</label>
                                             <input type="text" id="offer_end_date" name="offer_end_date" class="form-control offer-date-input" value="{{ old('offer_end_date') }}" placeholder="dd-mm-yyyy" autocomplete="off" />
                                         </div>
                                     </div>
                                     <span class="offers-field-hint">Benefits will be applied for selected subscriber(s) between these dates.</span>
                                 </div>
 
-                        <div id="dynamic-field" class="offers-section-hidden">
+                        <div id="dynamic-field" class="offers-inline-item offers-section-hidden">
                             <label class="offers-field-label" for="discount_value" id="discount_label">Discount Amount</label>
                             <input type="number" id="discount_value" name="discount_value" class="form-control"
                                 placeholder="Enter value" min="1" step="any" value="{{ old('discount_value') }}" />
@@ -724,6 +779,7 @@
                                 <span class="text-danger small">{{ $message }}</span>
                             @enderror
                         </div>
+                        </div>{{-- /.offers-inline-row --}}
                         <div id="free-upgrade-hint" class="offers-info-banner offers-section-hidden">
                             Free Upgrade moves each eligible subscriber to the next higher paid plan (for example Solo to Adwiseri, Adwiseri to Adwiseri+). Subscription dates stay the same and no charge is applied. A confirmation email is sent automatically.
                         </div>
@@ -735,39 +791,78 @@
                                     <span id="offer-audience-step-title">Select Subscriber(s)</span>
                                 </div>
 
-                                <div class="mb-3">
+                                {{-- Subscriber(s), Applicable on (Plan) and Applicable in (Region) on one line. --}}
+                                <div class="offers-inline-row mb-3">
+                                <div class="offers-inline-item">
                                     <label class="offers-field-label" for="subscriber_type">Subscriber(s)</label>
                                     <select id="subscriber_type" name="subscriber_type" class="form-control form-select" required>
-                                        <option value="existing" {{ old('subscriber_type', 'existing') == 'existing' ? 'selected' : '' }}>Existing Subscribers</option>
+                                        <option value="all" {{ old('subscriber_type', 'all') == 'all' ? 'selected' : '' }}>All Subscribers</option>
+                                        <option value="existing" {{ old('subscriber_type') == 'existing' ? 'selected' : '' }}>Existing Subscribers</option>
                                         <option value="loyal" {{ old('subscriber_type') == 'loyal' ? 'selected' : '' }}>Loyal Subscribers (Over 5 Years)</option>
                                         <option value="new" {{ old('subscriber_type') == 'new' ? 'selected' : '' }}>New Subscribers</option>
                                     </select>
-                                    <span class="offers-field-hint mb-3" id="subscriber-type-hint">Select one or more subscribers from the checklist below.</span>
+                                    <span class="offers-field-hint" id="subscriber-type-hint">Select one or more subscribers from the checklist below.</span>
                                 </div>
 
-                                <div id="applicable-plans-row" class="mb-3 offers-section-hidden">
-                                    <label class="offers-field-label d-block mb-2">Applicable on (Plan)</label>
-                                    <div class="offers-plan-picker" id="applicable-plans-picker">
-                                        @php
-                                            $oldApplicablePlans = old('applicable_plans', ['all']);
-                                            if (!is_array($oldApplicablePlans)) {
-                                                $oldApplicablePlans = [$oldApplicablePlans];
-                                            }
-                                        @endphp
-                                        @foreach (\App\Services\OfferBenefitService::applicablePlanOptions() as $planKey => $planLabel)
-                                            <label class="offers-plan-item">
-                                                <input type="checkbox"
-                                                    class="applicable-plan-checkbox"
-                                                    name="applicable_plans[]"
-                                                    value="{{ $planKey }}"
-                                                    data-plan-all="{{ $planKey === 'all' ? '1' : '0' }}"
-                                                    {{ in_array($planKey, $oldApplicablePlans, true) ? 'checked' : '' }}>
-                                                <span class="offers-plan-item__name">{{ $planLabel }}</span>
-                                            </label>
-                                        @endforeach
+                                <div id="applicable-plans-row" class="offers-inline-item offers-section-hidden">
+                                    <label class="offers-field-label" id="applicable-plans-label">Applicable on (Plan)</label>
+                                    @php
+                                        $oldApplicablePlans = old('applicable_plans', ['all']);
+                                        if (!is_array($oldApplicablePlans)) {
+                                            $oldApplicablePlans = [$oldApplicablePlans];
+                                        }
+                                    @endphp
+                                    <div class="offers-check-dropdown" data-check-dropdown>
+                                        <button type="button" class="form-select offers-check-dropdown__toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="applicable-plans-label">
+                                            <span data-check-dropdown-summary>All</span>
+                                        </button>
+                                        <div class="offers-plan-picker offers-check-dropdown__menu" id="applicable-plans-picker">
+                                            @foreach (\App\Services\OfferBenefitService::applicablePlanOptions() as $planKey => $planLabel)
+                                                <label class="offers-plan-item">
+                                                    <input type="checkbox"
+                                                        class="applicable-plan-checkbox"
+                                                        name="applicable_plans[]"
+                                                        value="{{ $planKey }}"
+                                                        data-plan-all="{{ $planKey === 'all' ? '1' : '0' }}"
+                                                        {{ in_array($planKey, $oldApplicablePlans, true) ? 'checked' : '' }}>
+                                                    <span class="offers-plan-item__name">{{ $planLabel }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
                                     </div>
-                                    <span class="offers-field-hint">Select All, or one or more subscription plans this automated offer should apply to.</span>
+                                    <span class="offers-field-hint">All, or one or more plans.</span>
                                 </div>
+
+                                {{-- Dual pricing: limit the offer to countries on the regular or the discounted price list. --}}
+                                <div id="applicable-regions-row" class="offers-inline-item">
+                                    <label class="offers-field-label" id="applicable-regions-label">Applicable in (Region)</label>
+                                    @php
+                                        $oldApplicableRegions = old('applicable_regions', ['all']);
+                                        if (!is_array($oldApplicableRegions)) {
+                                            $oldApplicableRegions = [$oldApplicableRegions];
+                                        }
+                                    @endphp
+                                    <div class="offers-check-dropdown" data-check-dropdown>
+                                        <button type="button" class="form-select offers-check-dropdown__toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="applicable-regions-label">
+                                            <span data-check-dropdown-summary>All</span>
+                                        </button>
+                                        <div class="offers-plan-picker offers-check-dropdown__menu" id="applicable-regions-picker">
+                                            @foreach (\App\Services\OfferBenefitService::applicableRegionOptions() as $regionKey => $regionLabel)
+                                                <label class="offers-plan-item">
+                                                    <input type="checkbox"
+                                                        class="applicable-region-checkbox"
+                                                        name="applicable_regions[]"
+                                                        value="{{ $regionKey }}"
+                                                        data-region-all="{{ $regionKey === 'all' ? '1' : '0' }}"
+                                                        {{ in_array($regionKey, $oldApplicableRegions, true) || in_array('all', $oldApplicableRegions, true) ? 'checked' : '' }}>
+                                                    <span class="offers-plan-item__name">{{ $regionLabel }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                    <span class="offers-field-hint">All, Regular-Priced or Discounted-Priced countries.</span>
+                                </div>
+                                </div>{{-- /.offers-inline-row --}}
 
                                 <div id="subscriber-picker-row">
                                     <label class="offers-field-label d-block mb-2">Select Subscriber(s)</label>
@@ -792,7 +887,8 @@
                                                     <label class="offers-subscriber-item" data-subscriber-item>
                                                         <input type="checkbox" class="subscriber-checkbox" name="subscribers[]" value="{{ $suser->id }}"
                                                             data-created="{{ \Carbon\Carbon::parse($suser->created_at)->format('Y-m-d') }}"
-                                                            data-loyal-since="{{ $loyalSince->format('Y-m-d') }}">
+                                                            data-loyal-since="{{ $loyalSince->format('Y-m-d') }}"
+                                                            data-pricing-region="{{ $offerBenefitService->subscriberPricingRegion($suser) ?? '' }}">
                                                         <div class="offers-subscriber-item__body">
                                                             <div class="offers-subscriber-item__name">{{ $suser->name }}</div>
                                                             <div class="offers-subscriber-item__meta">ID <strong>{{ $suser->id }}</strong> &middot; {{ $suser->membership }}</div>
@@ -1034,6 +1130,8 @@
                         'subscriberLookup' => $subscriberLookup ?? collect(),
                     ])
                 </div>
+
+                @include('admin.partials.admin_commission_settings')
 
                 @include('admin.partials.admin_dashboard_settings')
             </div>
@@ -1591,6 +1689,13 @@
                         }
                     }
 
+                    // Applicable in (Region): hide subscribers in an unticked pricing region (unknown region: kept).
+                    const region = box.dataset.pricingRegion || '';
+                    if (region && !document.querySelector('.applicable-region-checkbox[value="all"]:checked')
+                        && !document.querySelector('.applicable-region-checkbox[value="' + region + '"]:checked')) {
+                        visible = false;
+                    }
+
                     if (selectedOfferType) {
                         const eligibility = subscriberOfferEligibility[box.value];
                         visible = visible && eligibility && eligibility[selectedOfferType] === true;
@@ -1688,6 +1793,7 @@
             function updateAudienceHint(audience, mode) {
                 if (mode === 'automated') {
                     const automatedHints = {
+                        all: 'This offer will apply automatically to all paid subscribers (existing, loyal and new) during the offer period. No manual selection is required.',
                         existing: 'This offer will apply automatically to all existing paid subscribers during the offer period. No manual selection is required.',
                         loyal: 'This offer will apply automatically to loyal subscribers (5+ years) during the offer period. No manual selection is required.',
                         new: 'This offer will apply automatically to new subscribers who register during the offer period. No manual selection is required.',
@@ -1697,6 +1803,7 @@
                 }
 
                 const hints = {
+                    all: 'All paid subscribers are listed. Select one or more from the checklist.',
                     existing: 'All existing paid subscribers are listed. Select one or more from the checklist.',
                     loyal: 'Only subscribers with accounts over 5 years old are shown. Select from the checklist.',
                     new: 'Subscribers registered in the last 90 days are shown. Select from the checklist.',
@@ -1708,6 +1815,7 @@
                 hideSection(offerAudienceInfo);
                 if (mode === 'automated') {
                     const automatedInfo = {
+                        all: 'Automated offer for all paid subscribers (existing, loyal and new) between the offer start and end dates in Step 2.',
                         existing: 'Automated offer for all existing paid subscribers between the offer start and end dates in Step 2.',
                         loyal: 'Automated offer for loyal subscribers (5+ years) between the offer start and end dates in Step 2.',
                         new: 'Automated offer for new subscribers who register between the offer start and end dates in Step 2.',
@@ -1759,6 +1867,9 @@
                         showSection(applicablePlansRow);
                     }
                     ensureDefaultApplicablePlans();
+                    if (typeof refreshCheckDropdownSummaries === 'function') {
+                        refreshCheckDropdownSummaries();
+                    }
                 } else {
                     showSection(subscriberPickerRow);
                     if (applicablePlansRow) {
@@ -1817,8 +1928,80 @@
             applicablePlanCheckboxes.forEach(function(box) {
                 box.addEventListener('change', function() {
                     syncApplicablePlanCheckboxes(box);
+                    refreshCheckDropdownSummaries();
                 });
             });
+
+            /* Applicable in (Region): "All" ticks both regions; unticking one unticks "All";
+               ticking both ticks "All"; nothing ticked falls back to "All". */
+            const applicableRegionCheckboxes = Array.from(document.querySelectorAll('.applicable-region-checkbox'));
+            function syncApplicableRegionCheckboxes(changedBox) {
+                const allBox = applicableRegionCheckboxes.find(function(box) { return box.dataset.regionAll === '1'; });
+                const regionBoxes = applicableRegionCheckboxes.filter(function(box) { return box.dataset.regionAll !== '1'; });
+                if (!allBox) return;
+                if (changedBox === allBox) {
+                    regionBoxes.forEach(function(box) { box.checked = allBox.checked; });
+                } else {
+                    allBox.checked = regionBoxes.every(function(box) { return box.checked; });
+                }
+                if (!applicableRegionCheckboxes.some(function(box) { return box.checked; })) {
+                    applicableRegionCheckboxes.forEach(function(box) { box.checked = true; });
+                }
+            }
+            applicableRegionCheckboxes.forEach(function(box) {
+                box.addEventListener('change', function() {
+                    syncApplicableRegionCheckboxes(box);
+                    refreshCheckDropdownSummaries();
+                    filterSubscriberCheckboxes();
+                });
+            });
+            syncApplicableRegionCheckboxes(null);
+
+            /* The select-like buttons: open / close the checkbox list and show what is ticked. */
+            function refreshCheckDropdownSummaries() {
+                document.querySelectorAll('[data-check-dropdown]').forEach(function(dropdown) {
+                    const boxes = Array.from(dropdown.querySelectorAll('input[type="checkbox"]'));
+                    const allBox = boxes.find(function(box) { return box.value === 'all'; });
+                    const labelOf = function(box) {
+                        const name = box.closest('label').querySelector('.offers-plan-item__name');
+                        return name ? name.textContent.trim() : box.value;
+                    };
+                    const ticked = boxes.filter(function(box) { return box.checked && box !== allBox; });
+                    const summary = (allBox && allBox.checked) || !ticked.length
+                        ? 'All'
+                        : ticked.map(labelOf).join(', ');
+                    const target = dropdown.querySelector('[data-check-dropdown-summary]');
+                    if (target) target.textContent = summary;
+                });
+            }
+            document.querySelectorAll('[data-check-dropdown]').forEach(function(dropdown) {
+                const toggle = dropdown.querySelector('.offers-check-dropdown__toggle');
+                toggle.addEventListener('click', function() {
+                    const open = !dropdown.classList.contains('is-open');
+                    document.querySelectorAll('[data-check-dropdown].is-open').forEach(function(other) {
+                        other.classList.remove('is-open');
+                        other.querySelector('.offers-check-dropdown__toggle').setAttribute('aria-expanded', 'false');
+                    });
+                    dropdown.classList.toggle('is-open', open);
+                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+            });
+            document.addEventListener('click', function(event) {
+                document.querySelectorAll('[data-check-dropdown].is-open').forEach(function(dropdown) {
+                    if (!dropdown.contains(event.target)) {
+                        dropdown.classList.remove('is-open');
+                        dropdown.querySelector('.offers-check-dropdown__toggle').setAttribute('aria-expanded', 'false');
+                    }
+                });
+            });
+            document.addEventListener('keydown', function(event) {
+                if (event.key !== 'Escape') return;
+                document.querySelectorAll('[data-check-dropdown].is-open').forEach(function(dropdown) {
+                    dropdown.classList.remove('is-open');
+                    dropdown.querySelector('.offers-check-dropdown__toggle').setAttribute('aria-expanded', 'false');
+                });
+            });
+            refreshCheckDropdownSummaries();
 
             if (selectAllCheckbox) {
                 selectAllCheckbox.addEventListener('change', function() {
@@ -2262,6 +2445,18 @@
                 selectedSubscribers.forEach(function (subscriberId, index) {
                     formData['subscribers[' + index + ']'] = subscriberId;
                 });
+
+                const selectedRegions = [];
+                $('.applicable-region-checkbox:checked').each(function () {
+                    selectedRegions.push($(this).val());
+                });
+                if (!selectedRegions.length || selectedRegions.includes('all')) {
+                    formData['applicable_regions[0]'] = 'all';
+                } else {
+                    selectedRegions.forEach(function (regionKey, index) {
+                        formData['applicable_regions[' + index + ']'] = regionKey;
+                    });
+                }
 
                 if (isAutomated) {
                     formData.offer_start_date = offerStartDate;

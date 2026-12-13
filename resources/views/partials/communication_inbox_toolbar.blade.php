@@ -15,7 +15,7 @@
 <div class="comm-inbox-toolbar">
     <div class="comm-inbox-toolbar__header">
         <div class="comm-inbox-toolbar__title-group">
-            <span class="comm-inbox-toolbar__icon"><i class="fas fa-inbox"></i></span>
+            <span class="comm-inbox-toolbar__icon"><i class="fas fa-envelope"></i></span>
             <div>
                 <p class="comm-inbox-toolbar__title">Inbox overview</p>
                 <p class="comm-inbox-toolbar__subtitle">Unread messages are highlighted in the list below</p>
@@ -70,7 +70,7 @@
         </button>
     </div>
 </div>
-<link rel="stylesheet" href="{{ asset('web_assets/css/table-filter-toolbar.css') }}">
+<link rel="stylesheet" href="{{ asset('web_assets/css/table-filter-toolbar.css') }}?v=20261213a">
 @push('scripts')
 @include('partials.table_filter_scripts', ['tableId' => $communicationsTableId ?? 'clientTable', 'filterAttribute' => 'data-message-status'])
 @endpush

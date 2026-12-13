@@ -1,4 +1,4 @@
-{{-- Public header: announcement bar, primary navigation with the Use Cases mega menu, mobile drawer. --}}
+{{-- Public header: announcement bar, primary navigation with the Solutions menu and the Use Cases mega menu, mobile drawer. --}}
 @php
     $isHome = request()->is('/');
     $homeUrl = route('/');
@@ -8,6 +8,16 @@
     $featuresHref = route('features');
     $pricingHref = route('membership');
     $navUseCases = config('use_cases', []);
+    // Solutions menu (2nd item): each link opens its row on the Solutions page.
+    $solutionsHref = route('solutions');
+    $navSolutionLink = fn (string $id) => (request()->routeIs('solutions') ? '' : $solutionsHref) . '#' . $id;
+    $navSolutions = [
+        ['id' => 'solution-clients', 'icon' => 'user', 'title' => 'Client Management'],
+        ['id' => 'solution-users', 'icon' => 'users', 'title' => 'User Management'],
+        ['id' => 'solution-applications', 'icon' => 'passport', 'title' => 'Application Management'],
+        ['id' => 'solution-documents', 'icon' => 'folder', 'title' => 'Document Management'],
+        ['id' => 'solution-associates', 'icon' => 'briefcase', 'title' => 'Associate Management'],
+    ];
 
     $navPlans = isset($price_plans) ? collect($price_plans) : \App\Models\Membership::orderBy('created_at', 'asc')->get();
     $navFreePlan = $navPlans->first(function ($p) {
@@ -44,6 +54,15 @@
 
         <nav class="site-nav" aria-label="Primary">
           <a href="{{ $homeUrl }}" @if(request()->is('/')) class="active" aria-current="page" @endif>Home</a>
+          <div class="dd" id="solDropdown">
+            <button type="button" class="dd-toggle @if(request()->routeIs('solutions')) active @endif" aria-expanded="false" aria-controls="solMenu">Solutions <svg class="icon"><use href="#i-chev"/></svg></button>
+            <div class="dd-menu" id="solMenu">
+              @foreach ($navSolutions as $sol)
+                <a class="mega-link" href="{{ $navSolutionLink($sol['id']) }}"><span class="ic"><svg class="icon"><use href="#i-{{ $sol['icon'] }}"/></svg></span>{{ $sol['title'] }}</a>
+              @endforeach
+              <a class="link-arrow dd-menu-all" href="{{ $solutionsHref }}">All Solutions <svg class="icon"><use href="#i-arrow"/></svg></a>
+            </div>
+          </div>
           <div class="dd" id="ucDropdown">
             <button type="button" class="dd-toggle" aria-expanded="false" aria-controls="megaMenu">Use Cases <svg class="icon"><use href="#i-chev"/></svg></button>
             <div class="mega" id="megaMenu">
@@ -107,6 +126,15 @@
       </div>
       <nav class="drawer-body" aria-label="Mobile">
         <a href="{{ $homeUrl }}" data-close>Home <svg class="icon"><use href="#i-arrow"/></svg></a>
+        <div class="m-acc" id="mAccSol">
+          <button type="button" aria-expanded="false">Solutions <svg class="icon"><use href="#i-chev"/></svg></button>
+          <div class="m-acc-panel"><div>
+            @foreach ($navSolutions as $sol)
+              <a href="{{ $navSolutionLink($sol['id']) }}" data-close>{{ $sol['title'] }}</a>
+            @endforeach
+            <a href="{{ $solutionsHref }}" data-close>All Solutions</a>
+          </div></div>
+        </div>
         <div class="m-acc" id="mAcc">
           <button type="button" aria-expanded="false">Use Cases <svg class="icon"><use href="#i-chev"/></svg></button>
           <div class="m-acc-panel"><div>

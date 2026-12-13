@@ -3,7 +3,8 @@
 @section('main-section')
 
         <div class="col-lg-10 column-client">
-            <div class="col mb-3 d-flex justify-content-between">
+            {{-- Standard page header: title with the separator line, then the Communication tabs. --}}
+            <div class="client-btn d-flex mb-2">
                 <h3 class="text-primary text-center flex-grow-1 text-center m-0">Meeting Notes (Clients)</h3>
                 {{-- @if(count($clients) > 0)
                 <button type="button" id="add_new" class="btn btn-info text-white">Add New</button>

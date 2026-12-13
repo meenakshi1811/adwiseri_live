@@ -293,6 +293,15 @@
                             @endif
                         </td>
                     </tr>
+                    {{-- Optional full-width picture under the header (e.g. the Birthday Greeting's cake,
+                         flowers and celebration banner). --}}
+                    @if(!empty($heroImageUrl))
+                    <tr>
+                        <td style="padding:0;margin:0;line-height:0;font-size:0;">
+                            <img width="638" src="{{ $heroImageUrl }}" alt="{{ $heroImageAlt ?? '' }}" style="display:block;width:100%;max-width:638px;height:auto;border:0;margin:0;">
+                        </td>
+                    </tr>
+                    @endif
                     <tr>
                         <td class="email-content" width="100%" style="padding:24px 22px;font-size:14px;line-height:1.7;word-wrap:break-word;overflow-wrap:break-word;word-break:break-word;width:100%;max-width:640px;">
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:100%;table-layout:fixed;border:none;border-collapse:collapse;">

@@ -221,6 +221,46 @@ class ApplicationStatusSettingsService
         return $flow;
     }
 
+    /**
+     * The statuses an application can be given from where it is now, in workflow order: its current
+     * status and every later one in its visa category's list. Earlier statuses are left out (a status
+     * never moves back), and a terminal status (Withdrawn, Cancelled, Closed) offers only itself.
+     */
+    public function selectableStatuses(int $subscriberId, ?string $visaCategory, ?string $currentStatus): array
+    {
+        $current = ApplicationStatuses::normalize($currentStatus);
+        if (ApplicationStatuses::isTerminal($current)) {
+            return [$current];
+        }
+
+        $flow = $this->flowForApplication($subscriberId, $visaCategory, $current);
+        $index = array_search($current, $flow, true);
+
+        return $index === false ? $flow : array_values(array_slice($flow, $index));
+    }
+
+    /** Why a change from $currentStatus to $newStatus is not allowed, or null when it is. */
+    public function transitionError(int $subscriberId, ?string $visaCategory, ?string $currentStatus, ?string $newStatus): ?string
+    {
+        $current = ApplicationStatuses::normalize($currentStatus);
+        $new = ApplicationStatuses::normalize($newStatus);
+        if ($new === $current) {
+            return null;
+        }
+
+        if (ApplicationStatuses::isTerminal($current)) {
+            return 'This application is ' . $current . '; its status can no longer be changed.';
+        }
+
+        if (in_array($new, $this->selectableStatuses($subscriberId, $visaCategory, $current), true)) {
+            return null;
+        }
+
+        return in_array($new, $this->flowForApplication($subscriberId, $visaCategory, $current), true)
+            ? 'Status cannot move back to an earlier stage (currently ' . $current . ').'
+            : 'Please choose a status from this visa category\'s status list.';
+    }
+
     public function mergedFlowForSubscriber(int $subscriberId): array
     {
         if (!$this->tableExists()) {

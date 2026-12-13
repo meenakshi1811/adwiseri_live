@@ -142,7 +142,7 @@
 
                                         <!-- Client Selection -->
                                         <div class="mb-3">
-                                            <label for="clients" class="form-label">Clients <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                            <label for="clients" class="form-label">Clients <span class="text-danger required-mark">*</span></label>
                                             <select name="client_id" id="add-clients-app" required
                                                 class="form-control form-select @error('client_id') is-invalid @enderror">
                                                 <option value="">Select Client</option>
@@ -159,7 +159,7 @@
 
                                         <!-- Application Type -->
                                         <div class="mb-3">
-                                            <label for="job_role" class="form-label">Application Type <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                            <label for="job_role" class="form-label">Application Type <span class="text-danger required-mark">*</span></label>
                                             <select name="job_role" id="job_role" required
                                                 class="form-control form-select @error('job_role') is-invalid @enderror">
                                                 <option value="">Select Application Type</option>
@@ -173,7 +173,7 @@
 
                                         <!-- Visa Country -->
                                         <div class="mb-3">
-                                            <label for="visa_country" class="form-label">Visa Country <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                            <label for="visa_country" class="form-label">Visa Country <span class="text-danger required-mark">*</span></label>
                                             <select name="visa_country" id="visa_country" required
                                                 class="form-control form-select @error('visa_country') is-invalid @enderror">
                                                 <option value="">Select Visa Country</option>
@@ -192,7 +192,7 @@
                                         <!-- Application Dates -->
                                         <div class="row">
                                             <div class="col-md-6 mb-3">
-                                                <label for="app_start_date" class="form-label">Application Start Date <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                                <label for="app_start_date" class="form-label">Application Start Date <span class="text-danger required-mark">*</span></label>
                                                 <div class="app-date-field-wrap">
                                                     <input name="job_open_date" type="text"
                                                     class="form-control app-modal-datepicker @error('job_open_date') is-invalid @enderror"
@@ -236,7 +236,7 @@
 
                                         <!-- Application Status -->
                                         <div class="mb-3">
-                                            <label for="job_status" class="form-label">Application Status <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                            <label for="job_status" class="form-label">Application Status <span class="text-danger required-mark">*</span></label>
                                             <select name="job_status" id="job_status" required
                                                 class="form-control form-select js-app-status @error('job_status') is-invalid @enderror">
                                                 <option value="">Select Application Status</option>
@@ -294,7 +294,7 @@
 
                                         <!-- Subscriber Selection -->
                                         <div class="mb-3">
-                                            <label for="clients" class="form-label">Subscriber <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                            <label for="clients" class="form-label">Subscriber <span class="text-danger required-mark">*</span></label>
                                             <select name="subscriber_id" id="subscriber" required
                                                 class="form-control form-select @error('subscriber_id') is-invalid @enderror">
                                                 <option value="">Select Subscriber</option>
@@ -310,7 +310,7 @@
                                         </div>
                                         <!-- Client Selection -->
                                         <div class="mb-3">
-                                            <label for="clients" class="form-label">Client <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                            <label for="clients" class="form-label">Client <span class="text-danger required-mark">*</span></label>
                                             <select name="client_id" id="clients" required
                                                 class="form-control form-select @error('client_id') is-invalid @enderror">
 
@@ -323,7 +323,7 @@
                                         </div>
                                         <!-- Application Type -->
                                         <div class="mb-3">
-                                            <label for="name" class="form-label">Name <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                            <label for="name" class="form-label">Name <span class="text-danger required-mark">*</span></label>
                                             <input name="name" type="text" id="app_end_date" placeholder="Dependant Name"
                                                     class="form-control @error('name') is-invalid @enderror">
                                             @error('name')
@@ -335,7 +335,7 @@
 
                                         <!-- Visa Country -->
                                         <div class="mb-3">
-                                            <label for="gender" class="form-label"> Gender <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                            <label for="gender" class="form-label"> Gender <span class="text-danger required-mark">*</span></label>
                                             <select name="gender" id="gender" required
                                                 class="form-control form-select @error('gender') is-invalid @enderror">
                                                 <option value="">Select  Gender</option>
@@ -350,7 +350,7 @@
                                             @enderror
                                         </div>
                                         <div class="mb-3">
-                                            <label for="relation" class="form-label">Relation with client <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                            <label for="relation" class="form-label">Relation with client <span class="text-danger required-mark">*</span></label>
                                             <select name="relation" id="job_status" required
                                                 class="form-control form-select @error('relation') is-invalid @enderror">
                                                 <option value="">Select Relation</option>
@@ -372,7 +372,7 @@
 
                                         <!-- Application Dates -->
                                             <div class="mb-3">
-                                                <label for="app_start_date" class="form-label">DateOfBirth <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                                <label for="app_start_date" class="form-label">DateOfBirth <span class="text-danger required-mark">*</span></label>
                                                 <input name="dob" type="date" max="{{ date('d-m-y') }}" class="form-control date @error('dob') is-invalid @enderror" id="dob" aria-describedby="dobHelp" value="{{ old('dob') }}" required placeholder="Date of Birth" autocomplete="dob">
                                                 @error('dob')
                                                     <span class="invalid-feedback" role="alert">

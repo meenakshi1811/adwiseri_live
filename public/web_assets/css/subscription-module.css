@@ -44,7 +44,9 @@
     width: 50%;
     min-width: min(560px, 100%);
     max-width: 100%;
-    margin: 0 auto;
+    /* !important: style.css sets margin-left: 0 !important on every .profile-data, which kept it on the left. */
+    margin-left: auto !important;
+    margin-right: auto !important;
 }
 
 .subscription-module .profile-detail > .profile-data .det-row {

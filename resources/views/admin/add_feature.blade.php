@@ -8,7 +8,7 @@
             @csrf
             <div class="row">
                 <div class="col-md-4 p-1">
-                    <label>Feature Icon<span class="text-danger" style="font-size: 18px;">*</span></label>
+                    <label>Feature Icon<span class="text-danger required-mark">*</span></label>
                 </div>
                 <div class="col-md-8 p-1">
                     <div class="col p-2" style="width:100px;height:100px;border:1px solid lightgrey;border-radius:7px;position: relative;">
@@ -17,7 +17,7 @@
                     </div>
                 </div>
                 <div class="col-md-4 p-1">
-                    <label>Feature Name<span class="text-danger" style="font-size: 18px;">*</span></label>
+                    <label>Feature Name<span class="text-danger required-mark">*</span></label>
                 </div>
                 <div class="col-md-8 p-1">
                     <input name="name" minlength="3" maxlength="100" required type="text" class="form-control @error('name') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('name') }}" placeholder="Feature Name" autocomplete="name">
@@ -28,7 +28,7 @@
                     @enderror
                 </div>
                 <div class="col-md-4 p-1">
-                    <label>Feature Description<span class="text-danger" style="font-size: 18px;">*</span></label>
+                    <label>Feature Description<span class="text-danger required-mark">*</span></label>
                 </div>
                 <div class="col-md-8 p-1">
                     <textarea name="content" rows="4" class="form-control @error('content') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Feature Content" autocomplete="content">{{ old('content') }}</textarea>

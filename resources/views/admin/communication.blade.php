@@ -13,11 +13,11 @@
         <div class="col-lg-10 column-client">
             <div class="client-dashboard">
                 <div class="client-btn d-flex mb-2 ">
-                        <h3 class="text-primary text-center flex-grow-1 text-center m-0">Communication</h3>
+                        <h3 class="text-primary text-center flex-grow-1 text-center m-0">Communication Log</h3>
                 </div>
                 @include('partials.admin_communication_tabs', ['activeTab' => 'communication'])
 
-                <link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}">
+                <link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}?v=20261213b">
                 @include('partials.communication_inbox_toolbar')
 
                 <div class="table-wrapper m-0">

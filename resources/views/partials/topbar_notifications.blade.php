@@ -4,7 +4,7 @@
     $notifRoute = $notificationsRoute ?? '#';
     $msgRoute = $messagesRoute ?? '#';
 @endphp
-<link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}">
+<link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}?v=20261213b">
 <div class="adw-topbar-actions d-inline-flex align-items-center">
     <a href="{{ $notifRoute }}"
        class="adw-topbar-icon {{ $bell > 0 ? 'has-count' : '' }}"

@@ -6,7 +6,7 @@
             <div class="client-dashboard">
                 <div id="new_assignment" class="col">
                   <h3 class="text-primary entry-form-title">Edit UAR (User Access Rights)</h3>
-                  <form id="user_role_form" class="register-box login-box" method="POST" action="{{ route('user_role_post') }}" enctype="multipart/form-data" style="width: 100%;">
+                  <form id="user_role_form" class="register-box login-box adw-form" method="POST" action="{{ route('user_role_post') }}" enctype="multipart/form-data" style="width: 100%;">
                     @csrf
                     <input type="hidden" name="local_time" class="localtime" />
                     <div class="row">
@@ -18,7 +18,7 @@
                         @endphp
                         {{-- Both pickers on one line (label above each), so the matrix fits on the screen. --}}
                         <div class="col-md-6 p-1 uar-field">
-                            <label for="uar-user-toggle">User/Advisor<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label for="uar-user-toggle">User/Advisor<span class="text-danger required-mark">*</span></label>
                             {{-- Several staff (or All) can be given the same rights in one go. --}}
                             <div class="dropdown uar-picker @error('user_id') is-invalid @enderror" id="uar-user-picker">
                                 <button type="button" class="form-select text-start uar-picker-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" id="uar-user-toggle">Select User/Advisor</button>
@@ -44,7 +44,7 @@
                             @enderror
                         </div>
                         <div class="col-md-6 p-1 uar-field">
-                            <label for="uar-access-toggle">Access Rights<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label for="uar-access-toggle">Access Rights<span class="text-danger required-mark">*</span></label>
                             {{-- The six options in a dropdown (title and description), so the matrix below fits on screen. --}}
                             <div class="dropdown uar-picker" id="uar-access-picker">
                                 <button type="button" class="form-select text-start uar-picker-toggle uar-access-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="uar-access-toggle">

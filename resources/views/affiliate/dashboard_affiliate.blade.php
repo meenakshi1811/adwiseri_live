@@ -22,14 +22,14 @@
     .aff-dash-tile--link:hover, .aff-dash-tile--link:focus { filter: brightness(1.06); outline: none; }
     .aff-dash-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     /* Chart panels in the soft section colour (same as section panels elsewhere), so they stand out on the white page card. */
-    .aff-dash-chart { background: var(--section-panel-bg, var(--ds-bg-soft, #F5F6FA)); border: 0; border-radius: 12px; padding: 12px 12px 4px; min-width: 0; }
+    .aff-dash-chart { background: var(--section-panel-bg, var(--ds-bg-soft, #F0F3FF)); border: 0; border-radius: 12px; padding: 12px 12px 4px; min-width: 0; }
     .aff-dash-chart h5 { margin: 0 0 4px; text-align: center; font-size: 14px !important; font-weight: 700; color: var(--ds-primary-700, #4C3BB7) !important; }
     .aff-dash-chart .aff-dash-canvas { width: 100%; height: 280px; }
     /* The chart library's credits link would otherwise pick up the purple link-button style. */
     .aff-dash-chart .anychart-credits { display: none !important; }
     /* Charts on the left, Recent Referrals panel on the right, as tall as the charts (its list scrolls if longer). */
     .aff-dash-body { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 12px; align-items: stretch; }
-    .aff-recent { position: relative; min-height: 0; background: var(--section-panel-bg, var(--ds-bg-soft, #F5F6FA)); border-radius: 12px; }
+    .aff-recent { position: relative; min-height: 0; background: var(--section-panel-bg, var(--ds-bg-soft, #F0F3FF)); border-radius: 12px; }
     .aff-recent-inner { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 12px 14px; }
     .aff-recent-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
     .aff-recent-head h5 { margin: 0; font-size: 14px !important; font-weight: 700; color: var(--ds-primary-700, #4C3BB7) !important; }
@@ -185,7 +185,9 @@
                 pie.data(rows);
                 pie.labels().position('outside').format('{%Value}');
                 pie.connectorStroke({ color: '#C3C9DC' });
-                pie.legend().enabled(true).position('bottom').itemsLayout('horizontal-expandable');
+                // About a line and a half of space between the pie and its colour key (as on every chart).
+                pie.legend().enabled(true).position('bottom').itemsLayout('horizontal-expandable')
+                    .padding([20, 0, 0, 0]);
                 return pie;
             }
 

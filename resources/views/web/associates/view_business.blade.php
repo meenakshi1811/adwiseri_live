@@ -12,7 +12,7 @@
         </div>
 
         <div class="col">
-            <table class="table table-bordered">
+            <table class="table table-bordered view-record-table">
                 <tr><th style="width:35%;">Associate</th><td>{{ $associate ? trim($associate->name . ' (' . $associate->id . ')') : '-' }}</td></tr>
                 <tr><th>Client Name (ID)</th><td>{{ $business->client_name ?: '-' }}@if($business->client_id) ({{ $business->client_id }})@endif</td></tr>
                 <tr><th>Application</th><td>{{ $business->application_name ?: '-' }}</td></tr>

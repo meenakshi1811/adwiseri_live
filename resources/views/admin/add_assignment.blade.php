@@ -16,7 +16,7 @@
                         <input type="hidden" value="{{ $assignment->id }}" name="id" />
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Client (ID)<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Client (ID)<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 @php
@@ -35,7 +35,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Application (ID)<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application (ID)<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input type="text" class="form-control" value="{{ $applicationLabel }}" readonly>
@@ -47,7 +47,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>User/Advisor<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>User/Advisor<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 {{-- Ticked: everyone the application is assigned to now. Unticking removes that user's assignment. --}}
@@ -79,7 +79,7 @@
                         @csrf
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Client<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Client<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="client_id" id="client_id" required class="form-control form-select @error('client_id') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
@@ -95,7 +95,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Application<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="application_id" id="application_id" class="form-control form-select @error('application_id') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -108,7 +108,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>User/Advisor<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>User/Advisor<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 {{-- Filled with the client's Users/Advisors (check-boxes) once a client is picked. --}}

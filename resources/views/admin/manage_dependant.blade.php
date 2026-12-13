@@ -154,7 +154,7 @@
 
                                 <!-- Client Selection -->
                                 <div class="mb-3">
-                                    <label for="clients" class="form-label">Client <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label for="clients" class="form-label">Client <span class="text-danger required-mark">*</span></label>
                                     <select name="client_id" id="add-clients-dependent" required
                                         class="form-control form-select @error('client_id') is-invalid @enderror">
                                         <option value="">Select Client</option>
@@ -170,7 +170,7 @@
                                 </div>
                                 <!-- Application Type -->
                                 <div class="mb-3">
-                                    <label for="name" class="form-label">Name <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label for="name" class="form-label">Name <span class="text-danger required-mark">*</span></label>
                                     <input name="name" type="text" id="app_end_date" placeholder="Dependant Name"
                                         class="form-control @error('name') is-invalid @enderror">
                                     @error('name')
@@ -182,7 +182,7 @@
 
                                 <!-- Visa Country -->
                                 <div class="mb-3">
-                                    <label for="gender" class="form-label"> Gender <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label for="gender" class="form-label"> Gender <span class="text-danger required-mark">*</span></label>
                                     <select name="gender" id="gender" required
                                         class="form-control form-select @error('gender') is-invalid @enderror">
                                         <option value="">Select Gender</option>
@@ -197,7 +197,7 @@
                                     @enderror
                                 </div>
                                 <div class="mb-3">
-                                    <label for="relation" class="form-label">Relation with client <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label for="relation" class="form-label">Relation with client <span class="text-danger required-mark">*</span></label>
                                     <select name="relation" id="job_status" required
                                         class="form-control form-select @error('relation') is-invalid @enderror">
                                         <option value="">Select Relation</option>
@@ -219,7 +219,7 @@
 
                                 <!-- Application Dates -->
                                 <div class="mb-3">
-                                    <label for="app_start_date" class="form-label">DateOfBirth <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label for="app_start_date" class="form-label">DateOfBirth <span class="text-danger required-mark">*</span></label>
                                     <input name="dob" type="text"
                                 class="form-control date @error('dob') is-invalid @enderror"
                                 id="dob"

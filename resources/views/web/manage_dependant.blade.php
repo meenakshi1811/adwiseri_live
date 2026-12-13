@@ -60,32 +60,17 @@
 @section('main-section')
 <div class="col-lg-10 column-client">
     <div class="client-dashboard">
-        <div class="client-btn d-flex mb-2 ">
-            {{-- <form class="form-inline d-flex justify-content-between w-100"> --}}
-            {{-- <h3 class="text-primary">Clients</h3> --}}
+        <div class="client-btn d-flex mb-2">
             <h3 class="text-primary text-center flex-grow-1 text-center m-0">Spouse/Dependants</h3>
-            <p>
-
-                {{-- <a href="{{ route('clients_export') }}" class="m-0">Export</a> --}}
-                <!-- <a href="{{ route('new_client') }}" class="m-0">Add New</a>
-                    <a href="javascript:void(0)" id="AddApplication" class="btn btn-primary">Add Application</a> -->
-                {{-- Add Spouse/Dependant is the "+" in the Spouse/Dependants tab below. --}}
-                @section('tab_add_dependents')
-                @if(\App\Support\ModuleAvailability::hasClients($user))
-                <a href="javascript:void(0)" id="AddDependent" data-auto-open="add_dependent" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
-                @else
-                <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
-                @endif
-                @endsection
-            </p>
-
-            {{-- <div class="d-flex ">
-                            <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search">
-                        </div> --}}
-            {{-- </form> --}}
-            {{-- <i class="fa-solid fa-magnifying-glass"></i> --}}
-
         </div>
+        {{-- Add Spouse/Dependant is the "+" in the Spouse/Dependants tab below. --}}
+        @section('tab_add_dependents')
+        @if(\App\Support\ModuleAvailability::hasClients($user))
+        <a href="javascript:void(0)" id="AddDependent" data-auto-open="add_dependent" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+        @else
+        <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Add Spouse/Dependant" aria-label="Add Spouse/Dependant"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+        @endif
+        @endsection
         @include('partials.client_module_tabs', ['activeTab' => 'dependents'])
 
         <div class="table-wrapper">
@@ -150,7 +135,7 @@
 
                             <!-- Client Selection -->
                             <div class="mb-3">
-                                <label for="clients" class="form-label">Client <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label for="clients" class="form-label">Client <span class="text-danger required-mark">*</span></label>
                                 <select name="client_id" id="add-clients-dependent" required
                                     class="form-control form-select @error('client_id') is-invalid @enderror">
                                     <option value="">Select Client</option>
@@ -166,7 +151,7 @@
                             </div>
                             <!-- Application Type -->
                             <div class="mb-3">
-                                <label for="name" class="form-label">Name <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label for="name" class="form-label">Name <span class="text-danger required-mark">*</span></label>
                                 <input name="name" type="text" id="app_end_date" placeholder="Spouse/Dependant Name"
                                     class="form-control @error('name') is-invalid @enderror">
                                 @error('name')
@@ -178,7 +163,7 @@
 
                             <!-- Visa Country -->
                             <div class="mb-3">
-                                <label for="gender" class="form-label"> Gender <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label for="gender" class="form-label"> Gender <span class="text-danger required-mark">*</span></label>
                                 <select name="gender" id="gender" required
                                     class="form-control form-select @error('gender') is-invalid @enderror">
                                     <option value="">Select Gender</option>
@@ -193,7 +178,7 @@
                                 @enderror
                             </div>
                             <div class="mb-3">
-                                <label for="relation" class="form-label">Relation with client <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label for="relation" class="form-label">Relation with client <span class="text-danger required-mark">*</span></label>
                                 <select name="relation" id="job_status" required
                                     class="form-control form-select @error('relation') is-invalid @enderror">
                                     <option value="">Select Relation</option>
@@ -215,7 +200,7 @@
 
                             <!-- Application Dates -->
                             <div class="mb-3">
-                                <label for="app_start_date" class="form-label">DateOfBirth <span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label for="app_start_date" class="form-label">DateOfBirth <span class="text-danger required-mark">*</span></label>
                                 <input name="dob" type="text"
                                 class="form-control date @error('dob') is-invalid @enderror"
                                 id="dob"

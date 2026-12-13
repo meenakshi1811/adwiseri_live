@@ -20,7 +20,7 @@
                 </div>
                 @include('partials.admin_communication_tabs', ['activeTab' => 'communication'])
 
-                <link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}">
+                <link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}?v=20261213b">
                 <div class="comm-list-legend">
                     <div class="comm-list-legend__items">
                         <span><span class="comm-status-badge comm-status-unread"><i class="fas fa-envelope"></i> Unread</span> Received, not opened</span>

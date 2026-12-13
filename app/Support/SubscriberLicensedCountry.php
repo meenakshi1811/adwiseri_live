@@ -17,15 +17,17 @@ class SubscriberLicensedCountry
             'country' => 'United States',
         ],
         [
-            'keywords' => ['uk oisc', 'oisc iaa', 'oisc immigration', 'iaa immigration'],
+            // OISC is now the Immigration Advice Authority (IAA, UK).
+            'keywords' => ['uk oisc', 'oisc iaa', 'oisc immigration', 'iaa immigration', 'uk iaa', 'immigration advice authority'],
             'country' => 'United Kingdom',
         ],
         [
-            'keywords' => ['iccrc immigration', 'canada iccrc'],
+            // ICCRC is now the College of Immigration and Citizenship Consultants (CICC); its licensees are RCICs.
+            'keywords' => ['iccrc immigration', 'canada iccrc', 'cicc', 'rcic', 'college of immigration and citizenship consultants'],
             'country' => 'Canada',
         ],
         [
-            'keywords' => ['mara immigration', 'australia mara'],
+            'keywords' => ['mara immigration', 'australia mara', 'omara', 'registered migration agent'],
             'country' => 'Australia',
         ],
     ];

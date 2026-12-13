@@ -9,19 +9,19 @@
                 @csrf
                 <input type="hidden" name="local_time" class="localtime" />
                 <div class="row">
-                    <div class="col-md-4 p-1"><label>Name<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Name<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <input name="name" minlength="3" maxlength="100" required type="text" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="Name">
                         @error('name')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Phone<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Phone<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <input name="phone" type="tel" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone') }}" required placeholder="Phone Number">
                         @error('phone')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Email<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Email<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <input name="email" minlength="3" maxlength="100" type="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required placeholder="Email ID">
                         @error('email')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
@@ -33,7 +33,7 @@
                         @error('organization')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Country<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Country<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <select name="country" id="country" class="form-control form-select @error('country') is-invalid @enderror" required>
                             <option value="">Select Country</option>
@@ -42,7 +42,7 @@
                         @error('country')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>State/County<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>State/County<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <select name="state" id="state" class="form-control form-select @error('state') is-invalid @enderror" required>
                             <option value="">Select State/County</option>
@@ -51,13 +51,13 @@
                         @error('state')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>City/Town<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>City/Town<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <input name="city" type="text" minlength="2" maxlength="100" class="form-control @error('city') is-invalid @enderror" value="{{ old('city') }}" required placeholder="City">
                         @error('city')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Postcode<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Postcode<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <input name="pincode" minlength="3" maxlength="10" style="text-transform:uppercase" type="text" class="form-control @error('pincode') is-invalid @enderror" value="{{ old('pincode') }}" required placeholder="Postcode">
                         @error('pincode')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror

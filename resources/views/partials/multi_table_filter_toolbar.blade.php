@@ -10,7 +10,7 @@
 @endphp
 
 @if(count($filterGroups) > 1)
-<link rel="stylesheet" href="{{ asset('web_assets/css/table-filter-toolbar.css') }}">
+<link rel="stylesheet" href="{{ asset('web_assets/css/table-filter-toolbar.css') }}?v=20261213a">
 <div class="table-filter-toolbar multi-table-filter-toolbar"
      data-multi-table-filter-toolbar
      data-table-id="{{ $tableId }}">

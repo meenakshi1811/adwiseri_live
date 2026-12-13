@@ -7,7 +7,7 @@
     .aff-leads-note { text-align: center; }
     /* The table scrolls sideways itself (DataTables scrollX), so its box must not add a second scrollbar. */
     .aff-leads-table-wrap.table-wrapper, .aff-leads-table-wrap .dataTables_wrapper { overflow: visible; }
-    .aff-leads-stat { background: var(--ds-bg-soft, #F5F6FA); border-radius: 10px; padding: 8px 14px; font-size: 13px; color: #5B6178; text-align: center; min-width: 120px; }
+    .aff-leads-stat { background: var(--ds-bg-soft, #F0F3FF); border-radius: 10px; padding: 8px 14px; font-size: 13px; color: #5B6178; text-align: center; min-width: 120px; }
     .aff-leads-stat b { display: block; font-size: 18px; color: #1B1E3C; }
     #affiliateLeadsTable td, #affiliateLeadsTable th { vertical-align: middle; white-space: nowrap; }
     #affiliateLeadsTable .aff-lead-actions { display: inline-flex; gap: 6px; }
@@ -18,7 +18,7 @@
     #affiliateLeadsTable td:nth-child(2), #affiliateLeadsTable td:nth-child(3), #affiliateLeadsTable td:nth-child(5), #affiliateLeadsTable td:nth-child(6) { white-space: normal; min-width: 90px; }
     #affiliateLeadsTable td:nth-child(5) { overflow-wrap: anywhere; }
     .aff-lead-followups { cursor: pointer; text-decoration: underline; color: var(--ds-primary-700, #4C3BB7); background: none; border: 0; padding: 0; }
-    .aff-followup-item { border-left: 3px solid var(--ds-primary, #695EEE); padding: 6px 10px; margin-bottom: 8px; background: var(--ds-bg-soft, #F5F6FA); border-radius: 0 8px 8px 0; }
+    .aff-followup-item { border-left: 3px solid var(--ds-primary, #695EEE); padding: 6px 10px; margin-bottom: 8px; background: var(--ds-bg-soft, #F0F3FF); border-radius: 0 8px 8px 0; }
     .aff-followup-item small { color: #6B7185; }
     #affiliateLeadsTable .aff-lead-status { min-width: 120px; margin: 0 auto; }
     #affiliateLeadsTable .aff-lead-status:disabled { opacity: .6; }

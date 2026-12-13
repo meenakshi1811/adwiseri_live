@@ -2,20 +2,20 @@
 @section('main-section')
 
 <div class="col-lg-10 column-client">
-    <h3 class="text-primary text-center px-2">Ask Support</h3>
+    <h3 class="text-primary entry-form-title">Ask Support</h3>
     <div class="col">
-        <form id="registration_form" class="register-box login-box support-ticket-form" method="POST" action="{{ route('ask_new_question') }}" enctype="multipart/form-data">
+        <form id="registration_form" class="register-box login-box entry-form support-ticket-form" method="POST" action="{{ route('ask_new_question') }}" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="local_time" class="localtime" />
             <div class="row">
                 <div class="col-md-4 p-1">
-                    <label>Affiliate<span class="text-danger" style="font-size: 18px;">*</span></label>
+                    <label>Affiliate<span class="text-danger required-mark">*</span></label>
                 </div>
                 <div class="col-md-8 p-1">
                     <input type="text" class="form-control bg-white" readonly name="subscriber" value="{{ $subscriber->name.' ('.$subscriber->id.')' }}" />
                 </div>
                 {{-- <div class="col-md-4 p-1">
-                    <label>Client<span class="text-danger" style="font-size: 18px;"></span></label>
+                    <label>Client<span class="text-danger required-mark"></span></label>
                 </div>
                 <div class="col-md-8 p-1">
                     <select name="client" class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
@@ -31,7 +31,7 @@
                     @enderror
                 </div> --}}
                 <div class="col-md-4 p-1">
-                    <label>Department<span class="text-danger" style="font-size: 18px;">*</span></label>
+                    <label>Department<span class="text-danger required-mark">*</span></label>
                 </div>
                 <div class="col-md-8 p-1">
                     <select name="support" class="form-control form-select @error('support') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -47,7 +47,7 @@
                     @enderror
                 </div>
                 <div class="col-md-4 p-1">
-                    <label>Query/Question<span class="text-danger" style="font-size: 18px;">*</span></label>
+                    <label>Query/Question<span class="text-danger required-mark">*</span></label>
                 </div>
                 <div class="col-md-8 p-1">
                     <textarea name="question" minlength="3" maxlength="1000" required rows="3" class="form-control @error('question') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('question') }}" placeholder="Query/Question" autocomplete="question"></textarea>

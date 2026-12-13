@@ -47,7 +47,7 @@ $client_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','C
         </div>
 
         <div class="p-3">
-            <div class="row mb-3">
+            <div class="row mb-3 record-view-summary">
                 <div class="col-md-6">
                     <p class="m-1"><strong>Trans_ID:</strong> {{ $account->id }}</p>
                     <p class="m-1"><strong>Client:</strong> {{ $account->client ? $account->client->name . ' (' . $account->client_id . ')' : $account->client_id }}</p>

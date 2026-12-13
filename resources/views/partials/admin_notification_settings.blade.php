@@ -4,7 +4,7 @@
     $staffUsers = $staffUsers ?? collect();
     $subscriberLookup = $subscriberLookup ?? collect();
 @endphp
-<link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}">
+<link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}?v=20261213b">
 
 <div class="adw-notif-prefs">
     <div class="adw-notif-prefs-hero">

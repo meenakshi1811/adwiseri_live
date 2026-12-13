@@ -20,7 +20,7 @@
                     @csrf
                     <div class="row">
                         <div class="col-md-4 p-1">
-                            <label>Subscriber<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Subscriber<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <select name="subscriber" required class="form-control form-select @error('subscriber') is-invalid @enderror">
@@ -51,7 +51,7 @@
                         ])
 
                         <div class="col-md-4 p-1">
-                            <label>Invoice Status<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Invoice Status<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <select name="status" class="form-control form-select @error('status') is-invalid @enderror" required>
@@ -71,7 +71,7 @@
                         </div>
 
                         <div class="col-md-4 p-1">
-                            <label>Payment Due Date<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Payment Due Date<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="due_date" type="text" required

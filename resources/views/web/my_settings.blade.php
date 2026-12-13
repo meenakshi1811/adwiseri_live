@@ -1,7 +1,7 @@
 @extends('web.layout.main')
 
 @push('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261211b">
+<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261213b">
 @endpush
 
 <style>
@@ -770,7 +770,7 @@
         align-items: center;
         padding: 0.15rem 0.55rem;
         border-radius: 999px;
-        background: #F5F6FA;
+        background: #F0F3FF;
         color: #047857;
         font-size: 0.75rem;
         font-weight: 600;
@@ -1954,6 +1954,11 @@
                         <div class="row p-1 mb-2 template-editor-row">
                             <div class="col-12">
                                 <label class="form-label" for="emailTemplateBody">Email Body</label>
+                                {{-- Birthday Greeting only: the picture every birthday email carries under its header. --}}
+                                <div class="d-none birthday-banner-preview" style="margin:0 0 .75rem;">
+                                    <img src="{{ \App\Support\ClientAutoEmailTemplates::birthdayBannerUrl() }}" alt="Birthday cake, flowers, balloons and gifts" style="display:block;width:100%;max-width:640px;height:auto;border-radius:8px;border:1px solid #e5e7eb;">
+                                    <small class="d-block text-muted mt-1">This picture is added at the top of every Birthday Greeting, above the text below.</small>
+                                </div>
                                 <textarea id="emailTemplateBody" name="body" class="form-control" rows="12"></textarea>
                             </div>
                         </div>
@@ -3498,6 +3503,7 @@
             const isRequest = key === '__request__';
             $('.template-request-row').toggleClass('d-none', !isRequest);
             $('.template-editor-row').toggleClass('d-none', isRequest);
+            $('.birthday-banner-preview').toggleClass('d-none', key !== 'birthday_greeting');
             if (isRequest) {
                 return;
             }
@@ -5198,6 +5204,8 @@
         </script>
     @endif
     @include('web.partials.settings_tab_row_lines_script')
+    {{-- Dashboard tab: "2 charts in one row" allows at most 2 charts. --}}
+    <script src="{{ asset('web_assets/js/dashboard-chart-limit.js') }}?v=20261213a"></script>
 @if(!empty($blockedSettingsTabs))
 <script>
     // A blocked tab may be the one that opens by default (General): open the first allowed tab instead.

@@ -13,8 +13,8 @@
             Meeting Notes
         </button>
         <button type="button" class="comm-nav-tab {{ $activeTab === 'communication' ? 'active' : '' }}" onclick="window.location.href='{{ route('communication') }}'">
-            <i class="fa-solid fa-inbox"></i>
-            Communication
+            <i class="fa-solid fa-envelope"></i>
+            Communication Log
         </button>
         <button type="button" class="comm-nav-tab {{ $activeTab === 'email_broadcast' ? 'active' : '' }}" onclick="window.location.href='{{ route('admin_email_broadcast') }}'">
             <i class="fa-solid fa-paper-plane"></i>

@@ -17,7 +17,7 @@
                         <input type="hidden" name="id" value="{{ $client->id }}" />
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Client Name<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Client Name<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="name" required type="text" minlength="3" maxlength="100"
@@ -31,7 +31,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Phone<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Phone<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="phone" type="tel"
@@ -59,7 +59,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Nationality<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Nationality<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 {{-- <input name="nationality" type="text" class="form-control @error('nationality') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('nationality') }}" required placeholder="Nationality" autocomplete="nationality"> --}}
@@ -80,7 +80,7 @@
                             </div>
                             <div class="col-md-4 p-1">
                                 <label>Passport No.
-                                    {{-- <span class="text-danger" style="font-size: 18px;">*</span> --}}
+                                    {{-- <span class="text-danger required-mark">*</span> --}}
                                 </label>
                             </div>
                             <div class="col-md-8 p-1">
@@ -97,7 +97,7 @@
                             </div>
                             <div class="col-md-4 p-1">
                                 <label>Date Of Birth
-                                    {{-- <span class="text-danger" style="font-size: 18px;">*</span> --}}
+                                    {{-- <span class="text-danger required-mark">*</span> --}}
                                 </label>
                             </div>
                             <div class="col-md-8 p-1">
@@ -112,7 +112,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Country<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Country<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="country" id="country"
@@ -133,7 +133,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Address<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Address<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="address" minlength="3" maxlength="150" type="text"
@@ -147,7 +147,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>City/Town<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>City/Town<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="city" minlength="3" maxlength="100" type="city"
@@ -161,7 +161,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>State/County<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>State/County<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="state" id="state"
@@ -180,7 +180,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Postcode<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Postcode<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="pincode" minlength="3" maxlength="10" style="text-transform:uppercase"
@@ -272,7 +272,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>Email<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Email<span class="text-danger required-mark">*</span></label>
 
                                     <input name="email" minlength="3" maxlength="100" type="email"
                                         class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1"
@@ -287,7 +287,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>Country<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Country<span class="text-danger required-mark">*</span></label>
                                     <select name="country" id="country"
                                         class="form-control form-select @error('country') is-invalid @enderror"
                                         id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -308,7 +308,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>Nationality<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Nationality<span class="text-danger required-mark">*</span></label>
                                     <select name="nationality" id="nationality"
                                         class="form-control form-select @error('nationality') is-invalid @enderror"
                                         id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -335,7 +335,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>Address<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Address<span class="text-danger required-mark">*</span></label>
                                     <input name="address" minlength="3" maxlength="150" type="text"
                                         class="form-control @error('address') is-invalid @enderror"
                                         id="exampleInputEmail1" aria-describedby="emailHelp"
@@ -350,7 +350,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>City/Town<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>City/Town<span class="text-danger required-mark">*</span></label>
                                     <input name="city" minlength="3" maxlength="100" type="city"
                                         class="form-control @error('city') is-invalid @enderror" id="exampleInputEmail1"
                                         aria-describedby="emailHelp" value="{{ old('city') }}" required
@@ -366,7 +366,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>State/County<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>State/County<span class="text-danger required-mark">*</span></label>
                                     <select name="state" id="state"
                                         class="form-control form-select @error('state') is-invalid @enderror"
                                         id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -392,8 +392,7 @@
                             <!-- Second Column -->
                             {{-- <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>Application Type<span class="text-danger"
-                                            style="font-size: 18px;">*</span></label>
+                                    <label>Application Type<span class="text-danger required-mark">*</span></label>
 
                                     <select name="job_role" id="job_role"
                                         class="form-control form-select @error('job_role') is-invalid @enderror"
@@ -413,7 +412,7 @@
                             </div> --}}
                             {{-- <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>Visa Country<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Visa Country<span class="text-danger required-mark">*</span></label>
                                     <select name="visa_country" id="visa_country"
                                         class="form-control form-select @error('visa_country') is-invalid @enderror"
                                         id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -438,7 +437,7 @@
                         <div class="row">
                             <div class="col-md-3">
                                 <div class="mb-3">
-                                    <label>Postcode<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Postcode<span class="text-danger required-mark">*</span></label>
 
                                     <input name="pincode" minlength="3" maxlength="10" style="text-transform:uppercase"
                                         type="text" class="form-control @error('pincode') is-invalid @enderror"
@@ -469,7 +468,7 @@
                             <div class="col-md-3">
                                 <div class="mb-3">
                                     <label>Passport No.
-                                        {{-- <span class="text-danger" style="font-size: 18px;">*</span> --}}
+                                        {{-- <span class="text-danger required-mark">*</span> --}}
                                     </label>
                                     <input name="passport_no" minlength="6" maxlength="14"
                                         onkeyup="this.value = this.value.toUpperCase();" pattern="^[A-Z0-9]+$"
@@ -489,7 +488,7 @@
                             <div class="col-md-3">
                                 <div class="mb-3">
                                     <label>Date Of Birth
-                                        {{-- <span class="text-danger" style="font-size: 18px;">*</span> --}}
+                                        {{-- <span class="text-danger required-mark">*</span> --}}
                                     </label>
                                     <input name="dob" type="date" max="{{ date('Y-m-d') }}"
                                         class="form-control date @error('dob') is-invalid @enderror"
@@ -511,8 +510,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>Application Start Date<span class="text-danger"
-                                            style="font-size: 18px;">*</span></label>
+                                    <label>Application Start Date<span class="text-danger required-mark">*</span></label>
 
                                     <input name="job_open_date" type="date" max="{{ date('Y-m-d') }}"
                                         class="form-control date @error('job_open_date') is-invalid @enderror"
@@ -531,8 +529,7 @@
                             <!-- First Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label>Application Status<span class="text-danger"
-                                            style="font-size: 18px;">*</span></label>
+                                    <label>Application Status<span class="text-danger required-mark">*</span></label>
                                     <select name="job_status"
                                         class="form-control form-select js-app-status @error('job_status') is-invalid @enderror"
                                         id="add_client_job_status" aria-describedby="emailHelp"

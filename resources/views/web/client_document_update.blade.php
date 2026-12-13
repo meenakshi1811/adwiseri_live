@@ -16,7 +16,7 @@
                         <input type="hidden" name="id" value="{{ $document->id }}" />
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Client ID<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Client ID<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="client_id" id="client_id" class="form-control form-select @error('client_id') is-invalid @enderror" required>
@@ -34,7 +34,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Application ID<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application ID<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="application_id" id="application_id" required class="form-control form-select @error('application_id') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
@@ -52,7 +52,7 @@
                                 'selectedDocType' => old('doc_type', $document->doc_type),
                             ])
                             <div class="col-md-4 p-1">
-                                <label>Document Name<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Document Name<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="doc_name" type="text" minlength="3" maxlength="100" class="form-control @error('doc_name') is-invalid @enderror" id="doc_name" aria-describedby="emailHelp" value="{{ $document->doc_name }}" required placeholder="Document Name" autocomplete="doc_name">
@@ -63,7 +63,7 @@
                             @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Upload Document (File)<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Upload Document (File)<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="doc_file" type="file" class="form-control @error('doc_file') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" accept=".jpg,.jpeg,.png,.pdf">

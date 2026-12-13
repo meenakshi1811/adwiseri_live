@@ -30,6 +30,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Team Meetings: online meeting rooms are created on this Jitsi Meet server (free, no API key).
+    'team_meetings' => [
+        'base_url' => env('TEAM_MEETING_BASE_URL', 'https://meet.jit.si'),
+    ],
+
     'calendly' => [
         'pat' => env('CALENDLY_PAT'),
         'base_url' => env('CALENDLY_BASE_URL', 'https://api.calendly.com'),

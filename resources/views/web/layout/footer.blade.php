@@ -6,7 +6,7 @@
     $showSocialLinks = false;
     // Homepage sections: a plain #anchor on the homepage itself, a link to it from other pages.
     $homeAnchor = fn (string $id) => request()->is('/') ? '#' . $id : route('/') . '#' . $id;
-    // Solutions links (Product column): each opens its row on the Solutions page.
+    // Solutions links (Solutions column): each opens its row on the Solutions page.
     $solutionLink = fn (string $id) => (request()->routeIs('solutions') ? '' : route('solutions')) . '#' . $id;
 @endphp
 <div class="ds ds-footer-wrap">
@@ -25,7 +25,7 @@
             </div>
           </div>
         </div>
-        {{-- Four link columns: Product (with Solutions under it), Resources, Company, Legal. --}}
+        {{-- Five link columns: Product, Solutions, Resources, Company, Legal. --}}
         <div class="foot-col">
           <h4>Product</h4>
           <ul>
@@ -35,7 +35,9 @@
             <li><a href="{{ route('get_demo') }}">Get A Demo</a></li>
             <li><a href="{{ route('faqs') }}">FAQs</a></li>
           </ul>
-          <h4 class="foot-h4-next"><a href="{{ route('solutions') }}">Solutions</a></h4>
+        </div>
+        <div class="foot-col">
+          <h4><a href="{{ route('solutions') }}">Solutions</a></h4>
           <ul>
             <li><a href="{{ $solutionLink('solution-clients') }}">Client Management</a></li>
             <li><a href="{{ $solutionLink('solution-users') }}">User Management</a></li>
@@ -284,7 +286,7 @@ crossorigin="anonymous"></script>
 
 @include('partials.intl_phone_scripts')
 <script src="{{ asset('web_assets/js/auto-open-action.js') }}?v=20261027a"></script>
-<script src="{{ asset('web_assets/js/adwiseri-site.js') }}?v=20261207a"></script>
+<script src="{{ asset('web_assets/js/adwiseri-site.js') }}?v=20261213a"></script>
 
 
 <!--Start of Tawk.to Script-->

@@ -24,7 +24,7 @@
             </div>
 
             <div class="row g-3">
-                <div class="col-lg-4">
+                <div class="col-lg-4 app-status-col-categories">
                     <div class="cc-picker-card">
                         <div class="cc-picker-header">
                             <div>
@@ -45,12 +45,12 @@
                             @endforeach
                         </div>
                         <div class="form-text px-2 pb-2">
-                            Category-specific lists override the default workflow for that visa type only.
+                            Category-specific lists override the default workflow for that visa category (application type) only.
                         </div>
                     </div>
                 </div>
 
-                <div class="col-lg-8">
+                <div class="col-lg-8 app-status-col-sequence">
                     <div class="cc-picker-card">
                         <div class="cc-picker-header">
                             <div>
@@ -88,6 +88,36 @@
 </div>
 
 <style>
+    /* Visa Category column 30% narrower than a third (23.3% instead of 33.3%); Status Sequence gets the rest. */
+    @media (min-width: 992px) {
+        #application-status-settings .app-status-col-categories { flex: 0 0 auto; width: 23.333%; }
+        #application-status-settings .app-status-col-sequence { flex: 0 0 auto; width: 76.667%; }
+    }
+
+    /* Status Sequence in two sub-columns, so the whole workflow fits on one screen. The order reads
+       down the left column and continues at the top of the right one. */
+    @media (min-width: 768px) {
+        #application-status-settings .app-status-list {
+            display: block;
+            column-count: 2;
+            column-gap: 1rem;
+            padding: 0 0.5rem;
+        }
+        #application-status-settings .app-status-list .list-group-item {
+            break-inside: avoid;
+            -webkit-column-break-inside: avoid;
+            padding: 0.4rem 0.5rem;
+            border-bottom: 1px solid var(--bs-list-group-border-color, rgba(0, 0, 0, 0.125));
+        }
+        #application-status-settings .app-status-list .btn-sm {
+            padding: 0.15rem 0.4rem;
+            font-size: 0.75rem;
+        }
+        #application-status-settings .app-status-end-date-label { font-size: 0.78rem; }
+    }
+
+    .app-status-name { min-width: 0; overflow-wrap: anywhere; }
+
     .app-status-list .list-group-item {
         display: flex;
         align-items: center;

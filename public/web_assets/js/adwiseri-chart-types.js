@@ -683,6 +683,64 @@
     }
 
     /*
+     * Pie, doughnut and gauge: leave about a line and a half of space between the
+     * circle and its colour key, so the key does not touch the chart. Chart.js has
+     * no setting for this gap:
+     * - key below the chart (the usual case): an empty legend title whose top
+     *   padding is the gap. Chart.js lays the title out above the key's rows, so
+     *   the space lands between chart and key, and the key's click areas move
+     *   with it.
+     * - key above the chart (Chart.js's default): the key's box is made taller
+     *   at the bottom, again between key and chart.
+     * A key on the side, a hidden key, or a key with a title of its own is left
+     * as it is.
+     */
+    var RADIAL_LEGEND_GAP = 20;
+
+    function applyRadialLegendGap(config, style) {
+        if (!isRadial(style)) {
+            return;
+        }
+        var options = config.options || (config.options = {});
+        var plugins = options.plugins || (options.plugins = {});
+        var legend = plugins.legend || (plugins.legend = {});
+        if (legend.display === false || (legend.title && legend.title.display)) {
+            return;
+        }
+
+        var defaults = global.Chart && global.Chart.defaults && global.Chart.defaults.plugins
+            && global.Chart.defaults.plugins.legend;
+        var position = legend.position || (defaults && defaults.position) || 'top';
+
+        if (position === 'bottom') {
+            legend.title = Object.assign({}, legend.title, {
+                display: true,
+                // A single space: nothing shows, and the title is still drawn as one (empty) line,
+                // which the dashboard's legend text patch counts on.
+                text: ' ',
+                font: { size: 1, lineHeight: 1 },
+                padding: { top: RADIAL_LEGEND_GAP, bottom: 0 }
+            });
+        } else if (position === 'top') {
+            config.plugins = (config.plugins || []).concat([{
+                id: 'adwiseriRadialLegendGap',
+                beforeInit: function (chart) {
+                    var box = chart.legend;
+                    if (!box || box.adwiseriGapAdded || typeof box.fit !== 'function') {
+                        return;
+                    }
+                    box.adwiseriGapAdded = true;
+                    var fit = box.fit;
+                    box.fit = function () {
+                        fit.apply(this, arguments);
+                        this.height += RADIAL_LEGEND_GAP;
+                    };
+                }
+            }]);
+        }
+    }
+
+    /*
      * Keep chart indicators clean and borderless. Line and area datasets retain
      * their connecting stroke; only their point indicators lose the outline.
      */
@@ -827,6 +885,7 @@
 
                 removeIndicatorBorders(config, style);
                 applyLineStroke(config, style);
+                applyRadialLegendGap(config, style);
             }
         }
 

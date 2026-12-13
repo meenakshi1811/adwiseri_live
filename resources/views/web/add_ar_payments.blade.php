@@ -19,7 +19,7 @@
                         <div class="row">
                              <!-- Payment Entry Type -->
                             <div class="col-md-4 p-1">
-                                <label>Payment Entry Type<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Payment Entry Type<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <div class="form-check form-check-inline">
@@ -33,7 +33,7 @@
                             </div>
 
                             <div class="col-md-4 p-1 inovice-section">
-                                <label>Select Invoice<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Select Invoice<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1 inovice-section">
                             
@@ -65,7 +65,7 @@
                             <!-- Outstanding Amount (Hidden by default) -->
                             <!-- Client Name -->
                             <div class="col-md-4 p-1">
-                                <label>Client Name<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Client Name<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select id="client_id" required disabled
@@ -109,7 +109,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Total Amount To Pay<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Total Amount To Pay<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="amount" 
@@ -142,7 +142,7 @@
                                 <input name="outstanding_amount" min="0" step="0.01" type="number" class="form-control" value="{{ old('outstanding_amount') }}" id="outstanding_amount" placeholder="Outstanding Amount" readonly>
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Amount Paying<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Amount Paying<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="paid_amount" required type="number" min="0.01" step="0.01"

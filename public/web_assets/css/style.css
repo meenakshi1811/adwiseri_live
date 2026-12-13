@@ -11,7 +11,7 @@
     --adwiseri-secondary-hover: #7383A3;
     --adwiseri-secondary-soft: #D8DDE8;
     --adwiseri-secondary-border: #E2E6F0;
-    --adwiseri-secondary-bg: #F5F6FA;
+    --adwiseri-secondary-bg: #F0F3FF;
     --adwiseri-secondary-wash: #EEF1F8;
     --adwiseri-secondary-mist: #FAFBFD;
     --adwiseri-secondary-text: #5A6275;
@@ -532,7 +532,7 @@ textarea {
 
 .navbar .login-btn:hover,
 .navbar a.btn.login-btn:hover {
-    background: var(--adwiseri-secondary-bg, #F5F6FA) !important;
+    background: var(--adwiseri-secondary-bg, #F0F3FF) !important;
     border-color: #fff !important;
     color: var(--adwiseri-primary-deep, #4C3BB7) !important;
 }
@@ -554,7 +554,7 @@ textarea {
 
 .navbar .demo-btn:hover,
 .navbar a.btn.demo-btn:hover {
-    background: var(--adwiseri-secondary-bg, #F5F6FA) !important;
+    background: var(--adwiseri-secondary-bg, #F0F3FF) !important;
     border-color: #fff !important;
     color: var(--adwiseri-primary-deep, #4C3BB7) !important;
 }
@@ -872,7 +872,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
   .navbar-toggler:hover {
     border: 1px solid #ffffff;
-    background-color: #F5F6FA;
+    background-color: #F0F3FF;
     outline: none;
   }
 

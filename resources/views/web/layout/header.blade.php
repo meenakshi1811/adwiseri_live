@@ -13,9 +13,9 @@ date_default_timezone_set("Asia/Kolkata");
   <meta name="description" content="One-stop solution for Visa & Immigration Consultancies with features like Cloud Storage, Users & Case Management, Analytics, Reports, Invoicing and much more.">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet"
     integrity="sha384-0evHe/X+R7YkIZDRvuzKMRqM+OrBnVFBL6DOitfPri4tjfHxaWutUpFmBp4vmVor" crossorigin="anonymous">
-  <link rel="stylesheet" href="{{ asset('web_assets/css/style.css') }}?v=20261208a">
+  <link rel="stylesheet" href="{{ asset('web_assets/css/style.css') }}?v=20261213b">
   <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-responsive.css') }}?v=20261208a">
-  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-tabs.css') }}?v=20261021a">
+  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-tabs.css') }}?v=20261213a">
   <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-alerts.css') }}">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -112,8 +112,9 @@ select.form-control {
   </style>
 
   {{-- Design system: loaded after the legacy styles so its tokens and component rules win. --}}
-  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-theme.css') }}?v=20261211a">
-  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-site.css') }}?v=20261207d">
+  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-theme.css') }}?v=20261213b">
+  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-forms.css') }}?v=20261213a">
+  <link rel="stylesheet" href="{{ asset('web_assets/css/adwiseri-site.css') }}?v=20261213a">
 
   @stack('css')
 

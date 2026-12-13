@@ -1,7 +1,7 @@
 (function (window, document, $) {
     'use strict';
 
-    var PHONE_SELECTOR = 'input[name="phone"], input[name="contact_no"], input[name="alternate_no"], input[name="line_manager_phone"]';
+    var PHONE_SELECTOR = 'input[name="phone"], input[name="contact_no"], input[name="alternate_no"], input[name="line_manager_phone"], input[name="guardian_phone"]';
     var PRIMARY_PHONE_NAMES = ['phone', 'contact_no'];
     var NATIONAL_MAX_LENGTH = 10;
     var phoneInstances = new WeakMap();

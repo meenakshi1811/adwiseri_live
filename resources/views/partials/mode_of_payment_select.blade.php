@@ -3,7 +3,7 @@
     $fieldId = $fieldId ?? 'payment_mode';
 @endphp
 <div class="col-md-4 p-1">
-    <label for="{{ $fieldId }}">Mode Of Payment <span class="text-danger" style="font-size: 18px;">*</span></label>
+    <label for="{{ $fieldId }}">Mode Of Payment <span class="text-danger required-mark">*</span></label>
 </div>
 <div class="col-md-8 p-1">
     <select name="payment_mode" id="{{ $fieldId }}" required class="form-control form-select @error('payment_mode') is-invalid @enderror">

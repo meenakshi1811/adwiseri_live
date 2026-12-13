@@ -147,6 +147,12 @@ Route::post('/save-appointment',[App\Http\Controllers\WebController::class,'stor
 Route::get('/appointment-records', [App\Http\Controllers\WebController::class, 'appointmentRecords'])->name('appointment_records')->middleware(['auth','check.device']);
 Route::get('/get-appointment-records', [App\Http\Controllers\WebController::class, 'getAppointmentRecords'])->name('get_appointment_records')->middleware(['auth','check.device']);
 Route::get('/appointment/{appointment}/{action}', [App\Http\Controllers\WebController::class, 'respondToAppointment'])->name('appointment.respond')->middleware('signed');
+// Communications > Team Meetings: arrange an online meeting with account members; members reply Yes / No
+// (with remarks) from a signed link in their email or notification, no sign-in needed.
+Route::get('/team-meetings', [App\Http\Controllers\TeamMeetingController::class, 'index'])->name('team_meetings')->middleware(['auth','check.device']);
+Route::post('/team-meetings', [App\Http\Controllers\TeamMeetingController::class, 'store'])->name('team_meetings.store')->middleware(['auth','check.device']);
+Route::get('/team-meetings/reply/{invitee}', [App\Http\Controllers\TeamMeetingController::class, 'reply'])->name('team_meetings.reply')->middleware('signed');
+Route::post('/team-meetings/reply/{invitee}', [App\Http\Controllers\TeamMeetingController::class, 'saveReply'])->name('team_meetings.reply.save')->middleware('signed');
 Route::post('/save-report-settings',[App\Http\Controllers\WebController::class,'saveReportSettings'])->name('save_report_settings');
 Route::post('/save-client-auto-email-settings', [App\Http\Controllers\ClientAutoEmailSettingsController::class, 'save'])->name('save_client_auto_email_settings')->middleware(['auth','check.device']);
 Route::post('/save-payment-reminder-settings',[App\Http\Controllers\WebController::class,'savePaymentReminderSettings'])->name('save_payment_reminder_settings')->middleware('auth');
@@ -594,7 +600,8 @@ Route::get('/update_faq/{id?}', [App\Http\Controllers\AdminController::class, 'u
 Route::post('/register_faq', [App\Http\Controllers\AdminController::class, 'register_faq'])->name('register_faq');
 Route::get('/delete_faq/{id?}', [App\Http\Controllers\AdminController::class, 'delete_faq'])->name('delete_faq')->middleware('admin_auth');
 Route::get('/settings', [App\Http\Controllers\AdminController::class, 'settings'])->name('settings')->middleware('admin_auth');
-Route::post('/save_admin_dashboard_settings', [App\Http\Controllers\AdminController::class, 'save_admin_dashboard_settings'])->name('save_admin_dashboard_settings')->middleware('admin_auth');
+Route::post('/save_commission_settings', [App\Http\Controllers\AdminController::class, 'save_commission_settings'])->name('save_commission_settings')->middleware('admin_auth');
+Route::post('/save_admin_dashboard_settings',[App\Http\Controllers\AdminController::class, 'save_admin_dashboard_settings'])->name('save_admin_dashboard_settings')->middleware('admin_auth');
 Route::post('/invoice_settings', [App\Http\Controllers\AdminController::class, 'invoice_settings'])->name('invoice_settings');
 Route::post('/update_currency', [App\Http\Controllers\AdminController::class, 'update_currency'])->name('update_currency');
 Route::post('/update_timezone', [App\Http\Controllers\AdminController::class, 'update_timezone'])->name('update_timezone');

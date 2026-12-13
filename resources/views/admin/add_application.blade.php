@@ -16,14 +16,14 @@
                         <input type="hidden" name="id" value="{{ $application->id }}" />
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Client (ID)<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Client (ID)<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input type="text" name="client" id="client" required readonly value="{{ ($application->client->name ?? 'N/A') . ' (' . $application->client_id . ')' }}" class="form-control @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
                                 <input type="hidden" name="client_id" value="{{ $application->client_id }}">
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Application (ID)<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application (ID)<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input type="text" readonly value="{{ $application->application_name }} ({{ $application->id }})" class="form-control">
@@ -36,7 +36,7 @@
                             </div>
                             @include('web.partials.application_visa_detail_fields', ['application' => $application])
                             <div class="col-md-4 p-1">
-                                <label>Visa Country<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Visa Country<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                             @php
@@ -70,7 +70,7 @@
                                 @enderror -->
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Application Start Date<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application Start Date<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="job_open_date_display" min="{{ $application->start_date_input ?: date('Y-m-d') }}" max="{{ date('Y-m-d') }}" type="date" class="form-control date @error('job_open_date') is-invalid @enderror" id="app_start_date" onchange="document.getElementById('app_end_date').setAttribute('min',this.value);" aria-describedby="emailHelp" value="{{ $application->start_date_input ?: '' }}" readonly style="background-color: #fff;" placeholder="Application Start Date" autocomplete="job_open_date">
@@ -82,13 +82,25 @@
                             @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Application Status<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application Status<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="job_status" class="form-control form-select @error('job_status') is-invalid @enderror" id="edit_job_status" style="background-color: #fff; color:#000 !important;" aria-describedby="emailHelp" required>
                                     <option value="">Select Application Status</option>
-                                    @foreach(\App\Support\ApplicationStatuses::FLOW as $statusOption)
-                                        <option {{ ($application->application_status == $statusOption) ? 'selected' : '' }} value="{{ $statusOption }}">{{ $statusOption }}</option>
+                                    {{-- The subscriber's own list for this visa category, from the current status on
+                                         (past statuses are not offered; a closed one offers only itself). --}}
+                                    @php
+                                        $adminStatusOptions = isset($subscriber) && $subscriber
+                                            ? app(\App\Services\ApplicationStatusSettingsService::class)->selectableStatuses(
+                                                (int) $subscriber->id,
+                                                (string) ($application->application_name ?? ''),
+                                                (string) ($application->application_status ?? '')
+                                            )
+                                            : \App\Support\ApplicationStatuses::FLOW;
+                                        $adminCurrentStatus = \App\Support\ApplicationStatuses::normalize($application->application_status);
+                                    @endphp
+                                    @foreach($adminStatusOptions as $statusOption)
+                                        <option {{ ($adminCurrentStatus == $statusOption) ? 'selected' : '' }} value="{{ $statusOption }}">{{ $statusOption }}</option>
                                     @endforeach
                                 </select>
                             @error('job_status')
@@ -140,7 +152,7 @@
                         @csrf
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Client<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Client<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="client" id="client" required class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
@@ -156,7 +168,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Visa Country<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Visa Country<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 @php
@@ -189,7 +201,7 @@
                                 @enderror -->
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Application Type<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application Type<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="job_role" id="job_role" class="form-control form-select @error('job_role') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -206,7 +218,7 @@
                             </div>
                             @include('web.partials.application_visa_detail_fields', ['studyEmptyInstitutions' => 'Select a client first'])
                             <div class="col-md-4 p-1">
-                                <label>Application Start Date<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application Start Date<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <input name="job_open_date" type="date"
@@ -225,7 +237,7 @@
                             @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Application Status<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application Status<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="job_status" class="form-control form-select @error('job_status') is-invalid @enderror" id="add_job_status" aria-describedby="emailHelp" value="{{ old('job_status') }}" required>

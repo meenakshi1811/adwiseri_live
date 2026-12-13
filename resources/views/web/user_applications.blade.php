@@ -35,7 +35,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         <input type="hidden" name="local_time" class="localtime" />
                         <div class="row">
                             <div class="col-md-4 p-1">
-                                <label>Client<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Client<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="client_id" id="client_id" required class="form-control form-select @error('client_id') is-invalid @enderror" aria-describedby="emailHelp">
@@ -51,7 +51,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>Application<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <select name="application_id" id="application_id" class="form-control form-select @error('application_id') is-invalid @enderror" aria-describedby="emailHelp" required>
@@ -64,7 +64,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                 @enderror
                             </div>
                             <div class="col-md-4 p-1">
-                                <label>User/Advisor<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>User/Advisor<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-8 p-1">
                                 <div class="assign-user-field @error('user_ids') is-invalid @enderror" data-assign-users>

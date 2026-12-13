@@ -13,16 +13,6 @@ $canDownloadPdf = $client_roles && (
 $canAddEntry = $client_roles && ($client_roles->write_only == 1 || $client_roles->read_write_only == 1);
 @endphp
 <style>
-    .client-accounts-page-header {
-        margin-top: 0.75rem;
-        margin-bottom: 1rem;
-        padding-bottom: 0.35rem;
-    }
-
-    .client-accounts-page-header .client-accounts-actions {
-        margin-top: -0.35rem;
-    }
-
     .client-accounts-pdf-link.disabled,
     .client-accounts-pdf-btn.disabled {
         opacity: 0.45;
@@ -31,50 +21,96 @@ $canAddEntry = $client_roles && ($client_roles->write_only == 1 || $client_roles
         text-decoration: none;
     }
 
-    .client-accounts-filter-actions {
+    /* Filter line: as wide as the first three tabs (four equal tabs with --adwiseri-tab-gap between
+       them, so three tabs + two gaps); its left edge is the tab row's left edge. */
+    .client-accounts-filter-row {
         display: flex;
-        align-items: flex-end;
-        height: 100%;
+        align-items: center;
+        gap: var(--adwiseri-tab-gap, 6px);
+    }
+    .client-accounts-filters {
+        flex: 0 0 auto;
+        width: calc((100% - 3 * var(--adwiseri-tab-gap, 6px)) * 3 / 4 + 2 * var(--adwiseri-tab-gap, 6px));
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .client-accounts-filter {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .client-accounts-filter label {
+        margin: 0;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .client-accounts-filter .form-select {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    /* Download PDF: centred under the fourth tab (Accounts). */
+    .client-accounts-filter-actions {
+        flex: 1 1 0;
+        display: flex;
+        justify-content: center;
+    }
+    @media (max-width: 767.98px) {
+        .client-accounts-filter-row,
+        .client-accounts-filters {
+            flex-wrap: wrap;
+        }
+        .client-accounts-filters,
+        .client-accounts-filter,
+        .client-accounts-filter-actions {
+            flex: 1 1 100%;
+            width: 100%;
+        }
+        .client-accounts-filter-actions { justify-content: flex-start; }
     }
 </style>
 <div class="col-lg-10 column-client">
     <div class="client-dashboard">
-        <div class="client-btn d-flex justify-content-between align-items-start client-accounts-page-header">
-            <h3 class="text-primary text-center flex-grow-1 text-center m-0 pt-1">Client Accounts</h3>
-            <div class="d-flex gap-3 align-items-center flex-wrap justify-content-end client-accounts-actions">
-                {{-- Add Client Account Record is the "+" in the Accounts tab below. --}}
-                @section('tab_add_accounts')
-                @if($canAddEntry)
-                    @if(ModuleAvailability::hasClients($user))
-                    <a href="{{ route('add_client_account') }}" class="tab-add" title="Add Client Account Record" aria-label="Add Client Account Record"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
-                    @else
-                    <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Add Client Account Record" aria-label="Add Client Account Record"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
-                    @endif
-                @endif
-                @endsection
-            </div>
+        <div class="client-btn d-flex mb-2">
+            <h3 class="text-primary text-center flex-grow-1 text-center m-0">Client Accounts</h3>
         </div>
+        {{-- Add Client Account Record is the "+" in the Accounts tab below. --}}
+        @section('tab_add_accounts')
+        @if($canAddEntry)
+            @if(ModuleAvailability::hasClients($user))
+            <a href="{{ route('add_client_account') }}" class="tab-add" title="Add Client Account Record" aria-label="Add Client Account Record"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @else
+            <a href="javascript:void(0)" onclick="showNoClientAlert(); return false;" class="tab-add" title="Add Client Account Record" aria-label="Add Client Account Record"><i class="fa-solid fa-plus" aria-hidden="true"></i></a>
+            @endif
+        @endif
+        @endsection
 
         @include('partials.client_module_tabs', ['activeTab' => 'accounts'])
 
-        <div class="row mx-2 mb-3 g-2 align-items-end">
-            <div class="col-md-4">
-                <label for="filter_client_id" class="form-label mb-1">Client</label>
-                <select id="filter_client_id" class="form-control form-select">
-                    <option value="">All Clients</option>
-                    @foreach($clientsWithAccounts as $client)
-                        <option value="{{ $client->id }}">{{ $client->name . ' (' . $client->id . ')' }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-md-4">
-                <label for="filter_application_id" class="form-label mb-1">Application</label>
-                <select id="filter_application_id" class="form-control form-select" disabled>
-                    <option value="">All Applications</option>
-                </select>
+        {{-- Client and Application filters on one line (bold labels beside their boxes), ending where the
+             third tab (Enquiries) ends; Download PDF sits under the Accounts tab. --}}
+        <div class="client-accounts-filter-row mb-3">
+            <div class="client-accounts-filters">
+                <div class="client-accounts-filter">
+                    <label for="filter_client_id">Client</label>
+                    <select id="filter_client_id" class="form-control form-select">
+                        <option value="">All Clients</option>
+                        @foreach($clientsWithAccounts as $client)
+                            <option value="{{ $client->id }}">{{ $client->name . ' (' . $client->id . ')' }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="client-accounts-filter">
+                    <label for="filter_application_id">Application</label>
+                    <select id="filter_application_id" class="form-control form-select" disabled>
+                        <option value="">All Applications</option>
+                    </select>
+                </div>
             </div>
             @if($canDownloadPdf)
-            <div class="col-md-4 col-lg-3 client-accounts-filter-actions">
+            <div class="client-accounts-filter-actions">
                 <a href="javascript:void(0)" id="downloadClientAccountsPdf" class="btn btn-outline-primary btn-sm btn-fit client-accounts-pdf-btn disabled" aria-disabled="true">Download PDF</a>
             </div>
             @endif

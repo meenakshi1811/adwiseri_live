@@ -9,9 +9,7 @@
                     @csrf
 
                     <div class="row">
-                        <div class="col-12 p-1">
-                          Client Detail
-                        </div>
+                        <div class="col-12 p-1 entry-form-section">Client Detail</div>
                     </div>
                     <div class="row">
                         <input type="hidden" name="local_time" class="localtime" />
@@ -47,7 +45,7 @@
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
-                            <label>Email<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Email<span class="text-danger required-mark">*</span></label>
                             <input name="email" type="email" minlength="3" maxlength="100" class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('email') }}" required placeholder="Email ID" autocomplete="email">
                             @error('email')
                                 <span class="invalid-feedback" role="alert">
@@ -75,7 +73,7 @@
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
-                                    <label>Nationality<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Nationality<span class="text-danger required-mark">*</span></label>
                                     {{-- <input name="nationality" type="text" class="form-control @error('nationality') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('nationality') }}" required placeholder="Nationality" autocomplete="nationality"> --}}
                                     <select name="nationality" id="nationality" class="form-control form-select @error('nationality') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
                                         <option value="">Select Nationality</option>
@@ -93,7 +91,7 @@
                         <div class="col-md-4">
                             <div class="mb-3">
                                     <label>Passport No.
-                                        {{-- <span class="text-danger" style="font-size: 18px;">*</span> --}}
+                                        {{-- <span class="text-danger required-mark">*</span> --}}
                                     </label>
                                     <input name="passport_no" minlength="6" maxlength="14" pattern="^[A-Z0-9]+$" onkeyup="this.value = this.value.toUpperCase();" type="text" class="form-control @error('passport_no') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('passport_no') }}" placeholder="Passport No" autocomplete="passport_no">
                                     @error('passport_no')
@@ -112,7 +110,7 @@
                         <div class="col-md-4">
                             <div class="mb-3">
                                     <label>Date Of Birth
-                                        {{-- <span class="text-danger" style="font-size: 18px;">*</span> --}}
+                                        {{-- <span class="text-danger required-mark">*</span> --}}
                                     </label>
                                     <input name="dob" type="date" max="{{ date('Y-m-d') }}" class="form-control date @error('dob') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('dob') }}"  placeholder="Date Of Birth" autocomplete="dob">
                                     @error('dob')
@@ -124,7 +122,7 @@
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
-                                    <label>Country<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Country<span class="text-danger required-mark">*</span></label>
                                     <select name="country" id="country" class="form-control form-select @error('country') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
                                         <option value="">Select Country</option>
                                         @include('partials.country_select_options', [
@@ -141,7 +139,7 @@
                         </div>
                         <div class="col-md-4">
                             <div class="mb-3">
-                                    <label>Address<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                    <label>Address<span class="text-danger required-mark">*</span></label>
                                     <input name="address" minlength="3" maxlength="150" type="text" class="form-control @error('address') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('address') }}" required placeholder="Address" autocomplete="address">
                                     @error('address')
                                         <span class="invalid-feedback" role="alert">
@@ -152,9 +150,11 @@
                         </div>
 
                     </div>
+                    {{-- Under 18: Parent / Guardian, Email, Phone No (shown once Date Of Birth says so). --}}
+                    @include('partials.client_guardian_fields')
 
                         {{-- <div class="col-md-4 p-1">
-                            <label>Name<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Name<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="name" minlength="3" maxlength="100" required type="text" class="form-control @error('name') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('name') }}" placeholder="Name" autocomplete="name">
@@ -165,7 +165,7 @@
                             @enderror
                         </div>
                         <div class="col-md-4 p-1">
-                            <label>Phone<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Phone<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="phone" type="tel" class="form-control @error('phone') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('phone') }}" required placeholder="Phone Number" autocomplete="phone">
@@ -176,7 +176,7 @@
                             @enderror
                         </div>
                         <div class="col-md-4 p-1">
-                            <label>Email<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Email<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input name="email" type="email" minlength="3" maxlength="100" class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('email') }}" required placeholder="Email ID" autocomplete="email">
@@ -195,7 +195,7 @@
                             <!-- Second Column -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>City/Town<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>City/Town<span class="text-danger required-mark">*</span></label>
                                         <input name="city" type="text" minlength="3" maxlength="100" class="form-control @error('city') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('city') }}" required placeholder="City" autocomplete="city">
                                         @error('city')
                                             <span class="invalid-feedback" role="alert">
@@ -206,7 +206,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>State/County<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>State/County<span class="text-danger required-mark">*</span></label>
                                         <select name="state" id="state" class="form-control form-select @error('state') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
                                             <option value="">Select State/County</option>
                                             @if(old('state'))
@@ -222,7 +222,7 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                        <label>Postcode<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                        <label>Postcode<span class="text-danger required-mark">*</span></label>
                                         <input name="pincode" minlength="3" maxlength="10" style="text-transform:uppercase" type="text" class="form-control @error('pincode') is-invalid @enderror" value="{{ old('pincode') }}" required placeholder="Postcode" autocomplete="off">
                                         @error('pincode')
                                             <span class="invalid-feedback" role="alert">

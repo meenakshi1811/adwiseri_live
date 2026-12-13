@@ -19,6 +19,7 @@ class Offers extends Model
         'upgrade_to_plan',
         'subscriber_type',
         'applicable_plans',
+        'applicable_regions',
         'offer_start_date',
         'offer_end_date',
         'applied_by',
@@ -27,6 +28,7 @@ class Offers extends Model
 
     protected $casts = [
         'applicable_plans' => 'array',
+        'applicable_regions' => 'array',
         'offer_start_date' => 'date:Y-m-d',
         'offer_end_date' => 'date:Y-m-d',
     ];

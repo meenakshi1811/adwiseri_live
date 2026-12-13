@@ -10,13 +10,13 @@
                     <input type="hidden" name="local_time" class="localtime" />
                     <div class="row">
                         <div class="col-md-4 p-1">
-                            <label>Subscriber<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Subscriber<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <input type="text" class="form-control bg-white" readonly name="subscriber" value="{{ $subscriber->name.' ('.$subscriber->id.')' }}" />
                         </div>
                         {{-- <div class="col-md-4 p-1">
-                            <label>Client<span class="text-danger" style="font-size: 18px;"></span></label>
+                            <label>Client<span class="text-danger required-mark"></span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <select name="client" class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
@@ -32,7 +32,7 @@
                             @enderror
                         </div> --}}
                         <div class="col-md-4 p-1">
-                            <label>Department<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Department<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <select name="support" class="form-control form-select @error('support') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required>
@@ -48,7 +48,7 @@
                             @enderror
                         </div>
                         <div class="col-md-4 p-1">
-                            <label>Query/Question<span class="text-danger" style="font-size: 18px;">*</span></label>
+                            <label>Query/Question<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
                             <textarea name="question" minlength="3" maxlength="500" required rows="3" class="form-control @error('question') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('question') }}" placeholder="Query/Question" autocomplete="question"></textarea>

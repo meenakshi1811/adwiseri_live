@@ -48,19 +48,26 @@
             }
 
             const visaCategory = $category.length ? String($category.val() || '').trim() : '';
-            const flow = window.adwiseriResolveApplicationStatusFlow(visaCategory);
+            let flow = window.adwiseriResolveApplicationStatusFlow(visaCategory).slice();
+            // An existing application (edit form) carries its saved status: statuses before it are past
+            // and are left out of the list, so a status never moves back; a terminal one offers only itself.
+            const savedStatus = String($status.attr('data-saved-status') || '').trim();
+            const isTerminal = ['Withdrawn', 'Cancelled', 'Closed'].includes(savedStatus);
+            if (savedStatus) {
+                if (isTerminal) {
+                    flow = [savedStatus];
+                } else {
+                    const savedIndex = flow.indexOf(savedStatus);
+                    flow = savedIndex === -1 ? [savedStatus].concat(flow) : flow.slice(savedIndex);
+                }
+            }
             const previous = settings.preserveValue ? String($status.val() || '') : '';
-            const currentStatus = previous || 'Client Registered';
-            const currentIndex = flow.indexOf(currentStatus);
-            const isTerminal = ['Withdrawn', 'Cancelled', 'Closed'].includes(currentStatus);
+            const currentStatus = flow.includes(previous) ? previous : (savedStatus || 'Client Registered');
 
             let html = '<option value="">Select Application Status</option>';
-            flow.forEach(function (status, index) {
+            flow.forEach(function (status) {
                 const selected = currentStatus === status ? ' selected' : '';
-                const disabled = (currentIndex !== -1 && index < currentIndex) || (isTerminal && status !== currentStatus)
-                    ? ' disabled'
-                    : '';
-                html += '<option value="' + $('<div>').text(status).html() + '"' + selected + disabled + '>' +
+                html += '<option value="' + $('<div>').text(status).html() + '"' + selected + '>' +
                     $('<div>').text(status).html() + '</option>';
             });
 

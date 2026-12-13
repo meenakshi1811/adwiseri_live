@@ -15,7 +15,7 @@
                         <label class="m-0"><input type="radio" name="record_type" value="existing" {{ old('record_type') === 'existing' ? 'checked' : '' }}> Existing</label>
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Select Invoice<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Select Invoice<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <select name="associate_invoice_id" id="invoiceSelect" class="form-control form-select @error('associate_invoice_id') is-invalid @enderror" required>
                             <option value="">Select Invoice</option>
@@ -53,13 +53,13 @@
                     <div class="col-md-4 p-1"><label>Outstanding</label></div>
                     <div class="col-md-8 p-1"><input type="text" id="outstandingField" class="form-control" readonly placeholder="Outstanding"></div>
 
-                    <div class="col-md-4 p-1"><label>Paying<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Paying<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <input name="paying" id="payingField" type="number" step="0.01" min="0.01" class="form-control @error('paying') is-invalid @enderror" value="{{ old('paying') }}" required placeholder="Paying">
                         @error('paying')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Payment Mode<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Payment Mode<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <select name="payment_mode" class="form-control form-select @error('payment_mode') is-invalid @enderror" required>
                             <option value="">Payment Mode</option>
@@ -70,7 +70,7 @@
                         @error('payment_mode')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                     </div>
 
-                    <div class="col-md-4 p-1"><label>Payment Date<span class="text-danger" style="font-size:18px;">*</span></label></div>
+                    <div class="col-md-4 p-1"><label>Payment Date<span class="text-danger required-mark">*</span></label></div>
                     <div class="col-md-8 p-1">
                         <input name="payment_date" type="text" class="form-control date @error('payment_date') is-invalid @enderror" value="{{ old('payment_date', date('d-m-Y')) }}" max="{{ date('d-m-Y') }}" required placeholder="Payment Date" autocomplete="off">
                         @error('payment_date')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror

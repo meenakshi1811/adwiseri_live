@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}">
+<link rel="stylesheet" href="{{ asset('web_assets/css/topbar-notifications.css') }}?v=20261213b">
 @php
     $canClearNotifications = $canClearNotifications ?? false;
 @endphp

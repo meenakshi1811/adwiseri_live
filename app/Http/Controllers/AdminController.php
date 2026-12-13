@@ -1833,6 +1833,17 @@ class AdminController extends Controller
                     return back()->withErrors(['subscriber' => 'Subscriber for the selected client was not found.']);
                 }
 
+                // Same rule as for subscribers: a status only moves forward in the category's list.
+                $statusError = app(\App\Services\ApplicationStatusSettingsService::class)->transitionError(
+                    (int) $application->subscriber_id,
+                    (string) $request['job_role'],
+                    (string) $application->application_status,
+                    (string) $request['job_status']
+                );
+                if ($statusError) {
+                    return back()->withInput()->withErrors(['job_status' => $statusError]);
+                }
+
                 $application->application_name = $request['job_role'];
                 $application->application_country =  $client->country;
                 $application->visa_country = $resolveVisaCountry($request['visa_country']);
@@ -3209,38 +3220,180 @@ class AdminController extends Controller
         }
     }
 
+    /** Activity Logs filters: who did it (account type), which user, which activity, and when. */
+    private const ACTIVITY_USER_TYPES = [
+        'all' => 'All User Types',
+        'admin' => 'Admin',
+        'admin_staff' => 'Admin Staff',
+        'subscriber' => 'Subscriber',
+        'subscriber_staff' => 'Subscriber Staff',
+        'affiliate' => 'Affiliate',
+    ];
+
+    private const ACTIVITY_DURATIONS = [
+        'inception' => 'Since Inception',
+        'today' => 'Today',
+        'week' => 'Last Week',
+        'month' => 'Last Month',
+        'quarter' => 'Last Quarter',
+        'year' => 'Last Year',
+    ];
+
+    /**
+     * Admin > Activity Logs: one row of filters (User Type, User with activity counts, Activity Type,
+     * Duration) over a table loaded page by page from the server, so it stays fast with many users.
+     */
     public function activity_log()
     {
         $user = Auth::user();
-
-        $query = new  Activities();
-        if(request()->has('startDate') &&  request()->has('endDate')){
-            $startDate = $this->parseReportDate(request()->input('startDate'));
-            $endDate = $this->parseReportDate(request()->input('endDate'), true);
-            $query->whereBetween('created_at', [$startDate, $endDate]);
-        }
-       
-        if ($user) {
-            $page = "activity_log";
-            $users = User::get();
-            $activities = $query->orderBy('created_at', 'desc')->get();
-            if (request()->ajax()) {
-
-                return DataTables::of($activities)
-                    ->addIndexColumn()
-                    ->editColumn('created_at', function ($row) {
-                        return date("d-m-Y H:i:s", strtotime($row->created_at));
-                    })
-                    ->make(true);
-            }
-            $activityUserFilters = \App\Services\TableFilterCountService::countBy(
-                $activities,
-                fn ($activity) => $activity->user_name
-            );
-            return view('admin.activity_log', compact('user', 'activities', 'page', 'users', 'activityUserFilters'));
-        } else {
+        if (!$user) {
             return back();
         }
+        $page = 'activity_log';
+
+        $type = array_key_exists((string) request('user_type'), self::ACTIVITY_USER_TYPES) ? (string) request('user_type') : 'all';
+        $duration = array_key_exists((string) request('duration'), self::ACTIVITY_DURATIONS) ? (string) request('duration') : 'inception';
+        $userId = (int) request('user_id') ?: null;
+        $activityName = trim((string) request('activity', '')) ?: null;
+        $hasSupportFlag = Schema::hasColumn('users', 'is_support');
+
+        // Activities joined to the acting user's account, limited by duration (and user type when given).
+        $base = function (bool $withType = true) use ($type, $duration, $hasSupportFlag) {
+            $query = Activities::query()->from('activities')->leftJoin('users as au', 'au.id', '=', 'activities.user_id');
+            if ($withType) {
+                $this->applyActivityUserType($query, $type, $hasSupportFlag);
+            }
+            if ($from = $this->activityDurationStart($duration)) {
+                $query->where('activities.created_at', '>=', $from);
+            }
+            return $query;
+        };
+
+        // User Type options, each with its activity count for the chosen duration.
+        $typeCounts = [];
+        foreach (array_keys(self::ACTIVITY_USER_TYPES) as $key) {
+            $query = $base(false);
+            $this->applyActivityUserType($query, $key, $hasSupportFlag);
+            $typeCounts[$key] = $query->count();
+        }
+
+        // Users of that type, most active first, with their activity count in brackets.
+        $userOptions = $base()
+            ->whereNotNull('activities.user_id')
+            ->selectRaw("activities.user_id, MAX(COALESCE(NULLIF(au.name, ''), activities.user_name)) AS name, MAX(au.email) AS email, COUNT(*) AS total")
+            ->groupBy('activities.user_id')
+            ->orderByDesc('total')
+            ->get();
+        if ($userId && !$userOptions->contains('user_id', $userId)) {
+            $userId = null;
+        }
+
+        // Activity types done by that user (or by everyone of that type).
+        $activityOptions = $base()
+            ->when($userId, fn ($query) => $query->where('activities.user_id', $userId))
+            ->whereNotNull('activities.activity_name')
+            ->where('activities.activity_name', '!=', '')
+            ->selectRaw('activities.activity_name AS name, COUNT(*) AS total')
+            ->groupBy('activities.activity_name')
+            ->orderBy('activities.activity_name')
+            ->get();
+        if ($activityName && !$activityOptions->contains('name', $activityName)) {
+            $activityName = null;
+        }
+
+        $filtered = fn () => $base()
+            ->when($userId, fn ($query) => $query->where('activities.user_id', $userId))
+            ->when($activityName, fn ($query) => $query->where('activities.activity_name', $activityName));
+
+        if (request()->ajax()) {
+            $rows = $filtered()->select([
+                'activities.id', 'activities.activity_name', 'activities.user_name', 'activities.activity_detail', 'activities.created_at',
+                'au.user_type AS account_type', $hasSupportFlag ? 'au.is_support AS account_support' : DB::raw('0 AS account_support'),
+            ]);
+
+            return DataTables::of($rows)
+                ->addIndexColumn()
+                ->editColumn('created_at', fn ($row) => $row->created_at ? date('d-m-Y H:i:s', strtotime($row->created_at)) : '')
+                ->addColumn('type_label', fn ($row) => $this->activityUserTypeLabel($row->account_type, $row->account_support))
+                ->orderColumn('created_at', 'activities.created_at $1')
+                ->make(true);
+        }
+
+        $filters = [
+            'user_type' => $type,
+            'user_id' => $userId,
+            'activity' => $activityName,
+            'duration' => $duration,
+        ];
+        $userTypes = self::ACTIVITY_USER_TYPES;
+        $durations = self::ACTIVITY_DURATIONS;
+        $totalCount = $filtered()->count();
+
+        return view('admin.activity_log', compact(
+            'user', 'page', 'filters', 'userTypes', 'durations', 'typeCounts', 'userOptions', 'activityOptions', 'totalCount'
+        ));
+    }
+
+    /** Limits an activities query (joined to users as "au") to one account type. */
+    private function applyActivityUserType($query, string $type, bool $hasSupportFlag): void
+    {
+        $isType = fn ($q, string $value) => $q->whereRaw('LOWER(au.user_type) = ?', [$value]);
+        switch ($type) {
+            case 'admin':
+                $isType($query, 'admin');
+                if ($hasSupportFlag) {
+                    $query->where(fn ($q) => $q->whereNull('au.is_support')->orWhere('au.is_support', 0));
+                }
+                break;
+            case 'admin_staff':
+                $isType($query, 'admin');
+                $hasSupportFlag ? $query->where('au.is_support', 1) : $query->whereRaw('1 = 0');
+                break;
+            case 'subscriber':
+                $isType($query, 'subscriber');
+                break;
+            case 'subscriber_staff':
+                $isType($query, 'user');
+                break;
+            case 'affiliate':
+                $isType($query, 'affiliate');
+                break;
+        }
+    }
+
+    private function activityUserTypeLabel($accountType, $isSupport): string
+    {
+        switch (strtolower((string) $accountType)) {
+            case 'admin':
+                return (int) $isSupport === 1 ? 'Admin Staff' : 'Admin';
+            case 'subscriber':
+                return 'Subscriber';
+            case 'user':
+                return 'Subscriber Staff';
+            case 'affiliate':
+                return 'Affiliate';
+        }
+
+        return '';
+    }
+
+    /** Start of the Duration filter (rolling periods up to now); null = since inception. */
+    private function activityDurationStart(string $duration): ?Carbon
+    {
+        switch ($duration) {
+            case 'today':
+                return now()->startOfDay();
+            case 'week':
+                return now()->subWeek();
+            case 'month':
+                return now()->subMonthNoOverflow();
+            case 'quarter':
+                return now()->subMonthsNoOverflow(3);
+            case 'year':
+                return now()->subYear();
+        }
+
+        return null;
     }
 
     public function error_log()
@@ -4702,6 +4855,63 @@ class AdminController extends Controller
         }
     }
 
+    /**
+     * Admin Settings > Commissions: save the subscriber or the affiliate commission (flat % or a
+     * % per revenue tier).
+     */
+    public function save_commission_settings(Request $request, \App\Services\CommissionSettingsService $commissions)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['message' => 'Unauthorized.'], 401);
+        }
+        if (!$commissions->tableReady()) {
+            return response()->json(['message' => 'Commissions are not set up on the server yet (run the database migrations).'], 422);
+        }
+
+        $validated = $request->validate([
+            'audience' => ['required', Rule::in(array_keys(\App\Services\CommissionSettingsService::AUDIENCES))],
+            'structure' => ['required', Rule::in(array_keys(\App\Services\CommissionSettingsService::STRUCTURES))],
+            'flat_rate' => ['nullable', 'numeric', 'min:0', 'max:100', 'required_if:structure,flat'],
+            'tiers' => ['nullable', 'array', 'max:20', 'required_if:structure,tiered'],
+            'tiers.*.up_to' => ['nullable', 'numeric', 'min:0'],
+            'tiers.*.rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+        ], [
+            'flat_rate.required_if' => 'Enter the commission percentage.',
+            'flat_rate.max' => 'The commission cannot be more than 100%.',
+            'tiers.required_if' => 'Add at least one tier.',
+            'tiers.*.rate.max' => 'A tier commission cannot be more than 100%.',
+            'tiers.*.up_to.numeric' => 'Enter each "Revenue To" amount as a number.',
+        ]);
+
+        // Keep the rows in the order they were entered: the tier check needs to see that order.
+        $tiers = [];
+        if ($validated['structure'] === 'tiered') {
+            foreach (array_values($validated['tiers'] ?? []) as $tier) {
+                $tiers[] = [
+                    'up_to' => isset($tier['up_to']) && $tier['up_to'] !== '' ? round((float) $tier['up_to'], 2) : null,
+                    'rate' => isset($tier['rate']) && $tier['rate'] !== '' ? round((float) $tier['rate'], 2) : null,
+                ];
+            }
+            if ($error = $commissions->tierError($tiers)) {
+                return response()->json(['message' => $error], 422);
+            }
+        }
+
+        $commissions->save(
+            $validated['audience'],
+            $validated['structure'],
+            isset($validated['flat_rate']) ? (float) $validated['flat_rate'] : null,
+            $tiers,
+            $user
+        );
+
+        return response()->json([
+            'message' => \App\Services\CommissionSettingsService::AUDIENCES[$validated['audience']] . ' commission saved.',
+            'state' => $commissions->formState($validated['audience']),
+        ]);
+    }
+
     public function save_admin_dashboard_settings(Request $request)
     {
         $user = Auth::user();
@@ -5437,7 +5647,9 @@ class AdminController extends Controller
                 'min:1',
                 Rule::requiredIf(fn () => OfferBenefitService::requiresDiscountAmount((string) $request->input('discount_type'))),
             ],
-            'subscriber_type' => 'required|string|in:existing,loyal,new',
+            'subscriber_type' => ['required', 'string', Rule::in(array_keys(OfferBenefitService::AUDIENCE_OPTIONS))],
+            'applicable_regions' => 'nullable|array',
+            'applicable_regions.*' => ['required', 'string', Rule::in(OfferBenefitService::applicableRegionOptionKeys())],
             'applicable_plans' => $isAutomated ? 'required|array|min:1' : 'nullable|array',
             'applicable_plans.*' => [
                 'required',
@@ -5467,6 +5679,8 @@ class AdminController extends Controller
         $value = $validated['discount_value'] ?? null;
         $subscriberType = $validated['subscriber_type'];
         $applicablePlans = OfferBenefitService::normalizeApplicablePlans($validated['applicable_plans'] ?? null);
+        $applicableRegions = OfferBenefitService::normalizeApplicableRegions($validated['applicable_regions'] ?? null);
+        $hasRegionsColumn = Schema::hasColumn('offers', 'applicable_regions');
         $offerStartDate = OfferBenefitService::normalizeStorageDate($validated['offer_start_date'] ?? null);
         $offerEndDate = OfferBenefitService::normalizeStorageDate($validated['offer_end_date'] ?? null);
 
@@ -5501,9 +5715,9 @@ class AdminController extends Controller
                 ], 422);
             }
 
-            if ($offerBenefitService->hasDuplicateAutomatedCampaign($type, $subscriberType, $offerStartDate, $offerEndDate, $applicablePlans)) {
+            if ($offerBenefitService->hasDuplicateAutomatedCampaign($type, $subscriberType, $offerStartDate, $offerEndDate, $applicablePlans, $applicableRegions)) {
                 return response()->json([
-                    'message' => 'An automated offer of this type already exists for the selected audience and plan(s) with overlapping dates.',
+                    'message' => 'An automated offer of this type already exists for the selected audience, plan(s) and region(s) with overlapping dates.',
                 ], 422);
             }
 
@@ -5519,7 +5733,8 @@ class AdminController extends Controller
                         });
                     })
                     ->get()
-                    ->contains(fn (User $subscriber) => $offerBenefitService->subscriberMatchesApplicablePlans($subscriber, $applicablePlans));
+                    ->contains(fn (User $subscriber) => $offerBenefitService->subscriberMatchesApplicablePlans($subscriber, $applicablePlans)
+                        && $offerBenefitService->subscriberMatchesApplicableRegions($subscriber, $applicableRegions));
 
                 if (!$loyalExists) {
                     return response()->json([
@@ -5543,6 +5758,10 @@ class AdminController extends Controller
                 $campaignPayload['applicable_plans'] = $applicablePlans;
             }
 
+            if ($hasRegionsColumn) {
+                $campaignPayload['applicable_regions'] = $applicableRegions;
+            }
+
             if (Schema::hasColumn('offers', 'applied_by')) {
                 $campaignPayload['applied_by'] = $adminUser?->id;
                 $campaignPayload['applied_by_name'] = $adminUser?->name;
@@ -5551,6 +5770,7 @@ class AdminController extends Controller
             Offers::create($campaignPayload);
 
             $audienceMessages = [
+                'all' => 'all paid subscribers (existing, loyal and new) during the offer period',
                 'existing' => 'existing paid subscribers during the offer period',
                 'loyal' => 'loyal subscribers (5+ years) during the offer period',
                 'new' => 'new subscribers who register between '
@@ -5563,7 +5783,8 @@ class AdminController extends Controller
             return response()->json([
                 'message' => 'Automated offer saved.' . "\n\n" . 'It will apply automatically to '
                     . ($audienceMessages[$subscriberType] ?? 'the selected audience')
-                    . ' on plan(s): ' . $planScopeLabel . '.',
+                    . ' on plan(s): ' . $planScopeLabel
+                    . ', in region(s): ' . $offerBenefitService->formatApplicableRegionsLabel($applicableRegions) . '.',
             ]);
         }
 
@@ -5598,7 +5819,8 @@ class AdminController extends Controller
         }
 
         $subscribers = $subscriberQuery->orderBy('name')->get()
-            ->filter(fn (User $subscriber) => $offerBenefitService->isEligibleForOfferBenefits($subscriber));
+            ->filter(fn (User $subscriber) => $offerBenefitService->isEligibleForOfferBenefits($subscriber)
+                && $offerBenefitService->subscriberMatchesApplicableRegions($subscriber, $applicableRegions));
 
         if ($subscribers->isEmpty()) {
             $message = $subscriberType === 'loyal'
@@ -5672,6 +5894,10 @@ class AdminController extends Controller
                 'offer_start_date' => $offerStartDate,
                 'offer_end_date' => $offerEndDate,
             ];
+
+            if ($hasRegionsColumn) {
+                $offerPayload['applicable_regions'] = $applicableRegions;
+            }
 
             if ($upgradeContext) {
                 $offerPayload['upgrade_from_plan'] = $upgradeContext['previous_plan'];

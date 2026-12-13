@@ -22,7 +22,7 @@
         [
             'id' => 'solution-users', 'file' => 'user-management', 'title' => 'User Management', 'url' => 'users',
             'line' => 'Add your team and control exactly what each user can see and do',
-            'screen' => 'Users & access rights', 'button' => 'Add User',
+            'screen' => 'Users & Access Rights', 'button' => 'Add User',
             'rows' => [
                 ['RK', '#695EEE', 'Rahul K.', 'Senior Advisor · All modules', 'ok', 'Full access'],
                 ['AJ', '#D946EF', 'Anita J.', 'Case Worker · Clients, Applications', 'rev', 'Custom'],

@@ -14,7 +14,7 @@
         --about-muted: #5A6275;
         --about-line: #E2E6F0;
         --about-surface: #FFFFFF;
-        --about-wash: #F5F6FA;
+        --about-wash: #F0F3FF;
         --about-mist: #EEF1F8;
         --about-primary: var(--adwiseri-primary, #695EEE);
         --about-primary-deep: var(--adwiseri-primary-deep, #4C3BB7);
@@ -118,7 +118,7 @@
     }
 
     .about-btn-primary:hover {
-        background: #F5F6FA;
+        background: #F0F3FF;
         color: var(--about-primary-deep);
         transform: translateY(-1px);
     }

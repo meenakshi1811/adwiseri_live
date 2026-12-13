@@ -78,12 +78,12 @@
                 </div>
               </div>
                 <div class="col">
-                    <form id="registration_form" class="register-box login-box" method="POST" action="{{ route('admin_new_invoice_post') }}" onsubmit="document.getElementById('invoice_submit').setAttribute('disabled','true');">
+                    <form id="registration_form" class="register-box login-box entry-form" method="POST" action="{{ route('admin_new_invoice_post') }}" onsubmit="document.getElementById('invoice_submit').setAttribute('disabled','true');">
                         @csrf
                         <div class="row">
-                            <h3 style="font-weight: 400!important;padding-bottom:15px;" class="text-primary text-center flex-grow-1 text-center m-0">Application Tracking</h3>
+                            <h4 class="text-primary entry-form-title">Application Tracking</h4>
                             <div class="col-md-3 p-1">
-                                <label>Subscriber<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Subscriber<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-7 p-1">
                                 <select name="subscriber" id="subscriber" required class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
@@ -99,7 +99,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-3 p-1">
-                                <label>Client<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Client<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-7 p-1">
                                 <select name="client_id" id="client" required class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">
@@ -114,7 +114,7 @@
                             </div>
                             <!-- APPLICATION DROPDOWN -->
                             <div class="col-md-3 p-1">
-                                <label>Application<span class="text-danger" style="font-size: 18px;">*</span></label>
+                                <label>Application<span class="text-danger required-mark">*</span></label>
                             </div>
                             <div class="col-md-7 p-1">
                                 <select name="application" id="application" required class="form-control form-select @error('client') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp">

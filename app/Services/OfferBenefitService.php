@@ -61,6 +61,24 @@ class OfferBenefitService
         'Enterprises' => 'Enterprises',
     ];
 
+    /**
+     * Pricing regions an offer can be limited to ("Applicable in (Region)"), for dual pricing:
+     * countries on the regular price list and countries on the discounted price list.
+     */
+    public const APPLICABLE_REGION_OPTIONS = [
+        'all' => 'All',
+        'regular' => 'Regular-Priced',
+        'discounted' => 'Discounted-Priced',
+    ];
+
+    /** Audiences ("Subscriber(s)"): All covers existing, loyal and new subscribers. */
+    public const AUDIENCE_OPTIONS = [
+        'all' => 'All Subscribers',
+        'existing' => 'Existing Subscribers',
+        'loyal' => 'Loyal Subscribers (Over 5 Years)',
+        'new' => 'New Subscribers',
+    ];
+
     public const LIMIT_BOOST_TYPES = [
         'double_features',
         'double_clients',
@@ -244,6 +262,96 @@ class OfferBenefitService
      * @param  array<int, string>|null  $left
      * @param  array<int, string>|null  $right
      */
+    public static function applicableRegionOptions(): array
+    {
+        return self::APPLICABLE_REGION_OPTIONS;
+    }
+
+    public static function applicableRegionOptionKeys(): array
+    {
+        return array_keys(self::APPLICABLE_REGION_OPTIONS);
+    }
+
+    /**
+     * Region selections from the admin form; nothing, "all" or both regions mean ['all'].
+     *
+     * @param  array<int, mixed>|null  $regions
+     * @return array<int, string>
+     */
+    public static function normalizeApplicableRegions(?array $regions): array
+    {
+        $normalized = [];
+        foreach ($regions ?? [] as $region) {
+            $region = trim((string) $region);
+            if (isset(self::APPLICABLE_REGION_OPTIONS[$region]) && !in_array($region, $normalized, true)) {
+                $normalized[] = $region;
+            }
+        }
+
+        $specific = array_values(array_diff(self::applicableRegionOptionKeys(), ['all']));
+        if ($normalized === [] || in_array('all', $normalized, true) || array_diff($specific, $normalized) === []) {
+            return ['all'];
+        }
+
+        return $normalized;
+    }
+
+    /** @param  array<int, string>|null  $regions */
+    public function formatApplicableRegionsLabel(?array $regions): string
+    {
+        return implode(', ', array_map(
+            fn (string $key) => self::APPLICABLE_REGION_OPTIONS[$key] ?? $key,
+            self::normalizeApplicableRegions($regions)
+        ));
+    }
+
+    /**
+     * The subscriber's pricing region under dual pricing ('regular' or 'discounted'), or null while
+     * it is not known. Reads users.pricing_region once that column exists.
+     */
+    public function subscriberPricingRegion(User $subscriber): ?string
+    {
+        if (!Schema::hasColumn('users', 'pricing_region')) {
+            return null;
+        }
+
+        $region = strtolower(trim((string) ($subscriber->pricing_region ?? '')));
+
+        return isset(self::APPLICABLE_REGION_OPTIONS[$region]) && $region !== 'all' ? $region : null;
+    }
+
+    /**
+     * Whether an offer limited to some pricing regions applies to this subscriber. A subscriber
+     * whose region is not known yet is not excluded.
+     *
+     * @param  array<int, string>|null  $regions
+     */
+    public function subscriberMatchesApplicableRegions(User $subscriber, ?array $regions): bool
+    {
+        $normalized = self::normalizeApplicableRegions($regions);
+        if (in_array('all', $normalized, true)) {
+            return true;
+        }
+
+        $region = $this->subscriberPricingRegion($subscriber);
+
+        return $region === null || in_array($region, $normalized, true);
+    }
+
+    /**
+     * @param  array<int, string>|null  $left
+     * @param  array<int, string>|null  $right
+     */
+    public function applicableRegionsOverlap(?array $left, ?array $right): bool
+    {
+        $leftRegions = self::normalizeApplicableRegions($left);
+        $rightRegions = self::normalizeApplicableRegions($right);
+
+        return in_array('all', $leftRegions, true)
+            || in_array('all', $rightRegions, true)
+            || array_intersect($leftRegions, $rightRegions) !== [];
+    }
+
     public function applicablePlansOverlap(?array $left, ?array $right): bool
     {
         $leftPlans = self::normalizeApplicablePlans($left);
@@ -674,10 +782,14 @@ class OfferBenefitService
             return false;
         }
 
+        if (!$this->subscriberMatchesApplicableRegions($subscriber, $campaign->applicable_regions ?? null)) {
+            return false;
+        }
+
         $audience = (string) $campaign->subscriber_type;
 
         return match ($audience) {
-            'existing' => true,
+            'all', 'existing' => true,
             'loyal' => $this->isLoyalSubscriber($subscriber),
             'new' => !empty($campaign->offer_start_date) && !empty($campaign->offer_end_date)
                 && Carbon::parse($subscriber->created_at)->between(
@@ -701,7 +813,7 @@ class OfferBenefitService
 
         return Offers::query()
             ->whereNull('user_id')
-            ->whereIn('subscriber_type', ['existing', 'loyal', 'new'])
+            ->whereIn('subscriber_type', array_keys(self::AUDIENCE_OPTIONS))
             ->whereIn('discount_type', self::AUTOMATED_TYPES)
             ->get()
             ->filter(function (Offers $campaign) use ($subscriber, $onDate) {
@@ -765,6 +877,13 @@ class OfferBenefitService
     {
         $subscriber = $this->resolveSubscriber($user);
 
+        // A recorded term (see UsageLedgerService): its own years, so a renewal's years are not added
+        // to the old term's (no leftovers carried over).
+        $term = app(UsageLedgerService::class)->currentTerm($subscriber);
+        if ($term) {
+            return $term['years'];
+        }
+
         if (!empty($subscriber->membership_start_date) && !empty($subscriber->membership_expiry_date)) {
             $start = Carbon::parse($subscriber->membership_start_date)->startOfDay();
             $expiry = Carbon::parse($subscriber->membership_expiry_date)->startOfDay();
@@ -798,6 +917,47 @@ class OfferBenefitService
         }
 
         return 1;
+    }
+
+    /**
+     * Start of the term whose allowance applies now: usage is counted from here. Allowances are per
+     * term; what is left at expiry is not carried into the next term.
+     */
+    public function currentTermStart(User $user): ?Carbon
+    {
+        $subscriber = $this->resolveSubscriber($user);
+        $term = app(UsageLedgerService::class)->currentTerm($subscriber);
+        if ($term) {
+            return $term['start']->copy()->startOfDay();
+        }
+
+        return !empty($subscriber->membership_start_date)
+            ? Carbon::parse($subscriber->membership_start_date)->startOfDay()
+            : null;
+    }
+
+    /** Deleted records of a feature created this term: they still count (created = used). */
+    private function deletedThisTerm(User $subscriber, string $feature): int
+    {
+        return app(UsageLedgerService::class)->deletedCount((int) $subscriber->id, $feature, $this->currentTermStart($subscriber));
+    }
+
+    /** Staff users: those on the account now, plus any created this term and deleted since. */
+    public function currentUserCount(User $user): int
+    {
+        $subscriber = $this->resolveSubscriber($user);
+
+        return User::where('added_by', $subscriber->id)->count()
+            + $this->deletedThisTerm($subscriber, UsageLedgerService::FEATURE_USERS);
+    }
+
+    /** Associates: those on the account now, plus any created this term and deleted since. */
+    public function currentAssociateCount(User $user): int
+    {
+        $subscriber = $this->resolveSubscriber($user);
+
+        return Associate::where('added_by', $subscriber->id)->count()
+            + $this->deletedThisTerm($subscriber, UsageLedgerService::FEATURE_ASSOCIATES);
     }
 
     public function effectiveUserLimit(User $user): int
@@ -905,20 +1065,18 @@ class OfferBenefitService
         return (int) round($limit * $years);
     }
 
+    /** Messages sent this term, deleted ones included. */
     public function currentMessageCount(User $user): int
     {
         $subscriber = $this->resolveSubscriber($user);
         $query = Internal_communications::where('subscriber_id', $subscriber->id);
 
-        if (!empty($subscriber->membership_start_date)) {
-            $query->where(
-                'created_at',
-                '>=',
-                Carbon::parse($subscriber->membership_start_date)->startOfDay()
-            );
+        $termStart = $this->currentTermStart($subscriber);
+        if ($termStart) {
+            $query->where('created_at', '>=', $termStart);
         }
 
-        return $query->count();
+        return $query->count() + $this->deletedThisTerm($subscriber, UsageLedgerService::FEATURE_MESSAGES);
     }
 
     public function canSendMessage(User $user): bool
@@ -965,12 +1123,9 @@ class OfferBenefitService
             ->where('subscriber_id', $subscriber->id)
             ->whereNotIn('status', ['failed', 'cancelled']);
 
-        if (!empty($subscriber->membership_start_date)) {
-            $query->where(
-                'created_at',
-                '>=',
-                Carbon::parse($subscriber->membership_start_date)->startOfDay()
-            );
+        $termStart = $this->currentTermStart($subscriber);
+        if ($termStart) {
+            $query->where('created_at', '>=', $termStart);
         }
 
         return (int) $query->sum('total_recipients');
@@ -1071,11 +1226,18 @@ class OfferBenefitService
         return (string) $value;
     }
 
+    /** Clients added this term, deleted ones included (each applicant is a client of their own). */
     public function currentClientCount(User $user): int
     {
         $subscriber = $this->resolveSubscriber($user);
+        $query = Clients::where('subscriber_id', $subscriber->id);
 
-        return Clients::where('subscriber_id', $subscriber->id)->count();
+        $termStart = $this->currentTermStart($subscriber);
+        if ($termStart) {
+            $query->where('created_at', '>=', $termStart);
+        }
+
+        return $query->count() + $this->deletedThisTerm($subscriber, UsageLedgerService::FEATURE_CLIENTS);
     }
 
     public function canAddClient(User $user): bool
@@ -1093,15 +1255,13 @@ class OfferBenefitService
     public function canAddUser(User $user): bool
     {
         $subscriber = $this->resolveSubscriber($user);
-        $siteusers = User::where('added_by', $subscriber->id)->count();
 
-        return $siteusers < $this->effectiveUserLimit($subscriber);
+        return $this->currentUserCount($subscriber) < $this->effectiveUserLimit($subscriber);
     }
 
     /**
-     * Associate allowance = the plan's no_of_associates column (a flat per-plan
-     * limit). Unlike users/clients it is NOT multiplied by the subscription
-     * duration, so e.g. Enterprise stays at 100 regardless of a multi-year term.
+     * Associate allowance = the plan's no_of_associates per year, multiplied by the years of the
+     * subscription like every other feature (1x / 2x / 3x / 4x / 5x).
      */
     public function baseAssociateLimit(User $user): int
     {
@@ -1112,7 +1272,7 @@ class OfferBenefitService
             return 0;
         }
 
-        return (int) ($plan->no_of_associates ?? 0);
+        return (int) ($plan->no_of_associates ?? 0) * $this->subscriptionDurationYears($subscriber);
     }
 
     public function effectiveAssociateLimit(User $user): int|string
@@ -1138,9 +1298,7 @@ class OfferBenefitService
             return true;
         }
 
-        $count = Associate::where('added_by', $subscriber->id)->count();
-
-        return $count < (int) $associateLimit;
+        return $this->currentAssociateCount($subscriber) < (int) $associateLimit;
     }
 
     /**
@@ -1992,7 +2150,7 @@ class OfferBenefitService
             return false;
         }
 
-        return in_array((string) $offer->subscriber_type, ['existing', 'loyal', 'new'], true)
+        return isset(self::AUDIENCE_OPTIONS[(string) $offer->subscriber_type])
             && $this->isAutomatedType((string) $offer->discount_type);
     }
 
@@ -2006,15 +2164,18 @@ class OfferBenefitService
         string $subscriberType,
         ?string $startDate,
         ?string $endDate,
-        ?array $applicablePlans = null
+        ?array $applicablePlans = null,
+        ?array $applicableRegions = null
     ): bool {
         $start = Carbon::parse(self::normalizeStorageDate($startDate))->startOfDay();
         $end = Carbon::parse(self::normalizeStorageDate($endDate))->endOfDay();
         $plans = self::normalizeApplicablePlans($applicablePlans);
+        // "All" overlaps every audience, and every audience overlaps "All".
+        $audiences = $subscriberType === 'all' ? array_keys(self::AUDIENCE_OPTIONS) : [$subscriberType, 'all'];
 
         return Offers::query()
             ->whereNull('user_id')
-            ->where('subscriber_type', $subscriberType)
+            ->whereIn('subscriber_type', $audiences)
             ->where('discount_type', $type)
             ->whereNotNull('offer_start_date')
             ->whereNotNull('offer_end_date')
@@ -2023,8 +2184,9 @@ class OfferBenefitService
                     ->whereDate('offer_end_date', '>=', $start);
             })
             ->get()
-            ->contains(function (Offers $campaign) use ($plans) {
-                return $this->applicablePlansOverlap($plans, $campaign->applicable_plans ?? null);
+            ->contains(function (Offers $campaign) use ($plans, $applicableRegions) {
+                return $this->applicablePlansOverlap($plans, $campaign->applicable_plans ?? null)
+                    && $this->applicableRegionsOverlap($applicableRegions, $campaign->applicable_regions ?? null);
             });
     }
 
@@ -2039,7 +2201,7 @@ class OfferBenefitService
     public function eligibleAutomatedNewSubscriberCampaigns(User $subscriber): Collection
     {
         return $this->eligibleAutomatedCampaignsForSubscriber($subscriber, Carbon::parse($subscriber->created_at))
-            ->filter(fn (Offers $campaign) => (string) $campaign->subscriber_type === 'new');
+            ->filter(fn (Offers $campaign) => in_array((string) $campaign->subscriber_type, ['new', 'all'], true));
     }
 
     public function applyEligibleNewSubscriberOffers(User $subscriber, ?User $appliedBy = null): int
@@ -2155,6 +2317,8 @@ class OfferBenefitService
                 }
             }
 
+            $description .= $this->applicableRegionsDescription($offer);
+
             return $description;
         }
 
@@ -2183,7 +2347,19 @@ class OfferBenefitService
             }
         }
 
+        $description .= $this->applicableRegionsDescription($offer);
+
         return $description;
+    }
+
+    /** "Applicable in (Region): ..." for the history table, when the offer stored a region choice. */
+    protected function applicableRegionsDescription(Offers $offer): string
+    {
+        if (empty($offer->applicable_regions)) {
+            return '';
+        }
+
+        return "\n\nApplicable in (Region): " . $this->formatApplicableRegionsLabel($offer->applicable_regions) . '.';
     }
 
     /**
