@@ -102,7 +102,7 @@
     dd.addEventListener('mouseleave', function () { ddTimer = setTimeout(function () { openDD(false); }, 160); });
     ddBtn.addEventListener('click', function () { openDD(!dd.classList.contains('open')); });
     document.addEventListener('click', function (e) { if (!dd.contains(e.target)) { openDD(false); } });
-    $$('.mega-link, .dd-menu-all', dd).forEach(function (a) {
+    $$('.mega-link', dd).forEach(function (a) {
       a.addEventListener('click', function () {
         openDD(false);
         if (a.dataset.uc) { setFilter(a.dataset.uc); }
@@ -274,7 +274,15 @@
   if (nl) {
     var input = $('#homepage-newsletter-email');
     var row = $('#nlRow');
+    /* The reason under the box, so it is seen even when a pop-up is missed. */
+    var errorLine = $('#nlError');
+    var setErrorLine = function (message) {
+      if (!errorLine) { return; }
+      errorLine.textContent = message || '';
+      errorLine.hidden = !message;
+    };
     var showError = function (message) {
+      setErrorLine(message);
       if (row) { row.classList.add('invalid'); }
       if (input) { input.setAttribute('aria-invalid', 'true'); input.focus(); }
       if (window.AdwiseriAlert && typeof window.AdwiseriAlert.oops === 'function') {
@@ -299,12 +307,14 @@
         .catch(function () { return { valid: true }; });
     };
     var markInvalid = function (message) {
+      setErrorLine(message);
       if (row) { row.classList.add('invalid'); }
       input.setAttribute('aria-invalid', 'true');
       input.setCustomValidity(message);
       input.title = message;
     };
     var markValid = function () {
+      setErrorLine('');
       if (row) { row.classList.remove('invalid'); }
       input.removeAttribute('aria-invalid');
       input.setCustomValidity('');

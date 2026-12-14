@@ -38,7 +38,7 @@
                             @include('partials.phone_display', ['phone' => $client->phone])
                         </div>
                         <div class="col-6 p-2 border">
-                            <label style="font-weight:550;">Email ID</label>
+                            <label style="font-weight:550;">Email</label>
                         </div>
                         <div class="col-6 p-2 border">
                             {{ $client->email }}

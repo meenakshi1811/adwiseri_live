@@ -111,6 +111,10 @@ class PlanSubscriptionMail extends Mailable
         }
 
         if (is_numeric($this->validityDuration)) {
+            // Free plan set to "forever" in Admin > Pricing Tiers.
+            if ((int) $this->validityDuration >= \App\Models\Membership::FOREVER_DAYS) {
+                return 'Forever';
+            }
             return (int) $this->validityDuration . ' Days';
         }
 

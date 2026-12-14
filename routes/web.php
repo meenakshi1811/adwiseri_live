@@ -600,6 +600,7 @@ Route::get('/update_faq/{id?}', [App\Http\Controllers\AdminController::class, 'u
 Route::post('/register_faq', [App\Http\Controllers\AdminController::class, 'register_faq'])->name('register_faq');
 Route::get('/delete_faq/{id?}', [App\Http\Controllers\AdminController::class, 'delete_faq'])->name('delete_faq')->middleware('admin_auth');
 Route::get('/settings', [App\Http\Controllers\AdminController::class, 'settings'])->name('settings')->middleware('admin_auth');
+Route::post('/save_price_tier_layout', [App\Http\Controllers\AdminController::class, 'save_price_tier_layout'])->name('save_price_tier_layout')->middleware('admin_auth');
 Route::post('/save_commission_settings', [App\Http\Controllers\AdminController::class, 'save_commission_settings'])->name('save_commission_settings')->middleware('admin_auth');
 Route::post('/save_admin_dashboard_settings',[App\Http\Controllers\AdminController::class, 'save_admin_dashboard_settings'])->name('save_admin_dashboard_settings')->middleware('admin_auth');
 Route::post('/invoice_settings', [App\Http\Controllers\AdminController::class, 'invoice_settings'])->name('invoice_settings');
@@ -622,7 +623,10 @@ Route::get('/manage_clients_report', [App\Http\Controllers\AdminController::clas
 Route::get('/client_documents_reports', [App\Http\Controllers\AdminController::class, 'client_documents_reports'])->name('client_documents_reports')->middleware('admin_auth');
 Route::get('/manage_contactus', [App\Http\Controllers\AdminController::class, 'manage_contactus'])->name('manage_contactus')->middleware('admin_auth');
 Route::get('/manage_membership', [App\Http\Controllers\AdminController::class, 'manage_membership'])->name('manage_membership')->middleware('admin_auth');
-Route::get('/add_membership', [App\Http\Controllers\AdminController::class, 'add_membership'])->name('add_membership')->middleware('admin_auth');
+Route::get('/pricing_tiers', [App\Http\Controllers\AdminController::class, 'pricing_tiers'])->name('pricing_tiers')->middleware('admin_auth');
+Route::post('/save_pricing_tiers', [App\Http\Controllers\AdminController::class, 'save_pricing_tiers'])->name('save_pricing_tiers')->middleware('admin_auth');
+Route::post('/save_data_migration_charges', [App\Http\Controllers\AdminController::class, 'save_data_migration_charges'])->name('save_data_migration_charges')->middleware('admin_auth');
+Route::get('/add_membership',[App\Http\Controllers\AdminController::class, 'add_membership'])->name('add_membership')->middleware('admin_auth');
 Route::post('/post_membership', [App\Http\Controllers\AdminController::class, 'post_membership'])->name('post_membership');
 Route::get('/membership_plan/{id?}', [App\Http\Controllers\AdminController::class, 'membership_plan'])->name('membership_plan')->middleware('admin_auth');
 Route::get('/manage_features', [App\Http\Controllers\AdminController::class, 'manage_features'])->name('manage_features')->middleware('admin_auth');

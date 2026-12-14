@@ -561,7 +561,6 @@ class WebController extends Controller
             }
             $this->set_timezone();
             $page = "index";
-            $price_plans = Membership::orderBy('created_at', 'asc')->get();
             $features = Features::get();
             if ($user->user_type == "Subscriber") {
                 $subscriber = $user;
@@ -571,6 +570,8 @@ class WebController extends Controller
                 $subscriber = User::find($sid);
                 $myplan = Membership::where('plan_name', '=', $subscriber->membership)->first();
             }
+            // Admin > Pricing Tiers: plans switched on, plus the subscriber's own plan.
+            $price_plans = Membership::offered(optional($subscriber)->membership)->get();
             $total_users = User::where('added_by', '=', $subscriber->id)->get();
             $total_clients = Clients::where('subscriber_id', '=', $subscriber->id)->get();
             $discounts = Offers::get();
@@ -595,7 +596,7 @@ class WebController extends Controller
             ));
         } else {
             $page = "index";
-            $price_plans = Membership::orderBy('created_at', 'asc')->get();
+            $price_plans = Membership::offered()->get();
             $features = Features::get();
             $myplan = null;
             $subscriber = null;
@@ -749,9 +750,14 @@ class WebController extends Controller
 
     public function email_subscription(Request $request)
     {
-        $validated = $this->validate($request, [
+        $validator = Validator::make($request->all(), [
             'email' => 'required|valid_email|max:255|real_email',
         ]);
+        if ($validator->fails()) {
+            // Back to the newsletter box, where the reason is shown under the email field.
+            return redirect()->to(route('/') . '#get-started')->withErrors($validator)->withInput();
+        }
+        $validated = $validator->validated();
 
         // Double opt-in: the email is checked above (format and a real mail domain), then only gets a
         // confirmation link. It joins the subscribers list once that link is clicked.
@@ -855,7 +861,7 @@ class WebController extends Controller
         $splan = null;
         $countries = Countries::get();
         $subscriber_categories = Subscriber_Categories::get();
-        $membership = Membership::orderBy('price_per_year')->get();
+        $membership = Membership::offered()->get();
         return view('web.register', compact('subscriber_categories', 'countries', 'membership', 'referral', 'splan'));
     }
 
@@ -870,7 +876,7 @@ class WebController extends Controller
         $referral = null;
         $countries = Countries::get();
         $subscriber_categories = Subscriber_Categories::get();
-        $membership = Membership::orderBy('price_per_year')->get();
+        $membership = Membership::offered()->get();
         return view('web.register', compact('subscriber_categories', 'countries', 'membership', 'referral', 'splan'));
     }
 
@@ -926,7 +932,8 @@ class WebController extends Controller
         $duration = SubscriptionTermPricing::normalizeDuration((int) ($data['duration'] ?? 1));
 
         $membership = Membership::where('plan_name', '=', $plan)->first();
-        if (!$membership) {
+        // Switched off in Admin > Pricing Tiers: not offered to new subscribers.
+        if (!$membership || !$membership->isOffered()) {
             return redirect()->route('user_register')->withInput()->withError('Selected plan is no longer available.');
         }
 
@@ -975,7 +982,7 @@ class WebController extends Controller
         }
         $eotp = rand(10000, 99999);
         $plan = Membership::where('plan_name', '=', $request['membership'])->first();
-        if (!$plan) {
+        if (!$plan || !$plan->isOffered()) {
             return redirect()->route('user_register')->withError('Selected plan is no longer available.');
         }
         $data->user_type = "Subscriber";
@@ -1188,8 +1195,8 @@ class WebController extends Controller
         $welcomedata->organization_logo = $data->organization_logo;
         $welcomedata->name = $data['name'];
         $welcomedata->email = $email;
-        $welcomedata->plan_name = $plan->plan_name;
-        $welcomedata->duration = $plan->validity . " Days";
+        $welcomedata->plan_name = $plan->display_name_text;
+        $welcomedata->duration = $plan->isForever() ? 'Forever' : $plan->validity . " Days";
         $welcomedata->amount = number_format((float) $signupInvoiceAmount, 2);
         $welcomedata->subscription_type = $plan->plan_name;
         $welcomedata->start_date = !empty($data->membership_start_date)
@@ -4084,7 +4091,7 @@ class WebController extends Controller
             $total_users = 0;
             $total_clients = 0;
         }
-        $membership = Membership::orderBy('created_at', 'asc')->get();
+        $membership = Membership::offered(optional($subscriber)->membership)->get();
         $page = "membership";
         return view('web.membership', compact('user', 'membership', 'page', 'myplan', 'subscriber', 'total_users', 'total_clients'));
     }
@@ -4110,7 +4117,7 @@ class WebController extends Controller
             $total_users = 0;
             $total_clients = 0;
         }
-        $membership = Membership::orderBy('created_at', 'asc')->get();
+        $membership = Membership::offered(optional($subscriber)->membership)->get();
         $page = "membership";
         return view('web.membership_renewal', compact('user', 'membership', 'page', 'myplan', 'subscriber', 'total_users', 'total_clients'));
     }
@@ -4464,6 +4471,10 @@ class WebController extends Controller
         if (!$membership) {
             return redirect()->route('membership')->with('membership_expiry', 'Selected plan was not found.');
         }
+        // Switched off in Admin > Pricing Tiers: only subscribers already on it can renew it.
+        if (!$membership->isOffered() && $membership->plan_name !== $user->membership) {
+            return redirect()->route('membership')->with('membership_expiry', 'Selected plan is no longer available.');
+        }
 
         $currentPlan = Membership::where('plan_name', '=', $user->membership)->first();
         if ($currentPlan
@@ -4516,6 +4527,10 @@ class WebController extends Controller
         $membership = Membership::where('plan_name', '=', $request->plan_name)->first();
         if (!$membership) {
             return redirect()->route('membership')->with('membership_expiry', 'Selected plan was not found.');
+        }
+        // Switched off in Admin > Pricing Tiers: only subscribers already on it can renew it.
+        if (!$membership->isOffered() && $membership->plan_name !== $user->membership) {
+            return redirect()->route('membership')->with('membership_expiry', 'Selected plan is no longer available.');
         }
 
         $currentPlan = Membership::where('plan_name', '=', $user->membership)->first();

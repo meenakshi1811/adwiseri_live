@@ -3514,7 +3514,7 @@ class AdminController extends Controller
         $user = Auth::user();
         if (isset($request->id)) {
             $data = Membership::find($request->id);
-            $data->plan_name = $request['plan_name'];
+            // The internal plan name stays: subscribers are linked by it (customer-facing name: Pricing Tiers).
             $data->data_limit = $request['data_limit'];
             $data->client_limit = $request['client_limit'];
             $data->reports = $request['reports'];
@@ -3592,6 +3592,61 @@ class AdminController extends Controller
             $activity->save();
             return back()->with('success', 'Membership plan saved successfully.');
         }
+    }
+
+    /** Pricing Tiers now live in Admin Settings > Price Tiers; old links land there. */
+    public function pricing_tiers()
+    {
+        return redirect()->to(route('settings') . '#price-tiers');
+    }
+
+    /** Admin Settings > Price Tiers > Data Migration Charges. */
+    public function save_data_migration_charges(Request $request, \App\Services\PricingTiersService $pricingTiers)
+    {
+        if (!$pricingTiers->ready()) {
+            return response()->json(['message' => 'Price Tiers are not set up on the server yet (run the database migrations).'], 422);
+        }
+
+        $error = $pricingTiers->saveDataMigrationCharges($request->only(['standard', 'larger', 'larger_note', 'show_on_price_plans']), Auth::user());
+        if ($error !== null) {
+            return response()->json(['message' => $error], 422);
+        }
+
+        return response()->json(['message' => 'Data migration charges saved.']);
+    }
+
+    public function save_pricing_tiers(Request $request, \App\Services\PricingTiersService $pricingTiers)
+    {
+        $user = Auth::user();
+        if (!$pricingTiers->ready()) {
+            return response()->json(['message' => 'Pricing Tiers are not set up on the server yet (run the database migrations).'], 422);
+        }
+
+        // "Most Popular" is one radio across the plans.
+        $plansInput = (array) $request->input('plans', []);
+        foreach ($plansInput as $planId => $planInput) {
+            $plansInput[$planId]['is_popular'] = (string) $request->input('popular_plan') === (string) $planId ? 1 : 0;
+        }
+
+        $error = $pricingTiers->save(
+            $plansInput,
+            array_values((array) $request->input('features', [])),
+            (array) $request->input('custom', []),
+            $user
+        );
+        if ($error !== null) {
+            return response()->json(['message' => $error], 422);
+        }
+
+        $activity = new Activities();
+        $activity->user_id = $user->id;
+        $activity->user_name = $user->name;
+        $activity->activity_name = "Price Plan Updated";
+        $activity->activity_detail = "Pricing Tiers updated by " . $user->name . " at " . date('d M, Y H:i:s');
+        $activity->activity_icon = "user.png";
+        $activity->save();
+
+        return response()->json(['message' => 'Plans saved. The Price Plans page now shows these changes.']);
     }
 
     public function membership_plan($id = null)
@@ -4859,6 +4914,36 @@ class AdminController extends Controller
      * Admin Settings > Commissions: save the subscriber or the affiliate commission (flat % or a
      * % per revenue tier).
      */
+    /** Admin Settings > Price Tiers: the price plans' layout (5 tables or 4 boxes). */
+    public function save_price_tier_layout(Request $request, \App\Services\PriceTierLayoutService $layouts)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['message' => 'Unauthorized.'], 401);
+        }
+        if (!$layouts->switchEnabled()) {
+            return response()->json(['message' => 'The Price Tiers layout switch is not turned on on this server.'], 422);
+        }
+
+        $validated = $request->validate([
+            'layout' => ['required', Rule::in(array_keys(\App\Services\PriceTierLayoutService::LAYOUTS))],
+        ], [
+            'layout.required' => 'Choose a layout.',
+            'layout.in' => 'Choose 5 Tables or 4 Boxes.',
+        ]);
+
+        try {
+            $layouts->save($validated['layout'], $user->name);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => 'The layout could not be saved. Please try again.'], 500);
+        }
+
+        return response()->json([
+            'message' => 'Price plans are now shown as ' . \App\Services\PriceTierLayoutService::LAYOUTS[$validated['layout']] . '.',
+            'layout' => $validated['layout'],
+        ]);
+    }
+
     public function save_commission_settings(Request $request, \App\Services\CommissionSettingsService $commissions)
     {
         $user = Auth::user();

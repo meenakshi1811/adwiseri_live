@@ -1,11 +1,11 @@
 ﻿                    <div class="tab-pane fade" id="paymentsap" role="tabpanel" aria-labelledby="paymentsap-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
+                        <div class="adw-filter-bar">
 
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="paymentAPFilter" class="form-select" name=""
                                     onchange="onchangePaymentsAPReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byPaymentAmount">By Amount (Range)</option>
                                     <option value="byPaymentMode">By Payment Mode</option>
                                     <option value="byOutstandingAmount">By Outstanding Amount</option>
@@ -20,8 +20,8 @@
                                     <option value="byTimeLine">By Timeline (Duration)</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker71" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 

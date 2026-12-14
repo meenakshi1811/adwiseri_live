@@ -169,3 +169,76 @@ label .text-danger,
     font-size: var(--form-section-size) !important;
     font-weight: var(--form-section-weight) !important;
 }
+
+/* =====================================================================
+   Filter bars (Analytics, Reports and any screen with a row of selection fields)
+   Markup:  <div class="adw-filter-wrap">            (only needed for 3+ fields)
+              <div class="adw-filter-bar">
+                <div class="adw-filter-field"><label>Select Module</label><select class="form-select">…</select></div>
+                …
+   - The caption sits on the same line as its field.
+   - Every field (drop-down, date range, text box) has the same width, whatever its caption.
+   - The row is centred across the content width.
+   - In .adw-filter-wrap the fields share the full width in one line; when the space is too
+     narrow they go two per row (inputs lined up), and one per row on phones.
+   ===================================================================== */
+.adw-filter-bar {
+    --adw-filter-w: 260px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px 28px;
+    width: 100%;
+    margin: 1rem auto;
+}
+.adw-filter-bar > .adw-filter-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+}
+/* Some screens show a field with element.style.display = 'block': keep it a caption + field line. */
+.adw-filter-bar > .adw-filter-field:not([style*="none"]) { display: flex !important; }
+.adw-filter-field > label {
+    flex: none;
+    width: auto !important;
+    margin: 0 !important;
+    white-space: nowrap;
+    text-align: left;
+    font-size: var(--form-label-size);
+    font-weight: 700;
+    color: var(--form-label-color, inherit);
+}
+.adw-filter-field > label:empty { display: none; }
+.adw-filter-field > :is(select, input, .form-select, .form-control) {
+    flex: none;
+    width: var(--adw-filter-w) !important;
+    min-width: 0;
+    margin: 0 !important;
+}
+
+.adw-filter-wrap { container-type: inline-size; width: 100%; }
+/* One line: four fields with their captions (about 560px) share what is left of the width. */
+.adw-filter-wrap .adw-filter-bar { --adw-filter-w: clamp(160px, calc((100cqi - 560px) / 4), 240px); }
+@container (max-width: 1229px) {
+    .adw-filter-wrap .adw-filter-bar {
+        --adw-filter-w: clamp(160px, calc((100cqi - 320px) / 2), 260px);
+        display: grid;
+        grid-template-columns: repeat(2, max-content);
+        justify-content: center;
+        justify-items: end;
+    }
+}
+@container (max-width: 575px) {
+    .adw-filter-wrap .adw-filter-bar { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+}
+@media (max-width: 575.98px) {
+    .adw-filter-bar > .adw-filter-field { flex: 1 1 100%; }
+    .adw-filter-field > label { min-width: 7.5em; }
+    .adw-filter-field > :is(select, input, .form-select, .form-control) { flex: 1 1 auto; width: auto !important; }
+}

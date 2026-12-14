@@ -60,7 +60,6 @@
               @foreach ($navSolutions as $sol)
                 <a class="mega-link" href="{{ $navSolutionLink($sol['id']) }}"><span class="ic"><svg class="icon"><use href="#i-{{ $sol['icon'] }}"/></svg></span>{{ $sol['title'] }}</a>
               @endforeach
-              <a class="link-arrow dd-menu-all" href="{{ $solutionsHref }}">All Solutions <svg class="icon"><use href="#i-arrow"/></svg></a>
             </div>
           </div>
           <div class="dd" id="ucDropdown">
@@ -132,7 +131,6 @@
             @foreach ($navSolutions as $sol)
               <a href="{{ $navSolutionLink($sol['id']) }}" data-close>{{ $sol['title'] }}</a>
             @endforeach
-            <a href="{{ $solutionsHref }}" data-close>All Solutions</a>
           </div></div>
         </div>
         <div class="m-acc" id="mAcc">

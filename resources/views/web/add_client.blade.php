@@ -46,7 +46,7 @@
                         <div class="col-md-4">
                             <div class="mb-3">
                             <label>Email<span class="text-danger required-mark">*</span></label>
-                            <input name="email" type="email" minlength="3" maxlength="100" class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('email') }}" required placeholder="Email ID" autocomplete="email">
+                            <input name="email" type="email" minlength="3" maxlength="100" class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('email') }}" required placeholder="Email" autocomplete="email">
                             @error('email')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
@@ -179,7 +179,7 @@
                             <label>Email<span class="text-danger required-mark">*</span></label>
                         </div>
                         <div class="col-md-8 p-1">
-                            <input name="email" type="email" minlength="3" maxlength="100" class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('email') }}" required placeholder="Email ID" autocomplete="email">
+                            <input name="email" type="email" minlength="3" maxlength="100" class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('email') }}" required placeholder="Email" autocomplete="email">
                             @error('email')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>

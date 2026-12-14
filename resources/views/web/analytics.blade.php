@@ -41,7 +41,9 @@
 
 
 
-    <div class="row">
+    {{-- Filter bar: each caption beside its field, all fields the same width, centred (adwiseri-forms.css). --}}
+    <div class="adw-filter-wrap">
+    <div class="adw-filter-bar">
         @if (auth()->user()->user_type == 'Subscriber')
         {{-- <div class="col-md-3">
                     <label for="">Select Subscriber</label>
@@ -66,8 +68,8 @@
 </div> --}}
 @endif
 
-<div class="col-md-3">
-    <label class="fw-bold" for="">Select Module</label>
+<div class="adw-filter-field">
+    <label for="selectAttribute">Select Module</label>
     <select id="selectAttribute" onchange="onChangeAttribute(this)" class="form-select"
         aria-label="Default select example">
         <option value="" selected>Select Module</option>
@@ -89,8 +91,8 @@
         <option value="Activity Log">Activity Log</option>
     </select>
 </div>
-<div class="col-md-3">
-    <label class="fw-bold" for="">Select Attribute (Filter)</label>
+<div class="adw-filter-field">
+    <label for="filters">Select Filter</label>
     <select id="filters" onchange="onChangeFilter(this)" class="form-select"
         aria-label="Default select example">
         <option value="" selected>Select Filter</option>
@@ -163,7 +165,7 @@
                     placeholder="Search by support staff name" />
             </div>
              <div class="col-md-3">
-                <label for="">Select Attribute (Filter)</label>
+                <label for="">Select Filter</label>
                 <select id="countries"  onchange="onChangeFilter(this)" class="form-select"
                     aria-label="Default select example">
                     @foreach($countries as $country)
@@ -171,13 +173,13 @@
                     @endforeach
                 </select>
             </div>  -->
-<div class="col-md-3">
-    <label class="fw-bold" style="width: 180px" for="custom_date_picker">Select Duration</label>
+<div class="adw-filter-field">
+    <label for="custom_date_picker">Select Duration</label>
     <input type="text" id="custom_date_picker" name="custom_date_picker" placeholder="Select Duration"
         class="form-control">
 </div>
-<div class="col-md-3 ">
-    <label class="fw-bold" >Select Chart Type</label>
+<div class="adw-filter-field">
+    <label for="chartType">Select Chart Type</label>
     <select id="chartType" class="form-select" aria-label="Default select example">
         <option value="">Select Chart Type</option>
         <option value="line" selected>Line</option>
@@ -191,7 +193,8 @@
     </select>
 </div>
 </div>
-<div class="row mt-4 mb-4">
+</div>
+<div class="row mt-2 mb-4">
     <div class="col-12 analytics-actions">
         <button class="login-btn" onclick="onClickGetReport()">View Chart</button>
         <button class="login-btn" id="downloadPdf" style="display: none">Download Chart</button>
@@ -1347,7 +1350,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
         resetFourthColFilter()
         if (selectValue == 'Subscribers') {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -1405,7 +1408,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
             });
         } else if (selectValue == 'Clients') {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -1472,7 +1475,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
             });
         } else if (selectValue == "Applications") {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -1536,7 +1539,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
         } else if (selectValue == "Users") {
 
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -1594,7 +1597,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
             });
         } else if (selectValue == "Documents") {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -1638,7 +1641,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
 
         } else if (selectValue == "Communications") {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -1686,7 +1689,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
             });
         } else if (selectValue == "Associates") {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -1731,7 +1734,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
         } else if (selectValue == "Invoices") {
 
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 }, {
                     text: "By Amount (Range)",
@@ -1771,7 +1774,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
         } else if (selectValue == "Invoices_ap") {
 
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 }, {
                     text: "By Amount (Range)",
@@ -1810,7 +1813,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
             });
         } else if (selectValue == "Payments") {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -1850,7 +1853,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
             });
         }  else if (selectValue == "PaymentsAP") {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 }, 
                 {
@@ -1890,7 +1893,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
             });
         } else if (selectValue == "Referrals") {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -1937,7 +1940,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
             });
         } else if (selectValue == "Wallet") {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -1976,7 +1979,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
 
         } else if (selectValue == "Affiliates") {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -2016,7 +2019,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
             });
         } else if (selectValue == "Support Tickets") {
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -2053,7 +2056,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
         } else if (selectValue == "Demo Requests") {
 
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {
@@ -2093,7 +2096,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
         } else if (selectValue == "Activity Log") {
 
             var langArray = [{
-                    text: "Select Attribute",
+                    text: "Select Filter",
                     value: ""
                 },
                 {

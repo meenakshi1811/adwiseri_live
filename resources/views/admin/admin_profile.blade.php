@@ -29,7 +29,7 @@
                                 <p><span style="opacity: 0">a</span>@include('partials.phone_display', ['phone' => $user->phone])</p>
                             </div>
                             <div class="col-6">
-                                <p style="font-weight:550;">Email ID</p>
+                                <p style="font-weight:550;">Email</p>
                             </div>
                             <div class="col-6">
                                 <p><span style="opacity: 0">a</span>{{ $user->email }}</p>

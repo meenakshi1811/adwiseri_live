@@ -49,7 +49,7 @@
                             <div class="col-md-4">
                                 <div class="mb-3">
                                         <label>Category<span class="text-danger required-mark">*</span></label>
-                                        <select id="category" name="category" class="form-control form-select @error('category') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email ID">
+                                        <select id="category" name="category" class="form-control form-select @error('category') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email">
                                             <option value="">Select Category</option>
                                             @foreach($subscriber_categories as $subs_category)
                                             <option {{ ($subscriber->category == $subs_category->category_name) ? 'selected' : ''}} value="{{ $subs_category->category_name }}">{{ $subs_category->category_name }}</option>
@@ -65,7 +65,7 @@
                             <div class="col-md-4">
                                 <div class="mb-3">
                                         <label>Sub Category<span class="text-danger required-mark">*</span></label>
-                                        <select id="subcategory" name="subcategory" class="form-control form-select @error('subcategory') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email ID">
+                                        <select id="subcategory" name="subcategory" class="form-control form-select @error('subcategory') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email">
                                             <option value="">Select Sub-Category</option>
                                             @foreach($subscriber_subcategories as $subs_subcategory)
                                             @if($subscriber->category == $subs_subcategory->category_name)
@@ -303,7 +303,7 @@
                             <div class="col-md-4">
                                 <div class="mb-3">
                                     <label>Email<span class="text-danger required-mark">*</span></label>
-                                    <input name="email" minlength="3" maxlength="100" type="email" class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('email') }}" required placeholder="Email ID" autocomplete="email">
+                                    <input name="email" minlength="3" maxlength="100" type="email" class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" value="{{ old('email') }}" required placeholder="Email" autocomplete="email">
                                 @error('email')
                                     <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>
@@ -332,7 +332,7 @@
                             <div class="col-md-4">
                                 <div class="mb-3">
                                 <label>Category<span class="text-danger required-mark">*</span></label>
-                                <select id="category" name="category" class="form-control form-select @error('category') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email ID">
+                                <select id="category" name="category" class="form-control form-select @error('category') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email">
                                     <option value="">Select Category</option>
                                     @foreach($subscriber_categories as $subs_category)
                                     <option {{ (old('category') == $subs_category->category_name) ? 'selected':'' }} value="{{ $subs_category->category_name }}">{{ $subs_category->category_name }}</option>
@@ -350,7 +350,7 @@
                             <div class="col-md-4">
                                 <div class="mb-3">
                                 <label>Sub Category<span class="text-danger required-mark">*</span></label>
-                                <select id="subcategory" name="subcategory" class="form-control form-select @error('subcategory') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email ID">
+                                <select id="subcategory" name="subcategory" class="form-control form-select @error('subcategory') is-invalid @enderror" id="exampleInputEmail1" aria-describedby="emailHelp" required placeholder="Email">
                                     <option value="">Select Sub-Category</option>
                                     @if(old('subcategory'))
                                     <option value="{{old('subcategory')}}" selected>{{old('subcategory')}}</option>

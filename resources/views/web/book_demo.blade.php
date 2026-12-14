@@ -55,7 +55,7 @@
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <input name="email" minlength="3" maxlength="100" type="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required placeholder="Email ID" autocomplete="email">
+                        <input name="email" minlength="3" maxlength="100" type="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required placeholder="Email" autocomplete="email">
                         @error('email')
                             <span class="invalid-feedback" role="alert">
                                 <strong>{{ $message }}</strong>

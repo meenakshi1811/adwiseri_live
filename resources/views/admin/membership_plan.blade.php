@@ -152,7 +152,9 @@
                     @endif
                     </div>
                     <div class="mb-4">
-                        <input name="plan_name" minlength="3" maxlength="100" value="{{ $plan->plan_name }}" required type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Plan Name">           
+                        <input name="plan_name" minlength="3" maxlength="100" value="{{ $plan->plan_name }}" readonly type="text" class="form-control" id="exampleInputEmail1" aria-describedby="planNameHelp" placeholder="Plan Name">
+                        {{-- Subscribers are linked to a plan by this name; change what customers see in Pricing Tiers. --}}
+                        <small id="planNameHelp" class="text-muted d-block">Internal name, fixed. To change the name customers see, use <a href="{{ route('settings') }}#price-tiers">Settings &gt; Price Tiers</a>.</small>           
                     </div>
                     <div class="mb-4">
                         <input name="data_limit" minlength="1" maxlength="100" value="{{ $plan->data_limit }}" required type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Data Limit">           
@@ -180,7 +182,7 @@
                         <input name="price_per_year" min="0" max="99999999" value="{{ $plan->price_per_year }}" required type="number" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Price / Year(USD)">           
                     </div>
                     <div class="mb-4">
-                        <input name="validity" value="{{ $plan->validity }}" required type="number" max="365" min="30" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Validity(Days)">           
+                        <input name="validity" value="{{ $plan->validity }}" required type="number" max="{{ max(365, (int) $plan->validity) }}" min="30" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Validity(Days)">           
                     </div>
                     <div class="mb-4">
                         <input name="messaging" minlength="2" maxlength="150" value="{{ $plan->messaging }}" required type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Messages">           

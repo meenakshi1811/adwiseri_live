@@ -1,5 +1,26 @@
 @extends('web.layout.main')
 
+@push('css')
+<style>
+    /* Affiliate registration: illustration on the left, the form on the right, the pair centred on the
+       screen. The columns keep the 520 : 680 ratio of their full sizes, so on wide screens the form sits
+       about 15% of the screen width to the right of centre. */
+    .affiliate-reg-page { max-width: 1320px; }
+    .affiliate-reg-layout { display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 17fr); gap: 56px; align-items: center; width: 100%; max-width: 1256px; margin: 0 auto; }
+    .affiliate-reg-art { flex-direction: column; align-items: center; text-align: center; }
+    .affiliate-reg-art h2 { font-family: var(--ds-font-head); font-weight: 800; font-size: clamp(26px, 2.4vw, 36px); line-height: 1.2; letter-spacing: -.03em; color: var(--ds-primary-700); margin: 0 0 18px; }
+    .affiliate-reg-art > div { width: 100%; display: flex; justify-content: center; }
+    .affiliate-reg-art svg { width: 100%; max-width: 520px; height: auto; display: block; }
+    .affiliate-reg-card { width: 100%; max-width: 680px; justify-self: end; }
+    /* Below desktop width the illustration sits above the form, smaller; it is hidden on phones. */
+    @media (max-width: 991.98px) {
+        .affiliate-reg-layout { grid-template-columns: minmax(0, 680px); justify-content: center; gap: 24px; }
+        .affiliate-reg-art svg { max-width: 380px; }
+        .affiliate-reg-card { justify-self: stretch; }
+    }
+</style>
+@endpush
+
 @section('main-section')
     @if (session()->has('password_changed'))
         <script>
@@ -10,11 +31,17 @@
             })
         </script>
     @endif
-    {{-- Single-column form, centred vertically in the space under the menu (like Contact Us). --}}
+    {{-- Illustration and form side by side (like Request A Demo), centred vertically in the space under the menu. --}}
     <main>
-    <div class="container form-page">
-        <div class="row justify-content-center">
-            <div class="col-md-10 col-lg-8 col-xl-6 loginouter-box" style="max-width: 680px;">
+    <div class="container form-page affiliate-reg-page">
+        <div class="affiliate-reg-layout">
+            <div class="d-none d-sm-flex affiliate-reg-art">
+                <h2>Become Adwiseri Partner</h2>
+                {{-- Drawn into the page (not loaded as a separate file), so no server setting for .svg files or a
+                     cached copy can leave it out. --}}
+                <div aria-hidden="true">{!! @file_get_contents(public_path('web_assets/images/affiliate-illustration.svg')) ?: '' !!}</div>
+            </div>
+            <div class="loginouter-box affiliate-reg-card">
                 <form id="loginform" class="login-box" method="POST" action="{{ route('Affiliates.store') }}">
                     @csrf
                     <input type="hidden" name="local_time" class="localtime" />
@@ -209,13 +236,13 @@
                         checkbox.reportValidity(); // Ensure no residual error message
                     }
                 });
-            });
 
-            // Reset custom validity whenever the checkbox is toggled
-            checkbox.addEventListener('change', function() {
-            if (checkbox.checked) {
-                checkbox.setCustomValidity(''); // Clear error
-            }
+                // Reset custom validity whenever the checkbox is toggled
+                checkbox.addEventListener('change', function() {
+                    if (checkbox.checked) {
+                        checkbox.setCustomValidity(''); // Clear error
+                    }
+                });
             });
         </script>
     @endsection

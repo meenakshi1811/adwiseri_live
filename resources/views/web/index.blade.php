@@ -763,10 +763,13 @@
             @if($errors->has('email')) data-error="{{ $errors->first('email') }}" @endif>
         @csrf
         <span class="cta2-news-ic" aria-hidden="true"><svg class="icon"><use href="#i-mail"/></svg></span>
-        <label for="homepage-newsletter-email">Subscribe to our newsletter</label>
+        <label for="homepage-newsletter-email">Subscribe to Our Newsletter</label>
         <small>Get the latest news, updates and offers from adwiseri.</small>
-        <div class="cta2-field" id="nlRow">
-          <input id="homepage-newsletter-email" type="email" name="email" placeholder="Enter your email address" autocomplete="email" inputmode="email" maxlength="255" value="{{ old('email') }}">
+        <div class="cta2-field {{ $errors->has('email') ? 'invalid' : '' }}" id="nlRow">
+          <input id="homepage-newsletter-email" type="email" name="email" placeholder="Enter your email address" autocomplete="email" inputmode="email" maxlength="255" value="{{ old('email') }}"
+                 aria-describedby="nlError" @if($errors->has('email')) aria-invalid="true" @endif>
+          {{-- Why the address was not accepted: shown by adwiseri-site.js, or by the server when the script did not run. --}}
+          <p class="cta2-news-error" id="nlError" role="alert" @unless($errors->has('email')) hidden @endunless>{{ $errors->first('email') }}</p>
           <button class="btn btn-primary" type="submit" id="homepage-newsletter-btn">Subscribe <svg class="icon icon-arrow"><use href="#i-arrow"/></svg></button>
         </div>
       </form>

@@ -63,7 +63,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                     @include('partials.phone_display', ['phone' => $client->phone])
                                 </div>
                                 <div class="col-6">
-                                    <p style="font-weight:550;">Email ID</p>
+                                    <p style="font-weight:550;">Email</p>
                                 </div>
                                 <div class="col-6">
                                     <p>{{ $client->email }}</p>

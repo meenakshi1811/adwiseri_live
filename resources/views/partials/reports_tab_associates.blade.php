@@ -1,10 +1,10 @@
 ﻿                    <div class="tab-pane fade" id="associatesReport" role="tabpanel" aria-labelledby="associates-report-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="associateReportFilter" class="form-select"
                                     onchange="onChangeAssociatesReport(this.value, this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byCity">By City</option>
                                     <option value="byCountry">By Country</option>
                                     <option value="byReferrals">By Referrals</option>
@@ -15,8 +15,8 @@
                                     <option value="byTimeline">By Timeline (Duration)</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker15" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
                             </div>

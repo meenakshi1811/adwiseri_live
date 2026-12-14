@@ -61,7 +61,7 @@
                     <dd>{{ $profileUserType }}</dd>
                     <dt>Phone Number</dt>
                     <dd>@include('partials.phone_display', ['phone' => $user->phone])</dd>
-                    <dt>Email ID</dt>
+                    <dt>Email</dt>
                     <dd>{{ $user->email }}
                         {{-- Shown until the email is verified (see partials.email_verify_prompt). --}}
                         @if (app(\App\Services\EmailVerificationService::class)->needsVerification($user))

@@ -519,6 +519,10 @@
                         aria-controls="commissions" aria-selected="false">Commissions</button>
                 </li>
                 <li class="nav-item">
+                    <button class="nav-link" id="price-tiers-tab" data-bs-toggle="tab" href="#price-tiers" role="tab"
+                        aria-controls="price-tiers" aria-selected="false">Price Tiers</button>
+                </li>
+                <li class="nav-item">
                     <button class="nav-link" id="reports-tab" data-bs-toggle="tab" href="#reports" role="tab"
                         aria-controls="reports" aria-selected="false">Reports</button>
                 </li>
@@ -1132,6 +1136,8 @@
                 </div>
 
                 @include('admin.partials.admin_commission_settings')
+
+                @include('admin.partials.admin_price_tier_settings')
 
                 @include('admin.partials.admin_dashboard_settings')
             </div>
@@ -2640,4 +2646,13 @@
         </script>
     @endif
     @include('web.partials.settings_tab_row_lines_script')
+    <script>
+        // A link such as settings#price-tiers opens that tab.
+        document.addEventListener('DOMContentLoaded', function () {
+            var hash = window.location.hash;
+            if (!hash || !/^#[\w-]+$/.test(hash)) { return; }
+            var tab = document.querySelector('#settingsTab [href="' + hash + '"]');
+            if (tab && window.bootstrap && bootstrap.Tab) { bootstrap.Tab.getOrCreateInstance(tab).show(); }
+        });
+    </script>
 @endpush

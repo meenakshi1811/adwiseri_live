@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" role="img" aria-labelledby="at ad">
+  <title id="at">Become an adwiseri partner</title>
+  <desc id="ad">A partner shares a referral link from the adwiseri partner dashboard with three consultancies. Their commission chart rises, with coins stacked beside it.</desc>
+  <defs>
+    <linearGradient id="affBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E879F9"/>
+      <stop offset="1" stop-color="#C026D3"/>
+    </linearGradient>
+    <linearGradient id="affBarSoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8B7CF6"/>
+      <stop offset="1" stop-color="#695EEE"/>
+    </linearGradient>
+    <filter id="affSoft" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#2A1F7A" flood-opacity=".16"/>
+    </filter>
+  </defs>
+
+  <!-- background -->
+  <ellipse cx="340" cy="240" rx="320" ry="200" fill="#F3F1FF"/>
+  <ellipse cx="340" cy="404" rx="300" ry="24" fill="#E7E3FF"/>
+
+  <!-- faint gears, top right -->
+  <g fill="none" stroke="#DDD7FB" stroke-width="5">
+    <circle cx="610" cy="40" r="14"/>
+    <circle cx="646" cy="28" r="9"/>
+  </g>
+  <g stroke="#DDD7FB" stroke-width="6" stroke-linecap="round">
+    <path d="M610 18 v6 M610 56 v6 M588 40 h6 M626 40 h6 M595 25 l4 4 M621 51 l4 4 M595 55 l4 -4 M621 29 l4 -4"/>
+  </g>
+
+  <!-- dashed links from the dashboard to the consultancies -->
+  <g fill="none" stroke="#A78BFA" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round">
+    <path d="M452 140 C 500 140, 510 112, 552 112"/>
+    <path d="M452 225 C 510 225, 540 232, 582 232"/>
+    <path d="M452 300 C 500 300, 512 348, 552 348"/>
+  </g>
+  <circle cx="452" cy="140" r="5" fill="#D946EF"/>
+  <circle cx="452" cy="225" r="5" fill="#D946EF"/>
+  <circle cx="452" cy="300" r="5" fill="#D946EF"/>
+
+  <!-- partner dashboard card -->
+  <g filter="url(#affSoft)">
+    <rect x="220" y="70" width="232" height="290" rx="18" fill="#FFFFFF"/>
+  </g>
+  <rect x="220" y="70" width="232" height="46" rx="18" fill="#695EEE"/>
+  <rect x="220" y="98" width="232" height="18" fill="#695EEE"/>
+  <rect x="256" y="88" width="90" height="10" rx="5" fill="#FFFFFF" opacity=".9"/>
+  <circle cx="426" cy="93" r="10" fill="#FFFFFF" opacity=".35"/>
+
+  <!-- profile row -->
+  <circle cx="256" cy="148" r="18" fill="#F5D0FE"/>
+  <circle cx="256" cy="143" r="6" fill="#C026D3"/>
+  <path d="M245 159 q11 -12 22 0 z" fill="#C026D3"/>
+  <rect x="284" y="138" width="110" height="8" rx="4" fill="#2A1F7A" opacity=".85"/>
+  <rect x="284" y="152" width="80" height="6" rx="3" fill="#C4BDF7"/>
+
+  <!-- referral link with copy button -->
+  <rect x="240" y="182" width="192" height="32" rx="8" fill="#F3F1FF" stroke="#DDD7FB" stroke-width="1.5"/>
+  <rect x="252" y="194" width="110" height="8" rx="4" fill="#8B7CF6"/>
+  <rect x="394" y="188" width="30" height="20" rx="6" fill="#695EEE"/>
+  <rect x="402" y="192" width="10" height="10" rx="2" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="406" y="196" width="10" height="10" rx="2" fill="#695EEE" stroke="#FFFFFF" stroke-width="2"/>
+
+  <!-- commission chart -->
+  <rect x="240" y="230" width="70" height="7" rx="3.5" fill="#2A1F7A" opacity=".7"/>
+  <rect x="246" y="304" width="20" height="26" rx="4" fill="url(#affBarSoft)"/>
+  <rect x="274" y="290" width="20" height="40" rx="4" fill="url(#affBarSoft)"/>
+  <rect x="302" y="296" width="20" height="34" rx="4" fill="url(#affBarSoft)"/>
+  <rect x="330" y="274" width="20" height="56" rx="4" fill="url(#affBarSoft)"/>
+  <rect x="358" y="260" width="20" height="70" rx="4" fill="url(#affBar)"/>
+  <rect x="386" y="248" width="20" height="82" rx="4" fill="url(#affBar)"/>
+  <rect x="240" y="330" width="192" height="2" rx="1" fill="#E7E3FF"/>
+  <path d="M256 292 L284 278 L312 284 L340 262 L368 248 L410 230" fill="none" stroke="#D946EF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M398 226 L414 228 L406 242 Z" fill="#D946EF"/>
+
+  <!-- commission (%) badge on the card corner -->
+  <g filter="url(#affSoft)">
+    <circle cx="216" cy="84" r="26" fill="#D946EF"/>
+  </g>
+  <text x="216" y="93" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#FFFFFF">%</text>
+
+  <!-- consultancies -->
+  <g>
+    <g filter="url(#affSoft)"><rect x="552" y="80" width="68" height="64" rx="14" fill="#FFFFFF"/></g>
+    <rect x="572" y="94" width="28" height="36" rx="3" fill="#695EEE"/>
+    <rect x="577" y="100" width="6" height="6" rx="1" fill="#FFFFFF"/><rect x="589" y="100" width="6" height="6" rx="1" fill="#FFFFFF"/>
+    <rect x="577" y="111" width="6" height="6" rx="1" fill="#FFFFFF"/><rect x="589" y="111" width="6" height="6" rx="1" fill="#FFFFFF"/>
+    <rect x="582" y="121" width="8" height="9" rx="1" fill="#2A1F7A"/>
+    <circle cx="618" cy="82" r="11" fill="#22C55E"/>
+    <path d="M612 82 l4 4 l8 -8" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <g filter="url(#affSoft)"><rect x="582" y="200" width="68" height="64" rx="14" fill="#FFFFFF"/></g>
+    <rect x="602" y="214" width="28" height="36" rx="3" fill="#D946EF"/>
+    <rect x="607" y="220" width="6" height="6" rx="1" fill="#FFFFFF"/><rect x="619" y="220" width="6" height="6" rx="1" fill="#FFFFFF"/>
+    <rect x="607" y="231" width="6" height="6" rx="1" fill="#FFFFFF"/><rect x="619" y="231" width="6" height="6" rx="1" fill="#FFFFFF"/>
+    <rect x="612" y="241" width="8" height="9" rx="1" fill="#2A1F7A"/>
+    <circle cx="648" cy="202" r="11" fill="#22C55E"/>
+    <path d="M642 202 l4 4 l8 -8" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <g filter="url(#affSoft)"><rect x="552" y="316" width="68" height="64" rx="14" fill="#FFFFFF"/></g>
+    <rect x="572" y="330" width="28" height="36" rx="3" fill="#4C3BB7"/>
+    <rect x="577" y="336" width="6" height="6" rx="1" fill="#FFFFFF"/><rect x="589" y="336" width="6" height="6" rx="1" fill="#FFFFFF"/>
+    <rect x="577" y="347" width="6" height="6" rx="1" fill="#FFFFFF"/><rect x="589" y="347" width="6" height="6" rx="1" fill="#FFFFFF"/>
+    <rect x="582" y="357" width="8" height="9" rx="1" fill="#2A1F7A"/>
+    <circle cx="618" cy="318" r="11" fill="#22C55E"/>
+    <path d="M612 318 l4 4 l8 -8" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- partner, pointing at the dashboard -->
+  <g>
+    <rect x="104" y="298" width="14" height="94" rx="6" fill="#2A1F7A"/>
+    <rect x="124" y="298" width="14" height="94" rx="6" fill="#2A1F7A"/>
+    <ellipse cx="110" cy="394" rx="13" ry="6" fill="#1E1B4B"/>
+    <ellipse cx="132" cy="394" rx="13" ry="6" fill="#1E1B4B"/>
+    <rect x="116" y="180" width="10" height="16" rx="4" fill="#C68642"/>
+    <path d="M96 222 q0 -24 25 -26 q25 2 25 26 v84 h-50 z" fill="#695EEE"/>
+    <path d="M114 196 h14 l-7 16 z" fill="#FFFFFF"/>
+    <circle cx="121" cy="168" r="17" fill="#C68642"/>
+    <path d="M104 166 q-2 -22 18 -22 q18 0 18 20 q-8 -10 -20 -9 q-10 1 -16 11 z" fill="#1F2937"/>
+    <!-- arm reaching to the card -->
+    <path d="M140 216 q32 8 60 -16" fill="none" stroke="#695EEE" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="204" cy="198" r="7" fill="#C68642"/>
+    <!-- other arm -->
+    <path d="M100 222 q-10 40 -2 70" fill="none" stroke="#695EEE" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="98" cy="296" r="6.5" fill="#C68642"/>
+  </g>
+
+  <!-- share bubble above the partner -->
+  <g filter="url(#affSoft)">
+    <path d="M62 116 a20 20 0 0 1 20 -20 h38 a20 20 0 0 1 0 40 h-14 l-12 12 l1 -12 h-13 a20 20 0 0 1 -20 -20 z" fill="#FFFFFF"/>
+  </g>
+  <g fill="#D946EF">
+    <circle cx="86" cy="116" r="5"/>
+    <circle cx="112" cy="106" r="5"/>
+    <circle cx="112" cy="126" r="5"/>
+  </g>
+  <path d="M86 116 L112 106 M86 116 L112 126" stroke="#D946EF" stroke-width="2.5"/>
+
+  <!-- coins -->
+  <g>
+    <rect x="186" y="386" width="52" height="10" rx="2" fill="#F59E0B"/>
+    <ellipse cx="212" cy="386" rx="26" ry="7" fill="#FCD34D"/>
+    <rect x="186" y="374" width="52" height="10" rx="2" fill="#F59E0B"/>
+    <ellipse cx="212" cy="374" rx="26" ry="7" fill="#FCD34D"/>
+    <rect x="186" y="362" width="52" height="10" rx="2" fill="#F59E0B"/>
+    <ellipse cx="212" cy="362" rx="26" ry="7" fill="#FCD34D"/>
+    <circle cx="268" cy="376" r="22" fill="#FCD34D" stroke="#F59E0B" stroke-width="4"/>
+    <text x="268" y="384" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#B45309">$</text>
+  </g>
+
+  <!-- sparkles -->
+  <path d="M500 60 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 z" fill="#D946EF"/>
+  <path d="M520 280 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="#8B7CF6"/>
+  <path d="M40 250 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="#8B7CF6"/>
+  <path d="M170 40 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" fill="#8B7CF6"/>
+</svg>

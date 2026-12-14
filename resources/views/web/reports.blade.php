@@ -110,12 +110,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                         aria-labelledby="subscribers-tab">
 
 
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label style="width: 180px" class="mx-2">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="subscriberfilter" class="form-select" name="reportName"
                                     onchange="onchangeSubscriberReport(this.value)">
-                                    <option value=" " selected>Select Attribute</option>
+                                    <option value=" " selected>Select Filter</option>
                                     <option value="country">By Country</option>
                                     <option value="category">By Category</option>
                                     <option value="subcategory">By Subcategory</option>
@@ -129,9 +129,9 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="document">By Documents Stored</option>
                                 </select>
                             </div>
-                            <div class="col-6 my-3 d-flex align-items-center ">
+                            <div class="adw-filter-field">
 
-                                <label style="width: 180px" for="custom_date_picker">Select Duration</label>
+                                <label for="custom_date_picker">Select Duration</label>
                                 <input type="text" id="custom_date_picker" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -179,20 +179,20 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     </div>
                     <div class="tab-pane fade {{ $user->user_type == 'admin' ? '' : 'show active' }}"
                         id="demo-request" role="tabpanel" aria-labelledby="demo-request-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="w-100" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="demoRequestFilter" class="form-select w-100" name=""
                                     onchange="onChangeDemoRequest(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byStatus">By Status</option>
                                     <option value="byCountry">By Country </option>
                                     <option value="byTimeline">By Timeline (Duration)</option>
                                     <option value="byTimeTaken">By Time Taken</option>
                                 </select>
                             </div>
-                            <div class="col-6 my-3 d-flex align-items-center ">
-                                <label style="width: 180px;">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker11" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -246,12 +246,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     <div class="tab-pane fade {{ $user->user_type == 'admin' ? '' : 'show active' }} " id="client"
                         role="tabpanel" aria-labelledby="client-tab">
 
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="clientfilter" class="form-select" name=""
                                     onchange="onchangeClientReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="homeCountry">By Home Country</option>
                                     <option value="destination">By Destination (Visa) Country</option>
                                     <option value="ageGroup">By Age Group</option>
@@ -267,8 +267,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="byTimeline">By Timeline (Duration)</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker2" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -319,12 +319,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                         </div>
                     </div>
                     <div class="tab-pane fade" id="application" role="tabpanel" aria-labelledby="application-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="applicationFilter" class="form-select" name=""
                                     onchange="onChangeApplicationReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="visaCountry">By Client’s Visa Country</option>
                                     <option value="applicationStatus">By Application Status</option>
                                     <option value="applicationCountry">By Client’s Home Country</option>
@@ -339,8 +339,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="yearly">By Year</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker3" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -389,12 +389,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                         </div>
                     </div>
                     <div class="tab-pane fade" id="users" role="tabpanel" aria-labelledby="users-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="userFilter" class="form-select" name=""
                                     onchange="onchangeUserReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byRole">By Role</option>
                                     <option value="ageGroup">By Age Group</option>
                                     {{-- <option value="Gender">By Gender</option> --}}
@@ -406,8 +406,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="yearly">By Year</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker4" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -454,12 +454,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                         </div>
                     </div>
                     <div class="tab-pane fade" id="documents" role="tabpanel" aria-labelledby="">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="documentFilter" class="form-select" name=""
                                     onchange="onchangeDocumentReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byApplication"> By Application (Top 20)</option>
                                     <option value="byClient">By Client (Top 20)</option>
                                     {{-- <option value="Gender">By Gender</option> --}}
@@ -470,8 +470,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="yearly">By Year</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker14" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -515,12 +515,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     </div>
                     <div class="tab-pane fade" id="communication" role="tabpanel"
                         aria-labelledby="communication-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="communicationFilter" class="form-select" name=""
                                     onchange="onchangeCommunicationReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     
                                     <option value="byMeeting"> By Meeting Notes By Timeline</option>
                                     <option value="meetingNotes">By Meeting Notes Type</option>
@@ -529,8 +529,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="yearly">By Year</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker5" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -584,12 +584,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                         </div>
                     </div>
                     <div class="tab-pane fade" id="invocies" role="tabpanel" aria-labelledby="invocies-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="invoiceFilter" class="form-select" name=""
                                     onchange="onchangeInvoicesReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byAmount">By Amount</option>
                                     <option value="byType">By Invoice Type</option>
                                     {{-- <option value="Gender">By Gender</option> --}}
@@ -599,8 +599,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="yearly">By Year</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker6" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -650,12 +650,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                         </div>
                     </div>
                     <div class="tab-pane fade" id="invocies_ap" role="tabpanel" aria-labelledby="invocies-ap-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="invoiceAPFilter" class="form-select" name=""
                                     onchange="onchangeInvoicesAPReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byAmount">By Amount</option>
                                     <option value="byType">By Invoice Type</option>
                                     {{-- <option value="Gender">By Gender</option> --}}
@@ -665,8 +665,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="yearly">By Year</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker66" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -716,13 +716,13 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                         </div>
                     </div>
                     <div class="tab-pane fade" id="payments" role="tabpanel" aria-labelledby="payments-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
+                        <div class="adw-filter-bar">
 
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="paymentFilter" class="form-select" name=""
                                     onchange="onchangePaymentsReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byPaymentAmount">By Amount (Range)</option>
                                     <option value="byPaymentMode">By Payment Mode</option>
                                     <option value="byOutstandingAmount">By Outstanding Amount</option>
@@ -736,8 +736,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="byYear">By Year</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker7" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -797,13 +797,13 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                         </div>
                     </div>
                     <div class="tab-pane fade" id="paymentsap" role="tabpanel" aria-labelledby="paymentsap-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
+                        <div class="adw-filter-bar">
 
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="paymentAPFilter" class="form-select" name=""
                                     onchange="onchangePaymentsAPReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byPaymentAmount">By Amount (Range)</option>
                                     <option value="byPaymentMode">By Payment Mode</option>
                                     <option value="byOutstandingAmount">By Outstanding Amount</option>
@@ -818,8 +818,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="byTimeLine">By Timeline (Duration)</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker71" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -874,12 +874,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
 
 
                     <div class="tab-pane fade" id="refferals" role="tabpanel" aria-labelledby="refferals-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="referralFilter" class="form-select" name=""
                                     onchange="onChangeReferralsReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <!-- <option value="subscribers">By No. of Subscribers Categories</option> -->
                                     <option value="subscriberType">By Subscriber's Category</option>
                                     <option value="subscribers">By Subscriber's Sub-Category</option>
@@ -888,8 +888,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="yearly">By Year</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker8" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -941,12 +941,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
 
 
                     <div class="tab-pane fade" id="associatesReport" role="tabpanel" aria-labelledby="associates-report-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="associateReportFilter" class="form-select"
                                     onchange="onChangeAssociatesReport(this.value, this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byCity">By City</option>
                                     <option value="byCountry">By Country</option>
                                     <option value="byReferrals">By Referrals</option>
@@ -957,8 +957,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="byTimeline">By Timeline (Duration)</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker15" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
                             </div>
@@ -1000,20 +1000,20 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     </div>
 
                     <div class="tab-pane fade" id="wallet" role="tabpanel" aria-labelledby="wallet-tab">
-                        <div style="display: flex; justify-content: center; align-items: center; text-align: center;" class="row">
-                            <div class="col-4 my-3 d-flex align-items-center">
-                                <label class="mr-4 w-50 fw-bold" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="walletFilter" class="form-select" name=""
                                     onchange="onchangeWalletReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <!-- <option value="byWallets">By Wallet Amount </option> -->
                                     <option value="byTransactions"> By Transaction Type</option>
                                     <option value="byDates"> By Timeline (Duration)</option>
                                     <option value="byWalletYear"> By Year</option>
                                 </select>
                             </div>
-                            <div class="col-4 my-3 d-flex align-items-center ">
-                                <label class="mr-4 w-50 fw-bold">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker9" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -1085,12 +1085,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
 
 
 
-                        <div class="row">
-                            <div class="col-6 my-3 d-flex align-items-center">
-                                <label style="width: 180px" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="supportFilter" class="form-select" name=""
                                     onchange="onchangeSupportReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byTicketType">By Ticket Type</option>
                                     <option value="byTime">By Timeline (Duration)</option>
                                     <option value="byTimeTaken">By Time Taken</option>
@@ -1099,8 +1099,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     @endif
                                 </select>
                             </div>
-                            <div class="col-6 my-3 d-flex align-items-center ">
-                                <label style="width: 180px">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker10" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -1149,20 +1149,20 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     </div>
                     <div class="tab-pane fade" id="ActivityLog" role="tabpanel"
                         aria-labelledby="ActivityLog-tab">
-                        <div class="row">
-                            <div class="col-6 my-3 d-flex align-items-center">
-                                <label style="width: 180px" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="activityFilter" class="form-select" name=""
                                     onchange="onchangeActivityReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option value="" selected>Select Attribute</option>
+                                    <option value="" selected>Select Filter</option>
                                     <option value="byActivityType">By Activity Type</option>
                                     <option value="byTime">By Timeline (Duration)</option>
                                     {{-- <option value="Gender">By Gender</option> --}}
                                     <option value="bySubscribers">By Top 10 Users</option>
                                 </select>
                             </div>
-                            <div class="col-6 my-3 d-flex align-items-center ">
-                                <label style="width: 180px">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker13" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 
@@ -1205,12 +1205,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
 
 
                     <div class="tab-pane fade" id="Affiliates" role="tabpanel" aria-labelledby="Affiliates-tab">
-                        <div class="row">
-                            <div class="col-6 my-3 d-flex align-items-center">
-                                <label style="width: 180px" for="">Filter By Attribute</label>
+                        <div class="adw-filter-bar">
+                            <div class="adw-filter-field">
+                                <label>Select Filter</label>
                                 <select id="affiliateFilter" class="form-select bold-select" name=""
                                     onchange="onChangeAffiliatesReport(this.value,this.options[this.selectedIndex].text)">
-                                    <option selected>Select Attribute</option>
+                                    <option selected>Select Filter</option>
                                     <option value="subscribersReferred">By No. of Subscribers Referred</option>
                                     <option value="earnedComission">By Amount of Commissions Earned</option>
                                     <option value="country">By Country </option>
@@ -1219,8 +1219,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <option value="currentWalletCredits">By Current Wallet Credits</option>
                                 </select>
                             </div>
-                            <div class="col-6 my-3 d-flex align-items-center ">
-                                <label style="width: 180px">Select Duration</label>
+                            <div class="adw-filter-field">
+                                <label>Select Duration</label>
                                 <input type="text" id="custom_date_picker12 bold-selec" name="custom_date_picker"
                                     placeholder="Select Duration" class="form-control">
 

@@ -155,12 +155,15 @@ class EmailAutoReplyService
             return $name;
         }
 
+        // Form data first (Contact Us, Request A Demo, enquiries), then the people we hold.
         $sources = [
-            ['clients', 'name'],
-            ['visa_enquiries', 'full_name'],
+            ['contact_messages', 'name'],
             ['demo_requests', 'name'],
+            ['visa_enquiries', 'full_name'],
+            ['clients', 'name'],
             ['users', 'name'],
             ['affiliates', 'name'],
+            ['affiliate_leads', 'name'],
         ];
 
         foreach ($sources as [$table, $column]) {
@@ -181,7 +184,40 @@ class EmailAutoReplyService
             }
         }
 
-        return '';
+        return $this->nameFromAddress($sender);
+    }
+
+    /** Mailbox names that are not a person's name (info@, sales@, …). */
+    private const NON_PERSONAL_MAILBOXES = [
+        'info', 'admin', 'administrator', 'contact', 'contactus', 'hello', 'hi', 'support', 'help', 'helpdesk',
+        'sales', 'office', 'mail', 'email', 'enquiry', 'enquiries', 'inquiry', 'inquiries', 'team', 'accounts',
+        'account', 'billing', 'finance', 'hr', 'jobs', 'careers', 'marketing', 'service', 'services', 'care',
+        'reception', 'webmaster', 'postmaster', 'noreply', 'no', 'reply', 'test', 'user', 'mailer', 'daemon',
+    ];
+
+    /**
+     * Last resort: a name from the address itself when it reads like one
+     * (rahul.sharma@… → "Rahul Sharma", priya_k@… → "Priya K"). Mailboxes like info@ give no name.
+     */
+    public function nameFromAddress(string $sender): string
+    {
+        $local = strtolower((string) strstr(EmailAddress::normalize($sender), '@', true));
+        $local = preg_replace('/\+.*$/', '', $local);   // rahul+news@ → rahul
+        $words = preg_split('/[._\-]+/', preg_replace('/\d+/', ' ', $local), -1, PREG_SPLIT_NO_EMPTY);
+        $words = array_values(array_filter(array_map('trim', $words), function ($word) {
+            return $word !== '' && preg_match('/^[a-z]+$/', $word);
+        }));
+
+        if (!$words || count($words) > 3 || strlen($words[0]) < 2) {
+            return '';
+        }
+        foreach ($words as $word) {
+            if (in_array($word, self::NON_PERSONAL_MAILBOXES, true)) {
+                return '';
+            }
+        }
+
+        return $this->cleanName(implode(' ', $words));
     }
 
     protected function cleanName($name): string

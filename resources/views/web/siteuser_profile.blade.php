@@ -36,7 +36,7 @@
                             <p>@include('partials.phone_display', ['phone' => $siteuser->phone])</p>
                         </div>
                         <div class="col-6">
-                            <p style="font-weight:550;">Email ID</p>
+                            <p style="font-weight:550;">Email</p>
                         </div>
                         <div class="col-6">
                             <p>{{ $siteuser->email }}</p>

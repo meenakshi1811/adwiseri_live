@@ -64,7 +64,7 @@
                     <label>Email<span class="text-danger">*</span></label>
                 </div>
                 <div class="col-md-8 p-1">
-                    <input name="email" type="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required placeholder="Email ID">
+                    <input name="email" type="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required placeholder="Email">
                     @error('email')
                         <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
                     @enderror

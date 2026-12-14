@@ -36,7 +36,7 @@
                         type="email"
                         pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
                         class="form-control @error('email') is-invalid @enderror"
-                        placeholder="Email ID"
+                        placeholder="Email"
                         value="{{ old('email') }}"
                         required
                         >    
@@ -81,10 +81,10 @@
                         <select name="membership" class="form-select" id="membership" aria-label="Default select example" >
                             @foreach($membership as $plan)
                               @if($splan !=null)
-                              <option {{ ($splan == $plan->plan_name) ? 'selected' : '' }} value="{{  $plan->plan_name }}">{{  $plan->plan_name." - (US $".$plan->price_per_year.", ".$plan->validity." days)" }}</option>
+                              <option {{ ($splan == $plan->plan_name) ? 'selected' : '' }} value="{{  $plan->plan_name }}">{{ $plan->display_name_text . " - (US $" . ($plan->price_per_year + 0) . ", " . ($plan->isForever() ? "forever" : $plan->validity . " days") . ")" }}</option>
                               @else
 
-                              <option {{ (old('membership') == $plan->plan_name) ? 'selected' : '' }} value="{{  $plan->plan_name }}">{{  $plan->plan_name." - (US $".$plan->price_per_year.", ".$plan->validity." days)" }}</option>
+                              <option {{ (old('membership') == $plan->plan_name) ? 'selected' : '' }} value="{{  $plan->plan_name }}">{{ $plan->display_name_text . " - (US $" . ($plan->price_per_year + 0) . ", " . ($plan->isForever() ? "forever" : $plan->validity . " days") . ")" }}</option>
                               @endif
                             @endforeach
                             </select>

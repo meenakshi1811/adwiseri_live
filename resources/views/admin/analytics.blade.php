@@ -5,6 +5,22 @@
         .error {
             border: 2px red solid !important;
         }
+
+        /* View / Download Chart buttons centred under the filter bar. */
+        .analytics-actions {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .analytics-actions .login-btn {
+            min-width: 150px;
+            white-space: nowrap;
+            text-align: center;
+            margin-left: 0;
+        }
     </style>
     <div class="col-lg-10 column-client">
         <div class="client-dashboard">
@@ -16,10 +32,12 @@
 
 
 
-        <div class="row">
+        {{-- Filter bar: each caption beside its field, all fields the same width, centred (adwiseri-forms.css). --}}
+        <div class="adw-filter-wrap">
+        <div class="adw-filter-bar">
             @if (auth()->user()->user_type == 'Subscriber')
-                <div class="col-md-2">
-                    <label for="" class="fw-bold">Select Subscriber</label>
+                <div class="adw-filter-field">
+                    <label for="subscriberName">Select Subscriber</label>
                     <select onchange="onChangeSub(this)" id="subscriberName" name="subscriberName" class="form-select"
                         aria-label="Default select example">
                         @foreach ($subscribers as $item => $index)
@@ -28,8 +46,8 @@
                     </select>
                 </div>
             @else
-                <div class="col-md-2">
-                    <label for="" class="fw-bold">Select User Type</label>
+                <div class="adw-filter-field">
+                    <label for="selectAttribute1">Select User Type</label>
                     <select id="selectAttribute1" onchange="onChangeUserType(this)" class="form-select"
                         aria-label="Default select example">
                         <option value = "" selected>Select User Type</option>
@@ -38,7 +56,7 @@
 
                     </select>
                 </div>
-                <div class="col-md-2" id="user_row" style="display:none;">
+                <div class="adw-filter-field" id="user_row" style="display:none;">
                     <label id="user_type" for=""></label>
                     <select onchange="onChangeSub(this)" id="subscriberName" name="subscriberName" class="form-select"
                         aria-label="Default select example" style="display:none">
@@ -60,8 +78,8 @@
                 </div>
             @endif
 
-            <div class="col-md-2 module-lists" style="display:none;">
-                <label class="fw-bold" for="">Select Module</label>
+            <div class="adw-filter-field module-lists" style="display:none;">
+                <label for="selectAttribute">Select Module</label>
                 <select id="selectAttribute" onchange="onChangeAttribute(this)" class="form-select"
                     aria-label="Default select example">
                     <option value = "" selected>Select Module</option>
@@ -84,15 +102,15 @@
                     <option value="Activity Log">Activity Log</option>
                 </select>
             </div>
-            <div class="col-md-2">
-                <label class="fw-bold" for="">Select Attribute (Filter)</label>
+            <div class="adw-filter-field">
+                <label for="filters">Select Filter</label>
                 <select id="filters" onchange="onChangeFilter(this)" class="form-select"
                     aria-label="Default select example">
                     <option value="" selected>Select Filter</option>
                 </select>
             </div>
 
-            <div class="col-md-2 " style="display:none;" id="fourth-filter">
+            <div class="adw-filter-field" style="display:none;" id="fourth-filter">
                 <!-- <label id="fourth-filter-country" for=""></label> -->
                 <!-- <select id="countries" style="display:none;" class="form-select" aria-label="Default select example">
                     <option value="All">All</option>
@@ -158,12 +176,12 @@
                 <input id="username" name="username" class="form-control" style="display:none;"
                     placeholder="Search by support staff name" />
             </div>
-            <div class="col-md-2" id="date-range">
-                <label class="fw-bold" style="width: 180px" for="custom_date_picker">Select Duration</label>
+            <div class="adw-filter-field" id="date-range">
+                <label for="custom_date_picker">Select Duration</label>
                 <input type="text" id="custom_date_picker" name="custom_date_picker" placeholder="Select Duration" class="form-control">
             </div>
-            <div class="col-md-2">
-                <label class="fw-bold" >Select Chart Type</label>
+            <div class="adw-filter-field">
+                <label for="chartType">Select Chart Type</label>
                 <select id="chartType" class="form-select" aria-label="Default select example">
                     <option value="">Select Chart Type</option>
                     <option value="bar">Bar</option>
@@ -177,6 +195,7 @@
                 </select>
             </div>
         </div>
+        </div>
         <!-- <div class="row">
             <div class="col-md-6 my-5">
                 <button class="login-btn" onclick="onClickGetReport()">View Data-Chart</button>
@@ -187,11 +206,9 @@
 
         </div> -->
 
-        <div class="row mt-4 mb-4 d-flex justify-content-center">
-            <div class="col-md-3 d-flex justify-content-center">
+        <div class="row mt-2 mb-4">
+            <div class="col-12 analytics-actions">
                 <button class="login-btn" onclick="onClickGetReport()">View Chart</button>
-            </div>
-            <div class="col-md-3 d-flex justify-content-center">
                 <button class="login-btn" id="downloadPdf" style="display: none">Download Chart</button>
             </div>
         </div>
@@ -1444,7 +1461,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
             resetFourthColFilter()
             if (selectValue == 'Subscribers') {
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -1502,7 +1519,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
                 });
             } else if (selectValue == 'Clients') {
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -1566,7 +1583,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
                 });
             } else if (selectValue == "Applications") {
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -1622,7 +1639,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
 
             } else if (selectValue == "Documents") {
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -1667,7 +1684,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
             } else if (selectValue == "Users") {
 
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -1721,7 +1738,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
             } else if (selectValue == "Invoices") {
 
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     }, {
                         text: "By Amount",
@@ -1763,7 +1780,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
                 });
             } else if (selectValue == "Payments") {
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -1805,7 +1822,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
                 });
             } else if (selectValue == "Communications") {
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -1844,7 +1861,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
                 });
             } else if (selectValue == "Referrals") {
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -1882,7 +1899,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
                 });
             } else if (selectValue == "Wallet") {
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -1920,7 +1937,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
 
             } else if (selectValue == "Affiliates") {
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -1960,7 +1977,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
                 });
             } else if (selectValue == "Support Tickets") {
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -2001,7 +2018,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
             } else if (selectValue == "Demo Requests") {
 
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {
@@ -2041,7 +2058,7 @@ if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
             } else if (selectValue == "Activity Log") {
 
                 var langArray = [{
-                        text: "Select Attribute",
+                        text: "Select Filter",
                         value: ""
                     },
                     {

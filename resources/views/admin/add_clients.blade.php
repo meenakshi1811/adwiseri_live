@@ -277,7 +277,7 @@
                                     <input name="email" minlength="3" maxlength="100" type="email"
                                         class="form-control @error('email') is-invalid @enderror" id="exampleInputEmail1"
                                         aria-describedby="emailHelp" value="{{ old('email') }}" required
-                                        placeholder="Email ID" autocomplete="email">
+                                        placeholder="Email" autocomplete="email">
                                     @error('email')
                                         <span class="invalid-feedback" role="alert">
                                             <strong>{{ $message }}</strong>

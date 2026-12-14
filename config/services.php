@@ -35,6 +35,12 @@ return [
         'base_url' => env('TEAM_MEETING_BASE_URL', 'https://meet.jit.si'),
     ],
 
+    // Admin Settings > Price Tiers: lets the admin switch the price plans between 5 tables and 4 boxes.
+    // Off unless PRICE_TIER_LAYOUT_SWITCH=true (turned on on the demo server first, for testing).
+    'price_tiers' => [
+        'layout_switch' => filter_var(env('PRICE_TIER_LAYOUT_SWITCH', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
     'calendly' => [
         'pat' => env('CALENDLY_PAT'),
         'base_url' => env('CALENDLY_BASE_URL', 'https://api.calendly.com'),
