@@ -20,6 +20,8 @@ class InternalInvoicePdfDataFactory
             'status' => $internalInvoice->status,
             'detail' => $internalInvoice->detail,
             'amount' => $internalInvoice->amount,
+            // Every line of the invoice (a mid-term upgrade adds the adjustment fee as a second line).
+            'items' => app(InvoiceItemService::class)->itemsForMail($internalInvoice),
             'discount' => $internalInvoice->discount,
             'tax' => $internalInvoice->tax,
             'tax_label' => $internalInvoice->tax_label ?? $invoiceSetting?->tax_label,

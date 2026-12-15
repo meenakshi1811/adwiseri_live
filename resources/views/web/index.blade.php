@@ -320,7 +320,7 @@
   <div class="wrap">
     <div class="section-head">
       <span class="ds-eyebrow" data-reveal>// {{ $nextNo() }} · Solutions</span>
-      <h2 class="ds-h2" data-reveal style="--d:.06s">One platform, <span class="ds-grad-text">every part of your practice</span></h2>
+      <h2 class="ds-h2" data-reveal style="--d:.06s">One platform, <span class="ds-grad-text">complete practice management</span></h2>
       <p class="ds-lead" data-reveal style="--d:.12s">Clients, team, applications, documents and partners: each managed in its own place, all connected.</p>
     </div>
     <div class="sol-grid">

@@ -49,6 +49,7 @@
                             $firstQuote = $quotes[1] ?? reset($quotes);
                             $hasCredit = collect($quotes)->contains(fn ($q) => $q['credit_amount'] > 0);
                             $hasWallet = collect($quotes)->contains(fn ($q) => $q['wallet_applied'] > 0);
+                            $hasFee = collect($quotes)->contains(fn ($q) => ($q['adjustment_fee'] ?? 0) > 0);
                         @endphp
                         <div class="row mb-2">
                             <div class="col-md-6">
@@ -58,6 +59,18 @@
                                 <p class="text-dark" id="plan_amt" style="font-size: 16px;">$ {{ number_format((float) $firstQuote['plan_amount'], 2) }}</p>
                             </div>
                         </div>
+                        @if($hasFee)
+                        {{-- Mid-term upgrade: a flat adjustment fee, waived when upgrading for 5 years in one go. --}}
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <p class="text-dark mb-0" style="font-size: 16px;">Adjustment Fee (USD)</p>
+                                <small class="text-muted">Mid-term upgrade. No fee when you upgrade for 5 years.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="text-dark" id="fee_amt" style="font-size: 16px;">+ $ {{ number_format((float) ($firstQuote['adjustment_fee'] ?? 0), 2) }}</p>
+                            </div>
+                        </div>
+                        @endif
                         @if($hasCredit)
                         {{-- The unused part of the current plan, credited towards this upgrade. --}}
                         <div class="row mb-2">
@@ -141,6 +154,7 @@
                 var quote = quotes[duration] || quotes[1];
                 if (!quote) { return; }
                 $("#plan_amt").text(formatUsd(quote.plan_amount));
+                $("#fee_amt").text((quote.adjustment_fee || 0) > 0 ? '+ ' + formatUsd(quote.adjustment_fee) : 'Waived');
                 $("#credit_amt").text('- ' + formatUsd(quote.credit_amount));
                 $("#credit_excess_amt").text(Number(quote.credit_excess || 0).toFixed(2));
                 $("#credit_excess_note").toggle((quote.credit_excess || 0) > 0);

@@ -53,7 +53,8 @@ class PlanSubscriptionMail extends Mailable
             'summary' => $this->summary,
         ]);
 
-        $mail = BrandedMail::applyPlatformEnvelope(
+        // Sender "Adwiseri" <care@adwiseri.com>, Reply-To care@adwiseri.com.
+        $mail = BrandedMail::applyBillingEnvelope(
             $this->subject($subject)
                 ->view(BrandedMail::LAYOUT, compact('content', 'headerTitle'))
         );

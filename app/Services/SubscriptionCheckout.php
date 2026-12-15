@@ -28,9 +28,15 @@ class SubscriptionCheckout
     /** Wallet row for unused-plan credit left over after an upgrade is fully paid by it. */
     public const UNUSED_CREDIT_TYPE = 'Unused Plan Credit';
 
+    /** Mid-term upgrade (from a paid plan with time left): a flat adjustment fee, in USD... */
+    public const UPGRADE_ADJUSTMENT_FEE = 25.0;
+    /** ...waived when the upgrade is bought for this many years in one go. */
+    public const ADJUSTMENT_FEE_WAIVED_YEARS = 5;
+    public const ADJUSTMENT_FEE_LABEL = 'Mid-term upgrade adjustment fee';
+
     /**
      * @return array{
-     *   plan_name: string, duration: int, plan_amount: float,
+     *   plan_name: string, duration: int, plan_amount: float, adjustment_fee: float,
      *   credit_amount: float, credit_excess: float, credit_days: int, credit_plan: ?string,
      *   wallet_available: float, wallet_applied: float, payable: float,
      *   category: string, previous_plan: ?string, previous_expiry: ?string
@@ -57,10 +63,12 @@ class SubscriptionCheckout
         );
 
         $credit = $this->unusedPlanCredit($user, $plan, $category, $now);
-        $creditApplied = round(min($credit['amount'], $planAmount), 2);
+        $adjustmentFee = $this->adjustmentFee($credit, $duration);
+        $gross = round($planAmount + $adjustmentFee, 2);
+        $creditApplied = round(min($credit['amount'], $gross), 2);
         // Credit worth more than the new plan is not lost: the rest goes to the wallet.
         $creditExcess = round($credit['amount'] - $creditApplied, 2);
-        $afterCredit = round($planAmount - $creditApplied, 2);
+        $afterCredit = round($gross - $creditApplied, 2);
 
         $walletAvailable = round(max(0.0, SubscriptionTermPricing::walletCreditForSubscriptionPayment($user, $category)), 2);
         $walletApplied = round(min($walletAvailable, $afterCredit), 2);
@@ -69,6 +77,7 @@ class SubscriptionCheckout
             'plan_name' => (string) $plan->plan_name,
             'duration' => $duration,
             'plan_amount' => $planAmount,
+            'adjustment_fee' => $adjustmentFee,
             'credit_amount' => $creditApplied,
             'credit_excess' => $creditExcess,
             'credit_days' => $credit['days_left'],
@@ -80,6 +89,19 @@ class SubscriptionCheckout
             'previous_plan' => $previousPlanName,
             'previous_expiry' => $previousExpiry?->toDateTimeString(),
         ];
+    }
+
+    /**
+     * The mid-term upgrade adjustment fee: charged when moving up from a paid plan that still has
+     * time left (the unused days are credited), unless the new plan is bought for 5 years in one go.
+     */
+    public function adjustmentFee(array $credit, int $durationYears): float
+    {
+        if ((int) ($credit['days_left'] ?? 0) <= 0 || $durationYears >= self::ADJUSTMENT_FEE_WAIVED_YEARS) {
+            return 0.0;
+        }
+
+        return self::UPGRADE_ADJUSTMENT_FEE;
     }
 
     /** Payable amount for each term (1-5 years), for the term picker on the upgrade page. */
@@ -157,6 +179,7 @@ class SubscriptionCheckout
         $forfeitWallet = SubscriptionTermPricing::shouldForfeitWalletOnPurchase($user, $category);
         $walletApplied = $forfeitWallet ? 0.0 : round(min((float) ($quote['wallet_applied'] ?? 0), $previousWallet), 2);
         $planAmount = round((float) ($quote['plan_amount'] ?? 0), 2);
+        $adjustmentFee = round(max(0.0, (float) ($quote['adjustment_fee'] ?? 0)), 2);
         $creditAmount = round((float) ($quote['credit_amount'] ?? 0), 2);
         $creditExcess = $forfeitWallet ? 0.0 : round(max(0.0, (float) ($quote['credit_excess'] ?? 0)), 2);
         $payable = round(max(0.0, (float) ($quote['payable'] ?? 0)), 2);
@@ -208,7 +231,7 @@ class SubscriptionCheckout
 
         $company = User::where('user_type', 'admin')->first();
         $detail = SubscriptionTermPricing::subscriptionFeeDetail($plan->plan_name, $duration);
-        $this->recordLegacyInvoice($user, $company, $planAmount, $creditAmount + $walletApplied, $payable, $paymentMode);
+        $this->recordLegacyInvoice($user, $company, $planAmount + $adjustmentFee, $creditAmount + $walletApplied, $payable, $paymentMode);
         $internalInvoice = $this->createSubscriptionInvoice(
             $user,
             $company,
@@ -216,7 +239,8 @@ class SubscriptionCheckout
             $planAmount,
             $payable,
             $paymentMode,
-            $this->creditNote($quote, $walletApplied)
+            $this->creditNote($quote, $walletApplied),
+            $adjustmentFee
         );
         $this->logActivity($user, 'Invoice Generated', 'Invoice generated for subscription update for user ' . $user->name . ' at ' . $localTime, 'invoice.jpg', $localTime);
 
@@ -262,7 +286,7 @@ class SubscriptionCheckout
             'internal_invoice' => $internalInvoice,
             'email_sent' => $this->sendConfirmation(
                 $user, $plan, $internalInvoice, $company, $payable, $previousPlanName, $duration, $category,
-                $this->confirmationSummary($user, $plan, $quote, $previousPlanName, $duration, $planAmount, $creditAmount, $creditExcess, $walletApplied, $payable, $paymentMode)
+                $this->confirmationSummary($user, $plan, $quote, $previousPlanName, $duration, $planAmount, $adjustmentFee, $creditAmount, $creditExcess, $walletApplied, $payable, $paymentMode)
             ),
         ];
     }
@@ -301,7 +325,8 @@ class SubscriptionCheckout
         float $amount,
         float $total,
         string $paymentMode,
-        string $note
+        string $note,
+        float $adjustmentFee = 0.0
     ): Internal_Invoices {
         $invoice = new Internal_Invoices();
         $invoice->invoice_no = $this->uniqueCode(10, fn ($code) => Internal_Invoices::where('invoice_no', $code)->exists());
@@ -325,8 +350,9 @@ class SubscriptionCheckout
         $invoice->to_pincode = $subscriber->pincode;
         $invoice->to_address = $subscriber->address_line;
         $invoice->detail = $detail;
-        // Subtotal is the plan price; credits are shown as a line and in the note; total is what was paid.
-        $invoice->amount = round(max(0, $amount), 2);
+        // Subtotal is the plan price (plus any adjustment fee); credits are shown as a line and in the
+        // note; total is what was paid.
+        $invoice->amount = round(max(0, $amount + $adjustmentFee), 2);
         $invoice->discount = 0;
         $invoice->tax = 0;
         $invoice->total = round(max(0, $total), 2);
@@ -339,6 +365,14 @@ class SubscriptionCheckout
             app(InvoiceAuditService::class)->markCreatedBySystem($invoice, $company);
         }
         $invoice->save();
+
+        // With an adjustment fee the invoice has two lines: the subscription and the fee.
+        if ($adjustmentFee > 0) {
+            app(InvoiceItemService::class)->syncInvoiceItems($invoice, [
+                ['detail' => $detail, 'amount' => round(max(0, $amount), 2)],
+                ['detail' => self::ADJUSTMENT_FEE_LABEL, 'amount' => $adjustmentFee],
+            ]);
+        }
 
         PaymentARs::create([
             'subscriber_id' => $subscriber->id,
@@ -437,6 +471,7 @@ class SubscriptionCheckout
         ?string $previousPlanName,
         int $duration,
         float $planAmount,
+        float $adjustmentFee,
         float $creditAmount,
         float $creditExcess,
         float $walletApplied,
@@ -459,6 +494,9 @@ class SubscriptionCheckout
         $rows['Valid From'] = $date($user->membership_start_date);
         $rows['Valid Until'] = $date($user->membership_expiry_date);
         $rows['New Plan Price'] = $usd($planAmount);
+        if ($adjustmentFee > 0) {
+            $rows['Adjustment Fee'] = '+ ' . $usd($adjustmentFee) . ' (mid-term upgrade; waived on 5-year upgrades)';
+        }
         if ($creditAmount > 0) {
             $rows['Pro-rated Credit'] = '- ' . $usd($creditAmount) . ' (' . (int) ($quote['credit_days'] ?? 0)
                 . ' unused day(s) of ' . strtoupper((string) ($quote['credit_plan'] ?? $previousPlanName)) . ')';

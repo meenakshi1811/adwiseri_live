@@ -182,6 +182,25 @@ class BrandedMail
     }
 
     /**
+     * Subscription purchase / upgrade / renewal emails: From "Adwiseri" <care@adwiseri.com>
+     * (MAIL_BILLING_FROM_ADDRESS), Reply-To care@adwiseri.com. Replaces any From set before.
+     */
+    public static function applyBillingEnvelope(Mailable $mail): Mailable
+    {
+        $mail->from = [];
+        $mail->from(self::billingFromAddress(), 'Adwiseri');
+
+        return self::applyDefaultReplyTo($mail);
+    }
+
+    public static function billingFromAddress(): string
+    {
+        $address = trim((string) config('mail.notifications.billing_from', ''));
+
+        return $address !== '' ? $address : self::supportEmail();
+    }
+
+    /**
      * Platform auto-email envelope:
      * Sender (From) = alerts@adwiseri.com
      * Reply-To = care@adwiseri.com

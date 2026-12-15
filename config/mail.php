@@ -115,6 +115,8 @@ return [
             'trim',
             explode(',', env('MAIL_ADMIN_NOTIFICATIONS') ?: 'care@adwiseri.com')
         ))),
+        // Subscription purchase / upgrade / renewal confirmations are sent from this address.
+        'billing_from' => env('MAIL_BILLING_FROM_ADDRESS') ?: 'care@adwiseri.com',
         'alerts_from' => env('MAIL_ALERTS_FROM_ADDRESS') ?: (env('MAIL_FROM_ADDRESS') ?: 'alerts@adwiseri.com'),
         // Bcc on every client / associate invoice email (and other platform mail) for admin archive.
         'alerts_bcc' => env('MAIL_ALERTS_BCC') ?: 'alerts@adwiseri.com',

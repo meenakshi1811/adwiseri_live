@@ -88,7 +88,7 @@
     <div class="wrap">
       <div class="section-head">
         <span class="ds-eyebrow">Solutions</span>
-        <h1 class="ds-h2">One platform, <span class="ds-grad-text">every part of your practice</span></h1>
+        <h1 class="ds-h2">One platform, <span class="ds-grad-text">complete practice management</span></h1>
         <p class="ds-lead">Clients, team, applications, documents and partners: each managed in its own place, all connected.</p>
       </div>
 
