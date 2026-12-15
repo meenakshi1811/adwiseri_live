@@ -926,9 +926,15 @@ button.dt-button:hover { border-color: rgba(105, 94, 238, .45) !important; color
   margin-bottom: 3px !important; box-sizing: content-box;
 }
 .dash-box.is-fitted .sidebar-menu-icon {
-  width: min(30px, calc(var(--menu-item-h) - 6px)) !important;
-  height: min(30px, calc(var(--menu-item-h) - 6px)) !important;
+  width: min(30px, calc(var(--menu-item-h) - 4px)) !important;
+  height: min(30px, calc(var(--menu-item-h) - 4px)) !important;
 }
+/* Short windows: smaller text and icons so every module down to Support still fits at 100% zoom. */
+.dash-box.is-fitted.is-compact > .sidebar-menu-item,
+.dash-box.is-fitted.is-compact > a.sidebar-menu-item { font-size: 13.5px !important; line-height: 1.2; }
+.dash-box.is-fitted.is-compact .sidebar-menu-icon { font-size: 11px !important; margin-right: 8px !important; }
+.dash-box.is-fitted.is-compact .sidebar-menu-icon i,
+.dash-box.is-fitted.is-compact .sidebar-menu-icon img { max-width: 12px !important; max-height: 12px !important; font-size: 11px !important; }
 
 @media (min-width: 992px) {
   .dashboard-box .client-row.dashboard-equal-cols {
@@ -1243,13 +1249,17 @@ footer.last-footer p { padding: 8px 0 !important; margin: 0 !important; }
 }
 
 /* "✴ Verify" next to an unverified email on User Profile (hidden once verified) */
-.email-verify-link {
-  display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 1px 8px;
-  font-size: 12px; font-weight: 700; line-height: 1.6; color: #B45309 !important;
-  background: #FEF3C7; border: 1px solid #FCD34D; border-radius: 999px; text-decoration: none !important;
-  vertical-align: middle; white-space: nowrap;
+/* An inline red, underlined link in the line of text (not a button), so it takes no extra height. */
+.email-verify-link,
+.email-verify-link:visited {
+  display: inline !important; margin: 0 0 0 8px !important; padding: 0 !important;
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  font: inherit !important; font-weight: 600 !important; line-height: inherit !important;
+  color: #DC2626 !important; text-decoration: underline !important; text-underline-offset: 2px;
+  white-space: nowrap; cursor: pointer;
 }
-.email-verify-link:hover { background: #FDE68A; color: #92400E !important; }
+.email-verify-link:hover,
+.email-verify-link:focus-visible { color: #991B1B !important; background: none !important; }
 
 /* Pop-up edit panels (Update Profile, Update Profile Image, Change Password, Update Job Role, admin content
    editors ... marked .details-box): title in the theme colour and centred, Save button centred under the
@@ -1354,3 +1364,46 @@ form.details-box > input[type="submit"] {
 /* Top bar profile / logout buttons: icon glyphs in the button's text colour (the old white PNG icons
    disappeared on the white buttons, leaving blank squares when the labels hide on narrow screens). */
 .navbar.app-topbar .topbar-btn-icon { font-size: 18px; line-height: 1; color: inherit; flex: 0 0 auto; }
+
+/* Dashboard: "Dashboard" title on the left of the centre section, "Customize" (Dashboard settings) on the right. */
+.dash-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 2px;
+  padding: 2px 2px 0;
+}
+.dash-page-head .dash-page-title {
+  margin: 0;
+  font-family: var(--ds-font-head, 'Plus Jakarta Sans', sans-serif) !important;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ds-ink, #0F172A);
+  text-align: left;
+}
+.dash-page-head .dash-customize-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #DCD9FB;
+  background: #fff;
+  color: #695EEE;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+.dash-page-head .dash-customize-btn:hover,
+.dash-page-head .dash-customize-btn:focus-visible {
+  background: #695EEE;
+  border-color: #695EEE;
+  color: #fff;
+}
+.dash-page-head .dash-customize-btn:focus-visible { outline: 2px solid #A89BFF; outline-offset: 2px; }

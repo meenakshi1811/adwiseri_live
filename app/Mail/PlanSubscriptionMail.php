@@ -23,6 +23,8 @@ class PlanSubscriptionMail extends Mailable
         public ?string $previousPlanName = null,
         public ?int $durationYears = null,
         public ?string $purchaseCategory = null,
+        // Label => value rows for the upgrade email's summary table (plan price, pro-rated credit, …).
+        public array $summary = [],
     ) {
     }
 
@@ -48,6 +50,7 @@ class PlanSubscriptionMail extends Mailable
             'title' => $this->title,
             'paidAmount' => $this->paidAmount,
             'oldPlanName' => $this->previousPlanName,
+            'summary' => $this->summary,
         ]);
 
         $mail = BrandedMail::applyPlatformEnvelope(

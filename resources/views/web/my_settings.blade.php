@@ -1,7 +1,7 @@
 @extends('web.layout.main')
 
 @push('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261213b">
+<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261215a">
 @endpush
 
 <style>
@@ -22,6 +22,24 @@
 
     #serviceTable th {
         font-weight: bold;
+    }
+
+    /* All Services: every column only as wide as its content, so Service Name (4th) gets all the
+       remaining width and long names stay on one line where possible. */
+    #serviceTable {
+        width: 100% !important;
+    }
+
+    #serviceTable th:not(:nth-child(4)),
+    #serviceTable td:not(:nth-child(4)) {
+        width: 1% !important;
+        white-space: nowrap;
+    }
+
+    #serviceTable th:nth-child(4),
+    #serviceTable td:nth-child(4) {
+        width: auto !important;
+        white-space: normal;
     }
 
     #appointmentRecordsTable th,
@@ -1047,6 +1065,9 @@
                 <!-- Services Tab -->
                 @unless(in_array('service', $blockedSettingsTabs, true))
                 <div class="tab-pane fade" id="service" role="tabpanel" aria-labelledby="service-tab">
+                    {{-- Two columns (like Appointments): Add New Service on the left, All Services on the right. --}}
+                    <div class="row service-split">
+                    <div class="col-xl-4 service-split-form">
                     <div class="service-entry">
                     <div class="row p-1 m-0">
                         <p class="m-0 p-1" id="serviceSectionTitle" style="font-size:18px;font-weight: 550;">Add New Service</p>
@@ -1099,6 +1120,8 @@
                         </div>
                     </form>
                     </div>
+                    </div>
+                    <div class="col-xl-8 service-split-records">
                     <div class="row p-1 m-0">
                         <p class="m-0 p-1 service-table-title" style="font-size:18px;font-weight: 550;">All Services</p>
                     </div>
@@ -1110,8 +1133,7 @@
                                     <thead>
                                         <tr>
                                             <th class="text-center">Sr No.</th>
-                                            <th class="text-center">Sub_Name (Sub_ID)</th>
-                                            <th class="text-center">User_Name(User_ID)</th>
+                                            <th class="text-center">User (ID)</th>
                                             <th class="text-center">Country</th>
                                             <th class="text-center">Service Name</th>
                                             <th class="text-center">Fees</th>
@@ -1123,6 +1145,8 @@
                                 </table>
                             </div>
                         </div>
+                    </div>
+                    </div>
                     </div>
                 </div>
                 @endunless
@@ -3018,6 +3042,8 @@
             $('#serviceTable').DataTable({
                 processing: true,
                 serverSide: true,
+                // Column widths come from the CSS above (Service Name takes the spare width).
+                autoWidth: false,
                 order: [[0, 'desc']],
                 ajax: {
                     url: "{{ route('get_subscriber_service') }}",
@@ -3026,10 +3052,6 @@
                 columns: [{
                         data: 'id',
                         name: 'id'
-                    },
-                    {
-                        data: 'subscriber',
-                        name: 'subscriber'
                     },
                     {
                         data: 'user',
@@ -5206,6 +5228,15 @@
     @include('web.partials.settings_tab_row_lines_script')
     {{-- Dashboard tab: "2 charts in one row" allows at most 2 charts. --}}
     <script src="{{ asset('web_assets/js/dashboard-chart-limit.js') }}?v=20261213a"></script>
+    <script>
+        // A link such as my_settings#dashboard-settings (Dashboard > Customize) opens that tab.
+        document.addEventListener('DOMContentLoaded', function () {
+            var hash = window.location.hash;
+            if (!hash || !/^#[\w-]+$/.test(hash)) { return; }
+            var tab = document.querySelector('#settingsTab [href="' + hash + '"], #settingsTab [data-bs-target="' + hash + '"]');
+            if (tab && window.bootstrap && bootstrap.Tab) { bootstrap.Tab.getOrCreateInstance(tab).show(); }
+        });
+    </script>
 @if(!empty($blockedSettingsTabs))
 <script>
     // A blocked tab may be the one that opens by default (General): open the first allowed tab instead.

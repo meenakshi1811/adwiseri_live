@@ -65,7 +65,7 @@
                     <dd>{{ $user->email }}
                         {{-- Shown until the email is verified (see partials.email_verify_prompt). --}}
                         @if (app(\App\Services\EmailVerificationService::class)->needsVerification($user))
-                            <a href="#" class="email-verify-link" data-email-verify title="Your email address is not verified yet. Click to verify it.">&#10036; Verify</a>
+                            <a href="#" class="email-verify-link" data-email-verify title="Your email address is not verified yet. Click to verify it.">Verify</a>
                         @endif
                     </dd>
                     <dt>Organization</dt>

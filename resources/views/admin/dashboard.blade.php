@@ -2,6 +2,7 @@
 
 @section('main-section')
     <div class="col-lg-7 dash-main-col">
+        @include('partials.dashboard_page_head', ['customizeUrl' => route('settings') . '#admin-dashboard-settings'])
         @if(count($headerCards ?? []) > 0)
         <div class="data-box">
             <div class="row m-0 dash-stat-row" style="width:100%;">

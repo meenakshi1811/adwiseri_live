@@ -1,7 +1,7 @@
 @extends('admin.layout.main')
 
 @push('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261213b">
+<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261215a">
 @endpush
 
 <style>

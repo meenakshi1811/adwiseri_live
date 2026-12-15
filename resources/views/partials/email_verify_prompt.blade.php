@@ -1,6 +1,6 @@
 {{--
     Email verification for subscribers who skipped it at sign-up:
-    - any element with [data-email-verify] (the "✴ Verify" link on User Profile) starts it;
+    - any element with [data-email-verify] (the red "Verify" link on User Profile) starts it;
     - from day {{ \App\Services\EmailVerificationService::GRACE_DAYS }} after registration a reminder pops up, once a day, until verified.
 --}}
 @php
@@ -77,6 +77,8 @@
             }
         }).then(function (result) {
             if (result.isConfirmed) {
+                // Verified: the "Verify" link goes at once (the page reload confirms it).
+                document.querySelectorAll('[data-email-verify]').forEach(function (link) { link.remove(); });
                 Swal.fire({ icon: 'success', title: 'Email verified', text: result.value.message, confirmButtonColor: brand })
                     .then(function () { window.location.reload(); });
             } else if (result.isDenied) {

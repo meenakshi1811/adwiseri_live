@@ -260,7 +260,10 @@ class SubscriptionCheckout
 
         return [
             'internal_invoice' => $internalInvoice,
-            'email_sent' => $this->sendConfirmation($user, $plan, $internalInvoice, $company, $payable, $previousPlanName, $duration, $category),
+            'email_sent' => $this->sendConfirmation(
+                $user, $plan, $internalInvoice, $company, $payable, $previousPlanName, $duration, $category,
+                $this->confirmationSummary($user, $plan, $quote, $previousPlanName, $duration, $planAmount, $creditAmount, $creditExcess, $walletApplied, $payable, $paymentMode)
+            ),
         ];
     }
 
@@ -390,7 +393,8 @@ class SubscriptionCheckout
         float $paid,
         ?string $previousPlanName,
         int $duration,
-        string $category
+        string $category,
+        array $summary = []
     ): bool {
         if (!$company || !EmailAddress::isValidRecipient($user->email)) {
             Log::warning('Plan update email skipped', ['user_id' => $user->id, 'email' => $user->email]);
@@ -408,7 +412,8 @@ class SubscriptionCheckout
                 $paid,
                 $previousPlanName,
                 $this->isFreePlan($plan) ? null : $duration,
-                $category
+                $category,
+                $summary
             ));
 
             return !Mail::failures();
@@ -417,6 +422,61 @@ class SubscriptionCheckout
 
             return false;
         }
+    }
+
+    /**
+     * The rows of the upgrade confirmation email: what the new plan costs, the pro-rated credit for
+     * the unused days of the old plan, any wallet credit, and what was paid.
+     *
+     * @return array<string, string>
+     */
+    private function confirmationSummary(
+        User $user,
+        Membership $plan,
+        array $quote,
+        ?string $previousPlanName,
+        int $duration,
+        float $planAmount,
+        float $creditAmount,
+        float $creditExcess,
+        float $walletApplied,
+        float $payable,
+        string $paymentMode
+    ): array {
+        $usd = function (float $amount): string {
+            return 'USD ' . number_format($amount, 2);
+        };
+        $date = function ($value): string {
+            return $value ? Carbon::parse($value)->format('d M Y') : '';
+        };
+
+        $rows = [];
+        if ($previousPlanName) {
+            $rows['Previous Plan'] = strtoupper($previousPlanName);
+        }
+        $rows['New Plan'] = strtoupper((string) $plan->plan_name);
+        $rows['Subscription Term'] = $duration . ' ' . ($duration === 1 ? 'Year' : 'Years');
+        $rows['Valid From'] = $date($user->membership_start_date);
+        $rows['Valid Until'] = $date($user->membership_expiry_date);
+        $rows['New Plan Price'] = $usd($planAmount);
+        if ($creditAmount > 0) {
+            $rows['Pro-rated Credit'] = '- ' . $usd($creditAmount) . ' (' . (int) ($quote['credit_days'] ?? 0)
+                . ' unused day(s) of ' . strtoupper((string) ($quote['credit_plan'] ?? $previousPlanName)) . ')';
+        }
+        if ($walletApplied > 0) {
+            $rows['Wallet Credit Used'] = '- ' . $usd($walletApplied);
+        }
+        $rows['Amount Paid'] = $usd($payable);
+        if ($payable > 0 && trim($paymentMode) !== '') {
+            $rows['Payment Method'] = ucwords(str_replace('_', ' ', $paymentMode));
+        }
+        if ($creditExcess > 0) {
+            $rows['Added to Wallet'] = $usd($creditExcess) . ' (unused credit left over)';
+        }
+
+        return array_filter($rows, function ($value) {
+            return $value !== '';
+        });
     }
 
     private function logActivity(User $user, string $name, string $detail, string $icon, string $localTime): void

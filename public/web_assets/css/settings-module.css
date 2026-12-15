@@ -30,7 +30,8 @@
 /* Section titles nested one level deeper than the rules above reach get the same brand blue:
    Appointments (Scheduler / Records, each in its own column), the card headings inside the
    Countries & Categories, Dashboard and Enquiry Form tabs, and the Notifications intro box. */
-.settings-module #settingsTabContent .appointment-split > [class*="col-"] > .row > p {
+.settings-module #settingsTabContent .appointment-split > [class*="col-"] > .row > p,
+.settings-module #settingsTabContent .service-split > [class*="col-"] > .row > p {
     text-align: center !important;
     width: 100%;
     font-size: 18px;
@@ -216,8 +217,17 @@
   .settings-module .appointment-split-records #appointment-records-section { margin-top: 0; }
 }
 
-/* Services: the Add New Service form at half the panel width, centred; All Services table full width below. */
-@media (min-width: 992px) {
-  .settings-module #service .service-entry { max-width: 50%; min-width: 520px; margin: 0 auto; }
+/* Services: two columns like Appointments. Add New Service on the left (each caption above its field,
+   as the column is narrow), All Services on the right; stacked below 1200px. */
+.settings-module .service-split { row-gap: 12px; }
+.settings-module #settingsTabContent #add-service .row > .col-6 { flex: 0 0 100% !important; max-width: 100% !important; }
+.settings-module #settingsTabContent #add-service .row > .col-6:has(> label):not(:has(input, select, textarea, button)) { align-items: flex-start !important; text-align: left !important; padding-right: 12px !important; padding-bottom: 2px; }
+.settings-module #settingsTabContent #add-service .row > .col-6:empty { display: none; }
+.settings-module #settingsTabContent #add-service .row.mb-3 { margin-bottom: 0.15rem !important; }
+@media (min-width: 1200px) {
+  .settings-module .service-split-form { border-right: 1px solid var(--ds-border, #E2E5EE); }
 }
-.settings-module #service .service-table-title { margin-top: 10px !important; }
+@media (max-width: 1199.98px) {
+  .settings-module #service .service-entry { max-width: 560px; margin: 0 auto; }
+  .settings-module #service .service-table-title { margin-top: 10px !important; }
+}
