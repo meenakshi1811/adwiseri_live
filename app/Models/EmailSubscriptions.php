@@ -38,7 +38,7 @@ class EmailSubscriptions extends Model
     protected static function booted(): void
     {
         static::creating(function (self $subscription) {
-            if (empty($subscription->status)) {
+            if (empty($subscription->status) && \Illuminate\Support\Facades\Schema::hasColumn('email_subscriptions', 'status')) {
                 // A new email waits for its owner to confirm it.
                 $subscription->status = self::STATUS_PENDING;
             }

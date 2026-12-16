@@ -21,16 +21,19 @@ $canAddEntry = $client_roles && ($client_roles->write_only == 1 || $client_roles
         text-decoration: none;
     }
 
-    /* Filter line: as wide as the first three tabs (four equal tabs with --adwiseri-tab-gap between
-       them, so three tabs + two gaps); its left edge is the tab row's left edge. */
+    /* Filter line, 1rem below the tab row (the same gap as the other tabs): Client, Application and
+       Download (PDF) together are as wide as the first three tabs (four equal tabs with
+       --adwiseri-tab-gap between them, so three tabs + two gaps), ending where Enquiries ends. */
     .client-accounts-filter-row {
         display: flex;
         align-items: center;
-        gap: var(--adwiseri-tab-gap, 6px);
+        gap: 1rem;
+        margin-top: 1rem;
+        width: calc((100% - 3 * var(--adwiseri-tab-gap, 6px)) * 3 / 4 + 2 * var(--adwiseri-tab-gap, 6px));
     }
     .client-accounts-filters {
-        flex: 0 0 auto;
-        width: calc((100% - 3 * var(--adwiseri-tab-gap, 6px)) * 3 / 4 + 2 * var(--adwiseri-tab-gap, 6px));
+        flex: 1 1 auto;
+        min-width: 0;
         display: flex;
         align-items: center;
         gap: 1rem;
@@ -51,17 +54,18 @@ $canAddEntry = $client_roles && ($client_roles->write_only == 1 || $client_roles
         flex: 1 1 auto;
         min-width: 0;
     }
-    /* Download PDF: centred under the fourth tab (Accounts). */
+    /* Download (PDF): straight after the two filters, the last thing on the line. */
     .client-accounts-filter-actions {
-        flex: 1 1 0;
+        flex: none;
         display: flex;
-        justify-content: center;
     }
+    .client-accounts-filter-actions .btn { white-space: nowrap; }
     @media (max-width: 767.98px) {
         .client-accounts-filter-row,
         .client-accounts-filters {
             flex-wrap: wrap;
         }
+        .client-accounts-filter-row { width: 100%; }
         .client-accounts-filters,
         .client-accounts-filter,
         .client-accounts-filter-actions {
@@ -90,7 +94,7 @@ $canAddEntry = $client_roles && ($client_roles->write_only == 1 || $client_roles
         @include('partials.client_module_tabs', ['activeTab' => 'accounts'])
 
         {{-- Client and Application filters on one line (bold labels beside their boxes), ending where the
-             third tab (Enquiries) ends; Download PDF sits under the Accounts tab. --}}
+             third tab (Enquiries) ends, with Download (PDF) last. --}}
         <div class="client-accounts-filter-row mb-3">
             <div class="client-accounts-filters">
                 <div class="client-accounts-filter">
@@ -111,7 +115,7 @@ $canAddEntry = $client_roles && ($client_roles->write_only == 1 || $client_roles
             </div>
             @if($canDownloadPdf)
             <div class="client-accounts-filter-actions">
-                <a href="javascript:void(0)" id="downloadClientAccountsPdf" class="btn btn-outline-primary btn-sm btn-fit client-accounts-pdf-btn disabled" aria-disabled="true">Download PDF</a>
+                <a href="javascript:void(0)" id="downloadClientAccountsPdf" class="btn btn-outline-primary btn-sm btn-fit client-accounts-pdf-btn disabled" aria-disabled="true"><i class="fa-solid fa-file-arrow-down me-1" aria-hidden="true"></i>Download (PDF)</a>
             </div>
             @endif
         </div>

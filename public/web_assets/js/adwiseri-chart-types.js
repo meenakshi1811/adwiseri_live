@@ -695,7 +695,7 @@
      * A key on the side, a hidden key, or a key with a title of its own is left
      * as it is.
      */
-    var RADIAL_LEGEND_GAP = 20;
+    var RADIAL_LEGEND_GAP = 24; // at least a line's gap between the chart and its colour key
 
     function applyRadialLegendGap(config, style) {
         if (!isRadial(style)) {
@@ -969,6 +969,7 @@
         applyReadableTooltip: applyReadableTooltip,
         applyHorizontalCountLabels: applyHorizontalCountLabels,
         applyLineStroke: applyLineStroke,
+        applyRadialLegendGap: applyRadialLegendGap,
         completeTooltipCallbacks: completeTooltipCallbacks
     };
 

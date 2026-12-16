@@ -1,7 +1,7 @@
 @extends('admin.layout.main')
 
 @push('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261215a">
+<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261216b">
 @endpush
 
 <style>
@@ -1043,6 +1043,9 @@
                             </select>
                         </div>
                     </div>
+
+                        <!-- Report Type (Data / Summary / Charts) -->
+                        @include('partials.report_type_radios')
 
                     <div class="row p-1 mb-3 align-items-center">
                         <div class="col-6">

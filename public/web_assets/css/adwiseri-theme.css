@@ -1380,7 +1380,8 @@ form.details-box > input[type="submit"] {
   font-size: 22px;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--ds-ink, #0F172A);
+  /* Theme purple, like the other module titles. */
+  color: var(--ds-primary, #695EEE);
   text-align: left;
 }
 .dash-page-head .dash-customize-btn {
@@ -1407,3 +1408,16 @@ form.details-box > input[type="submit"] {
   color: #fff;
 }
 .dash-page-head .dash-customize-btn:focus-visible { outline: 2px solid #A89BFF; outline-offset: 2px; }
+
+/* Adviser dashboard: the right panel holds Tasks (top) and Activities (bottom), each half the height. */
+.dashboard-box .client-row.dashboard-equal-cols > .activity-box.activity-box--split .activebox + .doc-files + .activebox {
+  border-top: 1px solid var(--ds-border, #E2E6F0);
+}
+.dashboard-box .client-row.dashboard-equal-cols > .activity-box.activity-box--split .doc-files { flex: 1 1 0; }
+.activity-box .activity-fa-icon.is-overdue { background: #FEE2E2 !important; color: #B91C1C !important; }
+.activity-box .dash-task-overdue { color: #DC2626; font-weight: 700; }
+.activity-box .dash-task-today { color: #B45309; font-weight: 700; }
+.activity-box .dash-panel-empty { font-weight: 500 !important; color: var(--ds-muted, #8A90A6) !important; font-size: 13px !important; }
+@media (max-width: 991.98px) {
+  .dashboard-box .client-row.dashboard-equal-cols > .activity-box.activity-box--split .doc-files { max-height: 260px; }
+}

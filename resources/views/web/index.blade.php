@@ -680,30 +680,53 @@
       <p class="ds-lead" data-reveal style="--d:.12s">Everything you need to know before getting started with adwiseri.</p>
     </div>
 
-    {{-- Questions fill the full width in two columns: first half on the left, second half on the
-         right, so on phones (one column) they still read in order. Each column opens independently. --}}
+    {{-- The homepage shows the first 6 questions (3 rows of 2); "Show all" opens the rest below them.
+         Each block fills the full width in two columns: first half on the left, second half on the
+         right, so on phones (one column) they still read in order. --}}
     @php
-        $faqHalf = (int) ceil(count($faqItems) / 2);
-        $faqColumns = count($faqItems) > 3
-            ? [array_slice($faqItems, 0, $faqHalf, true), array_slice($faqItems, $faqHalf, null, true)]
-            : [$faqItems];
+        $faqVisibleCount = 6;
+        $faqTop = array_slice($faqItems, 0, $faqVisibleCount, true);
+        $faqMore = array_slice($faqItems, $faqVisibleCount, null, true);
+        $faqSplit = function (array $items) {
+            $half = (int) ceil(count($items) / 2);
+            return count($items) > 3
+                ? [array_slice($items, 0, $half, true), array_slice($items, $half, null, true)]
+                : [$items];
+        };
+        $faqBlocks = ['top' => $faqSplit($faqTop), 'more' => $faqMore ? $faqSplit($faqMore) : []];
     @endphp
-    <div class="faq2-cols {{ count($faqColumns) === 1 ? 'is-single' : '' }}" id="faqList">
-      @foreach($faqColumns as $column)
-        <div class="faq2-list">
-          @foreach($column as $i => $item)
-            <div class="qa {{ $i === 0 ? 'open' : '' }}" data-reveal style="--d:{{ number_format(min($i % $faqHalf, 6) * 0.05, 2) }}s">
-              <button type="button" id="faq-q-{{ $i }}" aria-expanded="{{ $i === 0 ? 'true' : 'false' }}" aria-controls="faq-a-{{ $i }}">
-                <span class="qn" aria-hidden="true">{{ sprintf('%02d', $i + 1) }}</span>
-                <span class="qq">{{ $item['q'] }}</span>
-                <span class="pm" aria-hidden="true"><svg class="icon"><use href="#i-chev"/></svg></span>
-              </button>
-              <div class="ans" id="faq-a-{{ $i }}" role="region" aria-labelledby="faq-q-{{ $i }}"><div><p>{{ $item['a'] }}</p></div></div>
+    <div id="faqList">
+      @foreach($faqBlocks as $block => $faqColumns)
+        @continue(empty($faqColumns))
+        <div class="faq2-cols {{ count($faqColumns) === 1 ? 'is-single' : '' }} {{ $block === 'more' ? 'faq2-more' : '' }}"
+             @if($block === 'more') id="faqMore" hidden @endif>
+          @foreach($faqColumns as $column)
+            <div class="faq2-list">
+              @foreach($column as $i => $item)
+                {{-- Only the first block animates in; the rest are shown on demand. --}}
+                <div class="qa {{ $i === 0 ? 'open' : '' }}" @if($block === 'top') data-reveal style="--d:{{ number_format(min($i % 3, 6) * 0.05, 2) }}s" @endif>
+                  <button type="button" id="faq-q-{{ $i }}" aria-expanded="{{ $i === 0 ? 'true' : 'false' }}" aria-controls="faq-a-{{ $i }}">
+                    <span class="qn" aria-hidden="true">{{ sprintf('%02d', $i + 1) }}</span>
+                    <span class="qq">{{ $item['q'] }}</span>
+                    <span class="pm" aria-hidden="true"><svg class="icon"><use href="#i-chev"/></svg></span>
+                  </button>
+                  <div class="ans" id="faq-a-{{ $i }}" role="region" aria-labelledby="faq-q-{{ $i }}"><div><p>{{ $item['a'] }}</p></div></div>
+                </div>
+              @endforeach
             </div>
           @endforeach
         </div>
       @endforeach
     </div>
+    @if(count($faqMore))
+      <div class="faq2-toggle-wrap">
+        <button type="button" class="faq2-toggle" id="faqToggle" aria-expanded="false" aria-controls="faqMore"
+                data-more="Show all {{ count($faqItems) }} questions" data-less="Show fewer questions">
+          <span class="faq2-toggle-label">Show all {{ count($faqItems) }} questions</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg>
+        </button>
+      </div>
+    @endif
 
     {{-- Help strip under the questions (full width, instead of a side column) --}}
     <div class="faq2-help" data-reveal>

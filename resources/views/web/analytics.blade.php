@@ -196,9 +196,10 @@
 </div>
 <div class="row mt-2 mb-4">
     <div class="col-12 analytics-actions">
-        <button class="login-btn" onclick="onClickGetReport()">View Chart</button>
-        <button class="login-btn" id="downloadPdf" style="display: none">Download Chart</button>
-        <button class="login-btn" id="shareReportPdf" style="display: none">Share Chart</button>
+        {{-- View Chart is hidden while a chart is on screen; Download and Share show then (analytics-chart-actions.js). --}}
+        <button class="login-btn" id="viewChartBtn" onclick="onClickGetReport()"><i class="fa-solid fa-chart-column me-2" aria-hidden="true"></i>View Chart</button>
+        <button class="login-btn" id="downloadPdf" style="display: none"><i class="fa-solid fa-file-arrow-down me-2" aria-hidden="true"></i>Download Chart</button>
+        <button class="login-btn" id="shareReportPdf" style="display: none"><i class="fa-solid fa-share-nodes me-2" aria-hidden="true"></i><span class="btn-label">Share Chart</span></button>
     </div>
 </div>
 
@@ -221,8 +222,18 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
 <!-- Adds Area / Scatter / Bubble / Gauge on top of Chart.js. Must load after chart.js. -->
-<script src="{{ asset('web_assets/js/adwiseri-chart-types.js') }}?v=20261213a"></script>
+<script src="{{ asset('web_assets/js/adwiseri-chart-types.js') }}?v=20261216a"></script>
 <script src="{{ asset('web_assets/js/analytics-chart-overlap.js') }}?v=20261119a"></script>
+<script src="{{ asset('web_assets/js/analytics-chart-actions.js') }}?v=20261216a"></script>
+<script>
+    // "Download Chart": one handler at a time. Each chart used to add another click handler to the same
+    // button, so the first chart viewed in the visit decided the PDF's name (e.g. "Clients By Payment Mode"
+    // for "Applications By Application Type"). onclick replaces the previous chart's handler instead.
+    function adwiseriOnPdfDownload(handler) {
+        var button = document.getElementById('downloadPdf');
+        if (button) { button.onclick = handler; }
+    }
+</script>
 <script>
 /* Leave breathing room between the first/last category and the chart edges. */
 Chart.defaults.scales.category.offset = true;
@@ -1195,6 +1206,11 @@ function AnalyticsChart(ctx, config) {
         window.AdwiseriCharts.adaptConfig(config);
     }
     sanitizeAnalyticsChartConfig(config);
+    /* Sanitizing rebuilds the legend, which dropped the gap between a pie / doughnut / gauge and its
+       colour key: put it back (about a line of space). */
+    if (window.AdwiseriCharts && typeof window.AdwiseriCharts.applyRadialLegendGap === 'function') {
+        window.AdwiseriCharts.applyRadialLegendGap(config, config.adwiseriStyle || config.type);
+    }
 
     var RealChart = Object.getPrototypeOf(NativeAnalyticsChart);
     if (typeof RealChart === 'function' && RealChart !== NativeAnalyticsChart && RealChart !== Function.prototype) {
@@ -2809,7 +2825,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -2977,7 +2993,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -3143,7 +3159,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -3304,7 +3320,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -3463,7 +3479,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -3623,7 +3639,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -3783,7 +3799,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -3942,7 +3958,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -4101,7 +4117,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -4261,7 +4277,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -4434,7 +4450,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
         });
 
         // ✅ PDF Download Code stays same
-        document.getElementById('downloadPdf').addEventListener('click', function(event) {
+        adwiseriOnPdfDownload(function(event) {
             event.preventDefault();
             let downloadButton = this;
 
@@ -4596,7 +4612,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -4781,7 +4797,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -4984,7 +5000,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -5186,7 +5202,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -5364,7 +5380,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -5574,7 +5590,7 @@ window.clientVisaChartFilters = @json($clientVisaChartFilters ?? []);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -5781,7 +5797,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -5988,7 +6004,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -6192,7 +6208,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -6400,7 +6416,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -6608,7 +6624,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -6755,7 +6771,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault();
                 let downloadButton = this;
                 if (downloadButton.getAttribute('data-downloading') === 'true') return;
@@ -6923,7 +6939,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -7098,7 +7114,7 @@ numbers.push(currentElement.total_clients);
                 }
             });
 
-            document.getElementById('downloadPdf').addEventListener('click', function (event) {
+            adwiseriOnPdfDownload(function (event) {
                 event.preventDefault();
                 let downloadButton = this;
 
@@ -7295,7 +7311,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -7486,7 +7502,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -7683,7 +7699,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -7879,7 +7895,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -8067,7 +8083,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -8276,7 +8292,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -8482,7 +8498,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -8664,7 +8680,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -8839,7 +8855,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -9043,7 +9059,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -9238,7 +9254,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -9445,7 +9461,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -9653,7 +9669,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -9858,7 +9874,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -10064,7 +10080,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -10269,7 +10285,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -10476,7 +10492,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -10680,7 +10696,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -10885,7 +10901,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -11094,7 +11110,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -11299,7 +11315,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -11505,7 +11521,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -11711,7 +11727,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -11908,7 +11924,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -12114,7 +12130,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -12319,7 +12335,7 @@ numbers.push(currentElement.total_clients);
                         console.error("Error occurred: " + status + " - " + error);
                     }
                 });
-                document.getElementById('downloadPdf').addEventListener('click', function(event) {
+                adwiseriOnPdfDownload(function(event) {
                     event.preventDefault(); // Prevent any default action
                     let downloadButton = this;
 
@@ -12516,7 +12532,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -12734,7 +12750,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -12949,7 +12965,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -13164,7 +13180,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -13379,7 +13395,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -13595,7 +13611,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -13814,7 +13830,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                 let downloadButton = this;
 
@@ -14030,7 +14046,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                 let downloadButton = this;
 
@@ -14248,7 +14264,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                 let downloadButton = this;
 
@@ -14463,7 +14479,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                 let downloadButton = this;
 
@@ -14677,7 +14693,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                 let downloadButton = this;
 
@@ -14885,7 +14901,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -15088,7 +15104,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -15292,7 +15308,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -15495,7 +15511,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -15700,7 +15716,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -15905,7 +15921,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -16107,7 +16123,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -16313,7 +16329,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -16517,7 +16533,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -16720,7 +16736,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -16925,7 +16941,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -17130,7 +17146,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -17332,7 +17348,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -17539,7 +17555,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -17742,7 +17758,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -17921,7 +17937,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -18124,7 +18140,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -18326,7 +18342,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -18518,7 +18534,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -18722,7 +18738,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -18927,7 +18943,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -19099,7 +19115,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -19259,7 +19275,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -19417,7 +19433,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -19577,7 +19593,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -19737,7 +19753,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -19897,7 +19913,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -20079,7 +20095,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -20284,7 +20300,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -20490,7 +20506,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -20692,7 +20708,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -20873,7 +20889,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -21043,7 +21059,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -21201,7 +21217,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -21357,7 +21373,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -21513,7 +21529,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -21680,7 +21696,7 @@ numbers.push(currentElement.total_clients);
 
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -21847,7 +21863,7 @@ numbers.push(currentElement.total_clients);
 
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -22030,7 +22046,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -22234,7 +22250,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -22439,7 +22455,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 
@@ -22643,7 +22659,7 @@ numbers.push(currentElement.total_clients);
                     console.error("Error occurred: " + status + " - " + error);
                 }
             });
-            document.getElementById('downloadPdf').addEventListener('click', function(event) {
+            adwiseriOnPdfDownload(function(event) {
                 event.preventDefault(); // Prevent any default action
                  let downloadButton = this;
 

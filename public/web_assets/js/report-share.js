@@ -456,8 +456,9 @@
                 return;
             }
 
+            var shareLabel = shareBtn.querySelector('.btn-label') || shareBtn;
             shareBtn.disabled = true;
-            shareBtn.textContent = 'Preparing...';
+            shareLabel.textContent = 'Preparing...';
 
             buildAnalyticsChartPdf('myChart').then(function (result) {
                 sharePdfBlob(result.blob, result.fileName, 'analytics');
@@ -469,7 +470,7 @@
                     text: error.message || 'Unable to prepare the chart PDF.',
                 });
             }).finally(function () {
-                shareBtn.textContent = 'Share Chart';
+                shareLabel.textContent = 'Share Chart';
                 syncChartShareButton();
             });
         });

@@ -41,6 +41,12 @@ return [
         'layout_switch' => filter_var(env('PRICE_TIER_LAYOUT_SWITCH', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    // Resources > Demo Videos: a YouTube or Vimeo link, or a direct .mp4 / .webm link.
+    'demo_video' => [
+        'url' => env('DEMO_VIDEO_URL', ''),
+        'title' => env('DEMO_VIDEO_TITLE', 'adwiseri product demo'),
+    ],
+
     'calendly' => [
         'pat' => env('CALENDLY_PAT'),
         'base_url' => env('CALENDLY_BASE_URL', 'https://api.calendly.com'),

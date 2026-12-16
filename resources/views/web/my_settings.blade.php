@@ -1,7 +1,7 @@
 @extends('web.layout.main')
 
 @push('css')
-<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261215a">
+<link rel="stylesheet" href="{{ asset('web_assets/css/settings-module.css') }}?v=20261216b">
 @endpush
 
 <style>
@@ -1067,7 +1067,7 @@
                 <div class="tab-pane fade" id="service" role="tabpanel" aria-labelledby="service-tab">
                     {{-- Two columns (like Appointments): Add New Service on the left, All Services on the right. --}}
                     <div class="row service-split">
-                    <div class="col-xl-4 service-split-form">
+                    <div class="col-lg-5 col-xl-4 service-split-form">
                     <div class="service-entry">
                     <div class="row p-1 m-0">
                         <p class="m-0 p-1" id="serviceSectionTitle" style="font-size:18px;font-weight: 550;">Add New Service</p>
@@ -1121,7 +1121,7 @@
                     </form>
                     </div>
                     </div>
-                    <div class="col-xl-8 service-split-records">
+                    <div class="col-lg-7 col-xl-8 service-split-records">
                     <div class="row p-1 m-0">
                         <p class="m-0 p-1 service-table-title" style="font-size:18px;font-weight: 550;">All Services</p>
                     </div>
@@ -2092,6 +2092,9 @@
                                 </select>
                             </div>
                         </div>
+
+                        <!-- Report Type (Data / Summary / Charts) -->
+                        @include('partials.report_type_radios')
 
                         <!-- Send To Emails -->
                         <div class="row p-1 mb-3 align-items-center">

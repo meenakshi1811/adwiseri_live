@@ -45,8 +45,10 @@ use App\Models\User;
                         <thead>
                         <tr>
                             <th class="p-1 text-center">Referral ID</th>
-
+                            {{-- Subscribers and their users only see their own account's referrals, so "Referred By" is shown to admin only. --}}
+                            @if($user->user_type == 'admin')
                             <th class="p-1 text-center">Referred By (Sub_ID)</th>
+                            @endif
                             <th class="p-1 text-center">Referred To (Sub_ID)</th>
                             <th class="p-1 text-center">Sub-Category</th>
                             <th class="p-1 text-center">Plan Name</th>
@@ -61,8 +63,10 @@ use App\Models\User;
                         @foreach($referrals as $key => $ref)
                         <tr>
                             <td class="p-1 text-center">{{ $ref->id }}</td>
+                            @if($user->user_type == 'admin')
                             @php $referrer = User::where('referral', $ref->referral_code)->first(); @endphp
                             <td class="p-1 text-center">{{ $referrer ? $referrer->name . ' (' . $referrer->id . ')' : '-' }}</td>
+                            @endif
                             <td class="p-1 text-center">{{ $ref->user_name }} ({{$ref->userid}})</td>
                             <td class="p-1 text-center">{{ $ref->user ? $ref->user->sub_category : '' }}</td>
                             <td class="p-1 text-center">{{ $ref->user ? $ref->user->membership : '' }}</td>

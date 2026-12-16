@@ -764,16 +764,33 @@ class WebController extends Controller
         $email = strtolower(trim((string) $validated['email']));
         $service = app(\App\Services\EmailSubscriptionService::class);
 
+        $backToBox = route('/') . '#get-started';
         try {
             $result = $service->requestSubscription($email);
+        } catch (\App\Exceptions\SubscriptionEmailNotSent $exception) {
+            // Say why, in plain words: our mail service, or the address itself.
+            $ourSide = in_array($exception->reason, [\App\Support\MailErrorMessage::SERVICE, \App\Support\MailErrorMessage::UNREACHABLE, \App\Support\MailErrorMessage::UNKNOWN], true);
+            $message = $ourSide
+                ? 'We could not send the confirmation email to ' . $email . ' because our email service is not responding right now. Please try again in a few minutes.'
+                : 'We could not send the confirmation email to ' . $email . ': ' . $exception->reason . '. Please check the address and try again.';
+
+            return redirect()->to($backToBox)->withInput()->with('subscription_error', $message);
         } catch (\Throwable $exception) {
             report($exception);
 
-            return redirect()->route('/')->with('subscription_error', 'Could not complete subscription. Please try again later.');
+            return redirect()->to($backToBox)->withInput()->with('subscription_error', 'Sorry, we could not save your subscription because of a problem on our side. Please try again in a few minutes, or email us at '
+                . \App\Support\BrandedMail::supportEmail() . ' and we will add you.');
         }
 
         if ($result === \App\Services\EmailSubscriptionService::RESULT_ALREADY_SUBSCRIBED) {
-            return redirect()->route('/')->with('subscribed', 'This email is already subscribed.');
+            return redirect()->to($backToBox)->with('subscribed', 'You are already subscribed with ' . $email . '. Thank you!');
+        }
+        if ($result === \App\Services\EmailSubscriptionService::RESULT_SUBSCRIBED_DIRECTLY) {
+            return redirect()->to($backToBox)->with('subscribed', 'Thank you! ' . $email . ' is now subscribed to our news, updates and offers.');
+        }
+        if ($result === \App\Services\EmailSubscriptionService::RESULT_CONFIRMATION_RECENTLY_SENT) {
+            return redirect()->to($backToBox)->with('subscribed', 'We have just sent a confirmation link to ' . $email
+                . '. Please click it to complete your subscription (check your spam folder if you cannot see it).');
         }
 
         return redirect()->route('/')->with('subscribed', 'Almost done! We have sent a confirmation link to ' . $email
@@ -1469,6 +1486,7 @@ class WebController extends Controller
         }
         $this->set_timezone();
 
+        $adviserDashboard = app(\App\Services\AdviserDashboardService::class);
         if ($user->user_type == "Subscriber") {
             $subscriber = $user;
         } elseif ($accessRightsService->userHasDashboardAccess($user)) {
@@ -1476,6 +1494,20 @@ class WebController extends Controller
             if (!$subscriber) {
                 return redirect()->route('userprofile');
             }
+        } elseif ($adviserDashboard->appliesTo($user) && ($subscriber = User::find($user->added_by))) {
+            // Counsellor / Advisor without the main Dashboard: their own clients, applications, tasks
+            // and activities only (AdviserDashboardService).
+            $adviserData = $adviserDashboard->build($user, $subscriber);
+            $headerCards = $adviserData['headerCards'];
+            $charts = $adviserData['charts'];
+            $tasks = $adviserData['tasks'];
+            $activities = $adviserData['activities'];
+            $dashboardChartCount = 4;
+            $dashboardChartLayout = 'grid_4';
+            $isAdviserDashboard = true;
+            $page = "dashboard";
+
+            return view('web.dashboard', compact('user', 'page', 'activities', 'headerCards', 'charts', 'dashboardChartCount', 'dashboardChartLayout', 'tasks', 'isAdviserDashboard'));
         } else {
             return redirect()->route('userprofile');
         }
@@ -10936,6 +10968,7 @@ class WebController extends Controller
                 'modules.*' => 'in:'.implode(',', $allowedModules),
                 'frequency' => $frequencyRule,
                 'delivery_mode' => 'required|in:attachment,link',
+                'report_type' => 'nullable|in:' . implode(',', \App\Services\ScheduledReportService::REPORT_TYPES),
                 'emails' => ['required', 'string', 'max:1000']
             ]);
 
@@ -10994,15 +11027,18 @@ class WebController extends Controller
                 $modules = \App\Services\AffiliateReportSettingService::DEFAULT_MODULES;
             }
 
-            $setting = ReportSetting::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'modules' => $modules,
-                    'frequency' => $request->frequency,
-                    'delivery_mode' => $request->delivery_mode,
-                    'emails' => $normalizedEmails
-                ]
-            );
+            $settingValues = [
+                'modules' => $modules,
+                'frequency' => $request->frequency,
+                'delivery_mode' => $request->delivery_mode,
+                'emails' => $normalizedEmails
+            ];
+            // Report Type (Data / Summary / Charts): kept as it is when the form doesn't send it (affiliate settings).
+            if ($request->filled('report_type') && \Illuminate\Support\Facades\Schema::hasColumn('report_settings', 'report_type')) {
+                $settingValues['report_type'] = $request->report_type;
+            }
+
+            $setting = ReportSetting::updateOrCreate(['user_id' => $user->id], $settingValues);
 
             $affiliateSchedule = [
                 'weekly' => 'every Monday at 8:00 AM',

@@ -16,6 +16,7 @@ class ReportSetting extends Model
         'modules',
         'frequency',
         'delivery_mode',
+        'report_type',
         'emails',
         'last_sent_at',
         'last_sent_status',

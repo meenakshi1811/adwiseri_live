@@ -260,6 +260,22 @@
   }
 
   /* ---------- FAQ accordion (one open at a time) ---------- */
+  /* Homepage FAQ: "Show all N questions" opens the rest of the questions (and closes them again) */
+  var faqToggle = $('#faqToggle'), faqMore = $('#faqMore');
+  if (faqToggle && faqMore) {
+    faqToggle.addEventListener('click', function () {
+      var show = faqMore.hidden;
+      faqMore.hidden = !show;
+      faqToggle.setAttribute('aria-expanded', show ? 'true' : 'false');
+      $('.faq2-toggle-label', faqToggle).textContent = show ? faqToggle.dataset.less : faqToggle.dataset.more;
+      if (!show) {
+        // Closing: any open question in the hidden part closes, and the page returns to the button.
+        $$('.qa.open', faqMore).forEach(function (q) { q.classList.toggle('open', false); $('button', q).setAttribute('aria-expanded', 'false'); });
+        faqToggle.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    });
+  }
+
   var faqItems = $$('#faqList .qa');
   faqItems.forEach(function (qa) {
     $('button', qa).addEventListener('click', function () {

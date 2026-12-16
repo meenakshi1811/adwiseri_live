@@ -25,6 +25,27 @@ use Illuminate\Support\Facades\URL;
 
 class ScheduledReportService
 {
+    /** Settings > Reports > Report Type: records, grouped counts only, or grouped counts as charts. */
+    public const REPORT_TYPES = ['data', 'summary', 'charts'];
+
+    public const REPORT_TYPE_LABELS = [
+        'data' => 'Report (Data)',
+        'summary' => 'Report (Summary)',
+        'charts' => 'Report (Charts)',
+    ];
+
+    /** The saved Report Type; affiliates and settings saved before the option existed get Data. */
+    public function reportTypeFor(ReportSetting $setting, ?User $user = null): string
+    {
+        if ($user && $this->affiliateReportSettingService->isAffiliateUser($user)) {
+            return 'data';
+        }
+
+        $type = strtolower(trim((string) ($setting->report_type ?? '')));
+
+        return in_array($type, self::REPORT_TYPES, true) ? $type : 'data';
+    }
+
     public function __construct(
         private AffiliateReportSettingService $affiliateReportSettingService
     ) {
@@ -50,9 +71,11 @@ class ScheduledReportService
         }
 
         [$startDate, $endDate] = $this->resolveDateRange($setting->frequency, $setting);
+        $reportType = $this->reportTypeFor($setting, $user);
         $normalizedModules = (array) $setting->modules;
         sort($normalizedModules);
-        $modulesHash = md5(json_encode($normalizedModules));
+        // Data keeps the hash it always had; Summary / Charts count as a different report for the same period.
+        $modulesHash = md5(json_encode($normalizedModules) . ($reportType === 'data' ? '' : '|' . $reportType));
 
         if (!$skipPersistence) {
             $existingSuccess = ReportDispatchLog::where('report_setting_id', $setting->id)
@@ -69,10 +92,14 @@ class ScheduledReportService
         }
 
         $subscriberId = $this->resolveReportOwnerId($user);
-        $reportData = $this->buildReportData($setting->modules, $subscriberId, $startDate, $endDate, $user);
+        $reportData = $reportType === 'data'
+            ? $this->buildReportData($setting->modules, $subscriberId, $startDate, $endDate, $user)
+            : $this->buildSummaryData((array) $setting->modules, $subscriberId, $startDate, $endDate, $user);
 
         $storageFileName = 'scheduled_report_' . $setting->user_id . '_' . now()->format('Ymd_His') . '.pdf';
-        $attachmentFileName = 'Adwiseri Scheduled Report ' . ucfirst($setting->frequency) . ' ' . $startDate->format('d M Y');
+        $attachmentFileName = 'Adwiseri Scheduled Report'
+            . ($reportType === 'data' ? '' : ' (' . ucfirst($reportType) . ')')
+            . ' ' . ucfirst($setting->frequency) . ' ' . $startDate->format('d M Y');
 
         if ($setting->frequency !== 'daily') {
             $attachmentFileName .= ' To ' . $endDate->format('d M Y');
@@ -88,6 +115,8 @@ class ScheduledReportService
         $filePath = $reportDir . '/' . $storageFileName;
         $pdf = PDF::loadView('reports.scheduled_report_pdf', [
             'reportData' => $reportData,
+            'reportType' => $reportType,
+            'reportTypeLabel' => self::REPORT_TYPE_LABELS[$reportType],
             'startDate' => $startDate,
             'endDate' => $endDate,
             'frequency' => $setting->frequency,
@@ -114,10 +143,11 @@ class ScheduledReportService
         try {
             $dateFormat = 'd M Y';
 
+            $subjectPrefix = $reportType === 'data' ? 'Reports' : 'Reports (' . ucfirst($reportType) . ')';
             if ($setting->frequency === 'daily') {
-                $subject = 'Reports - ' . $startDate->format($dateFormat);
+                $subject = $subjectPrefix . ' - ' . $startDate->format($dateFormat);
             } else {
-                $subject = 'Reports - ' . $startDate->format($dateFormat) . ' - ' . $endDate->format($dateFormat);
+                $subject = $subjectPrefix . ' - ' . $startDate->format($dateFormat) . ' - ' . $endDate->format($dateFormat);
             }
             $sentRecipients = [];
             $failedRecipients = [];
@@ -134,6 +164,8 @@ class ScheduledReportService
                     'download_link' => $downloadLink,
                     'file_name' => $attachmentFileName,
                     'modules' => (array) $setting->modules,
+                    'report_type' => $reportType,
+                    'report_type_label' => self::REPORT_TYPE_LABELS[$reportType],
                 ];
 
                 try {
@@ -767,6 +799,141 @@ class ScheduledReportService
         }
 
         return $data;
+    }
+
+    /**
+     * Report (Summary) / Report (Charts): per module, the number of records added in the period and
+     * those records counted by group (status, country, type, ...). Same modules and scope as
+     * buildReportData(); each section is
+     *   ['title', 'total', 'amount' (optional), 'groups' => [['label', 'items' => [['name', 'count', 'amount'?]]]]].
+     */
+    private function buildSummaryData(array $modules, $subscriberId, $startDate, $endDate, $user): array
+    {
+        $isAdmin = strtolower((string) $user->user_type) === 'admin';
+        $userIds = User::where('added_by', $subscriberId)->pluck('id')->toArray();
+        $userIds[] = $subscriberId;
+        $period = [$startDate, $endDate];
+        $sections = [];
+
+        $section = function (string $title, $query, array $groups, ?string $sumColumn = null) use (&$sections) {
+            $table = $query->getModel()->getTable();
+            $sumColumn = $sumColumn ? $this->resolveExistingColumn($table, [$sumColumn]) : null;
+            $entry = ['title' => $title, 'total' => (clone $query)->count(), 'groups' => []];
+            if ($sumColumn) {
+                $entry['amount'] = (float) (clone $query)->sum($sumColumn);
+            }
+            foreach ($groups as $label => $candidates) {
+                $column = $this->resolveExistingColumn($table, (array) $candidates);
+                if ($column === null || $entry['total'] === 0) {
+                    continue;
+                }
+                $entry['groups'][] = ['label' => $label, 'items' => $this->groupCounts($query, $column, $sumColumn)];
+            }
+            $sections[] = $entry;
+        };
+
+        if (in_array('clients', $modules)) {
+            $section('Clients', Clients::where('subscriber_id', $subscriberId)->whereBetween('created_at', $period), [
+                'By Country' => ['country', 'counntry'],
+                'By Nationality' => ['nationality'],
+            ]);
+        }
+
+        if (in_array('users', $modules)) {
+            $section('Users', User::where('added_by', $subscriberId)->where('user_type', 'User')->whereBetween('created_at', $period), [
+                'By Designation' => ['designation'],
+                'By Status' => ['status'],
+            ]);
+        }
+
+        if (in_array('applications', $modules)) {
+            $section('Applications', Applications::where('subscriber_id', $subscriberId)->whereBetween('created_at', $period), [
+                'By Status' => ['application_status'],
+                'By Application Type' => ['application_name'],
+                'By Visa Country' => ['application_country', 'visa_country'],
+            ]);
+        }
+
+        if (in_array('invoices', $modules)) {
+            $section('Invoices', Internal_Invoices::where('subscriber_id', $subscriberId)->whereBetween('created_at', $period), [
+                'By Status' => ['status'],
+                'By Type' => ['type'],
+            ], 'total');
+        }
+
+        if (in_array('payments', $modules)) {
+            $section('Payments', PaymentARs::where('subscriber_id', $subscriberId)->whereBetween('created_at', $period), [
+                'By Payment Mode' => ['payment_mode'],
+                'By Type' => ['type'],
+            ], 'paid_amount');
+        }
+
+        if (in_array('associates', $modules) && Schema::hasTable('associates')) {
+            $section('Associates', Associate::where('added_by', $subscriberId)->whereBetween('created_at', $period), [
+                'By Country' => ['country'],
+            ]);
+        }
+
+        if (in_array('referrals', $modules)) {
+            $referralUserColumn = $this->resolveExistingColumn('referrals', ['userid', 'user_id']) ?? 'userid';
+            $section('Referrals', Referrals::whereIn($referralUserColumn, $userIds)->whereBetween('created_at', $period), [
+                'By Type' => ['type'],
+            ], $this->resolveExistingColumn('referrals', ['commission_earnt', 'amount_added', 'total_amount']));
+        }
+
+        if (in_array('wallets', $modules)) {
+            $walletSubscriberColumn = $this->resolveExistingColumn('used_referrals', ['subscriber_id', 'user_id']) ?? 'subscriber_id';
+            $section('Wallets', Used_referrals::where($walletSubscriberColumn, $subscriberId)->whereBetween('created_at', $period), [
+                'By Referral Code' => ['referral_code'],
+            ], $this->resolveExistingColumn('used_referrals', ['commission_earnt', 'amount_added', 'total_amount']));
+        }
+
+        if ($isAdmin && in_array('subscribers', $modules)) {
+            $section('Subscribers', User::where('user_type', 'Subscriber')->whereBetween('created_at', $period), [
+                'By Plan' => ['membership'],
+                'By Country' => ['country'],
+                'By Status' => ['status'],
+            ]);
+        }
+
+        if ($isAdmin && in_array('affiliates', $modules)) {
+            $section('Affiliates', Affiliates::whereBetween('created_at', $period), [
+                'By Country' => ['country'],
+                'By Status' => ['status'],
+            ]);
+        }
+
+        return $sections;
+    }
+
+    /** Records counted by one column (largest first, the top 15), with an amount total when given. */
+    private function groupCounts($query, string $column, ?string $sumColumn = null): array
+    {
+        $select = [DB::raw($column . ' as group_name'), DB::raw('COUNT(*) as group_count')];
+        if ($sumColumn) {
+            $select[] = DB::raw('SUM(' . $sumColumn . ') as group_amount');
+        }
+
+        return (clone $query)
+            ->reorder()
+            ->select($select)
+            ->groupBy($column)
+            ->orderByDesc('group_count')
+            ->limit(15)
+            ->get()
+            ->map(function ($row) use ($sumColumn) {
+                $name = trim((string) $row->group_name);
+                $item = [
+                    'name' => $name === '' ? 'Not set' : ucwords(str_replace('_', ' ', $name)),
+                    'count' => (int) $row->group_count,
+                ];
+                if ($sumColumn) {
+                    $item['amount'] = (float) $row->group_amount;
+                }
+
+                return $item;
+            })
+            ->all();
     }
 
     private function buildAffiliateReportData(array $modules, User $affiliateUser, $startDate, $endDate): array

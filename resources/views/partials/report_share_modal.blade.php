@@ -52,5 +52,5 @@
     };
 </script>
 @push('scripts')
-<script src="{{ asset('web_assets/js/report-share.js') }}?v=20260909a"></script>
+<script src="{{ asset('web_assets/js/report-share.js') }}?v=20261216a"></script>
 @endpush

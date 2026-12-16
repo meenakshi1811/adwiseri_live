@@ -65,7 +65,10 @@
                             <th class="p-1 text-center wallet-col-sr">Sr.No.</th>
 
                             <th class="p-1 text-center wallet-col-id"> Wallet_<wbr>TransID</th>
+                            {{-- Subscribers and their users only see their own account's wallet, so the Subscriber column is shown to admin only. --}}
+                            @if($user->user_type == 'admin')
                             <th class="p-1 text-center wallet-col-subscriber"> Subscriber (SUB_ID)</th>
+                            @endif
                             <th class="p-1 text-center wallet-col-amount">Transaction Amount (Cr/Dr) </th>
                             <th class="p-1 text-center"> Description</th>
                             {{-- <th class="p-1 text-start">Transaction Amount (USD) </th> --}}
@@ -84,7 +87,9 @@
                             @else
                             <td class="p-1 text-center">{{ $ref->getRefferedByUser ? $ref->getRefferedByUser->name .' ('.$ref->getRefferedByUser->id.')' :''  }}</td>
                             @endif --}}
+                            @if($user->user_type == 'admin')
                             <td class="p-1 text-center">{{ $ref->user_name }}&nbsp;({{ $ref->userid }})</td>
+                            @endif
                             <td class="p-1 text-center text-nowrap">
                                 @php
                                 $wallet_balance = round($ref->wallet_balance,2) ?? 0;

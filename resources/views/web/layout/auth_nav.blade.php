@@ -120,7 +120,8 @@ $hasAnalyticsAccess = $offerBenefitService->hasAnalyticsAccess($user);
         <div class="col-lg-2 column-dashbox">
             <div class="dash-box">
                 @if(isset($user))
-                  @if($user->user_type == "Subscriber" || $user->user_type == "admin" || ($dashboard_roles && ($dashboard_roles->read_only == 1 || $dashboard_roles->read_write_only == 1)))
+                  {{-- Counsellors / Advisors without the main Dashboard get their own (AdviserDashboardService). --}}
+                  @if($user->user_type == "Subscriber" || $user->user_type == "admin" || ($dashboard_roles && ($dashboard_roles->read_only == 1 || $dashboard_roles->read_write_only == 1)) || app(\App\Services\AdviserDashboardService::class)->appliesTo($user))
                   <a href="{{ route('dashboard') }}" @if($page == "dashboard") style="font-weight:700;background-color:#695EEE;color:white" @endif class="sidebar-menu-item">
                       <span class="sidebar-menu-icon">
                           @include('partials.module_icon', ['module' => 'dashboard'])

@@ -544,6 +544,69 @@ class DashboardPreferenceService
         return $charts;
     }
 
+    /**
+     * Adviser dashboard: while set, charts count only these clients and applications (row ids).
+     *
+     * @var array{client_ids: list<int>, application_ids: list<int>}|null
+     */
+    private ?array $staffScope = null;
+
+    /**
+     * Charts for fixed slots, counting only one staff member's clients and applications.
+     *
+     * @param  list<array{module:string,filter:string,duration:string,chart_type:string}>  $slots
+     * @param  array{client_ids: list<int>, application_ids: list<int>}  $scope
+     */
+    public function buildScopedCharts(User $subscriber, array $slots, array $scope): array
+    {
+        $this->staffScope = $scope;
+        try {
+            $charts = [];
+            foreach (array_values($slots) as $index => $slot) {
+                $data = $this->buildChartData($subscriber, $slot);
+                // One person's work is small: leave out the empty points (e.g. statuses with no applications).
+                $keep = array_keys(array_filter($data['values'], fn ($v) => (float) $v != 0.0));
+                $data = [
+                    'labels' => array_values(array_intersect_key($data['labels'], array_flip($keep))),
+                    'values' => array_values(array_intersect_key($data['values'], array_flip($keep))),
+                ];
+                $charts[] = [
+                    'id' => 'dashChart' . ($index + 1),
+                    'title' => $this->chartTitle($slot),
+                    'type' => $slot['chart_type'],
+                    'labels' => $data['labels'],
+                    'values' => $data['values'],
+                    'empty' => $data['labels'] === [],
+                ];
+            }
+
+            return $charts;
+        } finally {
+            $this->staffScope = null;
+        }
+    }
+
+    /** Limits a chart query to the staff scope, when one is set. */
+    private function applyStaffScope($query, string $module, string $table): void
+    {
+        if ($this->staffScope === null) {
+            return;
+        }
+
+        $clientIds = $this->staffScope['client_ids'] ?: [0];
+        $applicationIds = $this->staffScope['application_ids'] ?: [0];
+
+        if ($module === 'clients') {
+            $query->whereIn($table . '.id', $clientIds);
+        } elseif ($module === 'applications') {
+            $query->whereIn($table . '.id', $applicationIds);
+        } elseif (Schema::hasColumn($table, 'client_id')) {
+            $query->whereIn($table . '.client_id', $clientIds);
+        } else {
+            $query->whereRaw('1 = 0');
+        }
+    }
+
     public function chartTitle(array $slot): string
     {
         $module = self::CHART_MODULES[$slot['module']]['label'] ?? $slot['module'];
@@ -718,6 +781,7 @@ class DashboardPreferenceService
         }
 
         $table = $query->getModel()->getTable();
+        $this->applyStaffScope($query, $module, $table);
         $this->applyDuration($query, $table, $slot['duration']);
 
         if ($filter === 'by_year') {
@@ -1056,6 +1120,9 @@ class DashboardPreferenceService
             ->whereRaw('LOWER(payment_ar.type) = ?', ['ar'])
             ->whereNotNull('payment_ar.client_id')
             ->join('clients', 'clients.id', '=', 'payment_ar.client_id');
+        if ($this->staffScope !== null) {
+            $query->whereIn('payment_ar.client_id', $this->staffScope['client_ids'] ?: [0]);
+        }
 
         $this->applyPaymentArDuration($query, $duration);
 

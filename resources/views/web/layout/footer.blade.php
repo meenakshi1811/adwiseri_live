@@ -286,7 +286,7 @@ crossorigin="anonymous"></script>
 
 @include('partials.intl_phone_scripts')
 <script src="{{ asset('web_assets/js/auto-open-action.js') }}?v=20261027a"></script>
-<script src="{{ asset('web_assets/js/adwiseri-site.js') }}?v=20261214b"></script>
+<script src="{{ asset('web_assets/js/adwiseri-site.js') }}?v=20261216a"></script>
 
 
 <!--Start of Tawk.to Script-->

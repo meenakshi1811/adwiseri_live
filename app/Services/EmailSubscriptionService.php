@@ -24,6 +24,8 @@ class EmailSubscriptionService
     public const RESULT_ALREADY_SUBSCRIBED = 'already_subscribed';
     public const RESULT_CONFIRMATION_SENT = 'confirmation_sent';
     public const RESULT_CONFIRMATION_RECENTLY_SENT = 'confirmation_recently_sent';
+    /** The server's database is not updated for double opt-in yet: the email went straight onto the list. */
+    public const RESULT_SUBSCRIBED_DIRECTLY = 'subscribed_directly';
 
     public const CONFIRM_OK = 'confirmed';
     public const CONFIRM_ALREADY = 'already_confirmed';
@@ -41,8 +43,15 @@ class EmailSubscriptionService
      */
     public function requestSubscription(string $email): string
     {
-        $this->assertSchema();
         $email = $this->normalizeEmail($email);
+
+        // Without the double opt-in columns (migrations not run on this server) nobody could subscribe:
+        // add the email to the list directly instead, so no sign-up is lost.
+        if (!$this->hasDoubleOptIn()) {
+            report(new \RuntimeException('email_subscriptions is missing the double opt-in columns; run php artisan migrate. Newsletter sign-ups are added without confirmation until then.'));
+
+            return $this->subscribeDirectly($email);
+        }
 
         $subscription = $this->findByEmail($email);
         if ($subscription && $subscription->isSubscribed()) {
@@ -62,10 +71,19 @@ class EmailSubscriptionService
         $subscription->confirmation_sent_at = now();
         $subscription->save();
 
-        Mail::to($email)->send(new SubscriptionConfirmMail(
-            route('email_subscription_confirm', ['token' => $token]),
-            self::LINK_VALID_DAYS
-        ));
+        try {
+            Mail::to($email)->send(new SubscriptionConfirmMail(
+                route('email_subscription_confirm', ['token' => $token]),
+                self::LINK_VALID_DAYS
+            ));
+        } catch (\Throwable $exception) {
+            report($exception);
+            // Let them try again straight away (no resend wait for a link that never went out).
+            $subscription->confirmation_sent_at = null;
+            $subscription->save();
+
+            throw new \App\Exceptions\SubscriptionEmailNotSent(\App\Support\MailErrorMessage::reason($exception), $exception);
+        }
 
         return self::RESULT_CONFIRMATION_SENT;
     }
@@ -115,6 +133,38 @@ class EmailSubscriptionService
         return EmailSubscriptions::query()
             ->whereRaw('LOWER(TRIM(email)) = ?', [$email])
             ->first();
+    }
+
+    private function hasDoubleOptIn(): bool
+    {
+        return Schema::hasTable('email_subscriptions') && Schema::hasColumn('email_subscriptions', 'confirmation_token');
+    }
+
+    private function subscribeDirectly(string $email): string
+    {
+        $subscription = $this->findByEmail($email);
+        $hasStatus = Schema::hasColumn('email_subscriptions', 'status');
+        if ($subscription && (!$hasStatus || $subscription->status === EmailSubscriptions::STATUS_SUBSCRIBED || $subscription->status === null || $subscription->status === '')) {
+            return self::RESULT_ALREADY_SUBSCRIBED;
+        }
+
+        $subscription = $subscription ?: new EmailSubscriptions();
+        $subscription->email = $email;
+        if ($hasStatus) {
+            $subscription->status = EmailSubscriptions::STATUS_SUBSCRIBED;
+        }
+        if (Schema::hasColumn('email_subscriptions', 'unsubscribed_at')) {
+            $subscription->unsubscribed_at = null;
+        }
+        $subscription->save();
+
+        try {
+            Mail::to($email)->send(new SubscriptionMail($email));
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+
+        return self::RESULT_SUBSCRIBED_DIRECTLY;
     }
 
     private function assertSchema(): void

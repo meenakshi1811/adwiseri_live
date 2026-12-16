@@ -218,16 +218,17 @@
 }
 
 /* Services: two columns like Appointments. Add New Service on the left (each caption above its field,
-   as the column is narrow), All Services on the right; stacked below 1200px. */
+   as the column is narrow), All Services on the right, from 992px wide (laptops, also at 125% display
+   scaling); stacked only on tablets and phones. */
 .settings-module .service-split { row-gap: 12px; }
 .settings-module #settingsTabContent #add-service .row > .col-6 { flex: 0 0 100% !important; max-width: 100% !important; }
 .settings-module #settingsTabContent #add-service .row > .col-6:has(> label):not(:has(input, select, textarea, button)) { align-items: flex-start !important; text-align: left !important; padding-right: 12px !important; padding-bottom: 2px; }
 .settings-module #settingsTabContent #add-service .row > .col-6:empty { display: none; }
 .settings-module #settingsTabContent #add-service .row.mb-3 { margin-bottom: 0.15rem !important; }
-@media (min-width: 1200px) {
+@media (min-width: 992px) {
   .settings-module .service-split-form { border-right: 1px solid var(--ds-border, #E2E5EE); }
 }
-@media (max-width: 1199.98px) {
+@media (max-width: 991.98px) {
   .settings-module #service .service-entry { max-width: 560px; margin: 0 auto; }
   .settings-module #service .service-table-title { margin-top: 10px !important; }
 }
