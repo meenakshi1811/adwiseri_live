@@ -436,7 +436,7 @@
                         <tr>
                             <th class="text-center">Sr No.</th>
                             <th class="text-center">Client (ID)</th>
-                            <th class="text-center">Client Name (Sub_ID)</th>
+                            <th class="text-center" data-id-hover="Sub ID">Client</th>
                             <th class="text-center">Email</th>
                             <th class="text-center">Phone</th>
                             <th class="text-center">Country</th>

@@ -37,9 +37,9 @@
                 <thead>
                 <tr>
                     <th class="p-1 text-center">Sr.No.</th>
-                    <th class="p-1 text-center">Affiliate Name(id)</th>
+                    <th class="p-1 text-center" data-id-hover>Affiliate</th>
                     <th class="p-1 text-center">Referral Code</th>
-                    <th class="p-1 text-center">Subscriber Name(id)</th>
+                    <th class="p-1 text-center" data-id-hover>Subscriber</th>
                     <th class="p-1 text-center">Plan</th>
                     <th class="p-1 text-center"> DOS</th>
                     <th class="p-1 text-center">Amount Paid(USD)</th>

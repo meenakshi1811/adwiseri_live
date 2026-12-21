@@ -233,7 +233,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
     <!-- Adds Area / Scatter / Bubble / Gauge on top of Chart.js. Must load after chart.js. -->
-    <script src="{{ asset('web_assets/js/adwiseri-chart-types.js') }}?v=20261216a"></script>
+    <script src="{{ asset('web_assets/js/adwiseri-chart-types.js') }}?v=20261221a"></script>
     <script src="{{ asset('web_assets/js/analytics-chart-overlap.js') }}?v=20261119a"></script>
 <script>
     // "Download Chart": one handler at a time. Each chart used to add another click handler to the same

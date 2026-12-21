@@ -46,16 +46,25 @@ class TeamMeetingController extends Controller
     public function store(Request $request)
     {
         $user = Auth::user();
+
+        // The site-wide date picker (web/layout/footer) turns the date field into a dd-mm-yyyy text
+        // box; the database column needs yyyy-mm-dd.
+        $rawDate = trim((string) $request->input('meeting_date'));
+        if (preg_match('/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/', $rawDate, $m)) {
+            $request->merge(['meeting_date' => sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1])]);
+        }
+
         $data = $request->validate([
             'title' => 'required|string|max:150',
             'agenda' => 'nullable|string|max:2000',
-            'meeting_date' => 'required|date|after_or_equal:today',
+            'meeting_date' => 'required|date_format:Y-m-d|after_or_equal:today',
             'meeting_time' => 'required|date_format:H:i',
             'duration_minutes' => 'required|integer|in:15,30,45,60,90,120',
             'members' => 'required|array|min:1',
             'members.*' => 'integer',
         ], [
             'members.required' => 'Please select at least one member.',
+            'meeting_date.date_format' => 'Please choose a valid meeting date.',
         ]);
 
         $start = Carbon::parse($data['meeting_date'] . ' ' . $data['meeting_time']);

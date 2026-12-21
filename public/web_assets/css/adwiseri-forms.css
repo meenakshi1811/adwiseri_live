@@ -242,3 +242,48 @@ label .text-danger,
     .adw-filter-field > label { min-width: 7.5em; }
     .adw-filter-field > :is(select, input, .form-select, .form-control) { flex: 1 1 auto; width: auto !important; }
 }
+
+/* =====================================================================
+   Multi-choice drop-downs (Select2 with "multiple": Send Message recipients and any later one)
+   Every option shows a checkbox, ticked when chosen: click an option to tick it, click again to
+   untick it, and the list stays open so several can be picked in a row (closeOnSelect: false).
+   The dropdown is placed at the end of <body>, so these rules are not scoped to a form.
+   ===================================================================== */
+.select2-results__options[aria-multiselectable="true"] .select2-results__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+}
+.select2-results__options[aria-multiselectable="true"] .select2-results__option::before {
+    content: "";
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #9AA4B8;
+    border-radius: 4px;
+    background: #fff center / 11px 11px no-repeat;
+    box-sizing: border-box;
+}
+.select2-results__options[aria-multiselectable="true"] .select2-results__option--selected::before,
+.select2-results__options[aria-multiselectable="true"] .select2-results__option[aria-selected="true"]::before {
+    border-color: var(--adwiseri-primary, #695EEE);
+    background-color: var(--adwiseri-primary, #695EEE);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.3l2.6 2.6L10 3.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* A chosen option keeps a light background; the tick shows that it is chosen. */
+.select2-results__options[aria-multiselectable="true"] .select2-results__option--selected,
+.select2-results__options[aria-multiselectable="true"] .select2-results__option[aria-selected="true"] {
+    background-color: #F3F1FF;
+    color: inherit;
+}
+.select2-results__options[aria-multiselectable="true"] .select2-results__option--highlighted,
+.select2-results__options[aria-multiselectable="true"] .select2-results__option--highlighted[aria-selected] {
+    background-color: #E7E3FF !important;
+    color: #1E293B !important;
+}
+.select2-results__options[aria-multiselectable="true"] .select2-results__option--disabled::before,
+.select2-results__options[aria-multiselectable="true"] .select2-results__option[aria-disabled="true"]::before {
+    border-color: #D5DAE5;
+    background-color: #F1F3F8;
+}

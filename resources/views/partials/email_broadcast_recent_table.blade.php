@@ -3,7 +3,7 @@
     <table class="table table-sm table-hover mb-0 eb-recent-table">
         <thead>
             <tr>
-                <th>Broadcast Name</th>
+                <th>Broadcast</th>
                 <th>Sent To</th>
                 <th class="text-center">Recipients</th>
                 <th class="text-center">Emails Sent</th>

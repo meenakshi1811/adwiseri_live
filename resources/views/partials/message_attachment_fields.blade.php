@@ -11,7 +11,7 @@
             multiple />
         <div class="form-text">
             Optional — up to {{ \App\Support\InternalMessageAttachments::MAX_FILES }} files, 25 MB combined
-            (jpg, png, pdf, doc, docx, xls, xlsx, txt).
+            (jpg, jpeg, png, pdf, doc, docx, xls, xlsx, txt).
         </div>
         <div class="message-attachments-summary text-muted small mt-1" aria-live="polite"></div>
         @error('attachments')

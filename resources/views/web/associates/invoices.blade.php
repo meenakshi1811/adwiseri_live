@@ -36,7 +36,7 @@
                         <th class="text-center">Sr No.</th>
                         <th class="text-center">Invoice ID</th>
                         <th class="text-center">Associate</th>
-                        <th class="text-center">Client Name (ID)</th>
+                        <th class="text-center" data-id-hover>Client</th>
                         <th class="text-center">Application</th>
                         <th class="text-center">Services</th>
                         <th class="text-center">Fees</th>

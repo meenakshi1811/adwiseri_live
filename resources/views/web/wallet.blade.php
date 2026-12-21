@@ -64,16 +64,16 @@
                         <tr>
                             <th class="p-1 text-center wallet-col-sr">Sr.No.</th>
 
-                            <th class="p-1 text-center wallet-col-id"> Wallet_<wbr>TransID</th>
+                            <th class="p-1 text-center wallet-col-id">Wallet Trans ID</th>
                             {{-- Subscribers and their users only see their own account's wallet, so the Subscriber column is shown to admin only. --}}
                             @if($user->user_type == 'admin')
-                            <th class="p-1 text-center wallet-col-subscriber"> Subscriber (SUB_ID)</th>
+                            <th class="p-1 text-center wallet-col-subscriber" data-id-hover="Sub ID"> Subscriber</th>
                             @endif
-                            <th class="p-1 text-center wallet-col-amount">Transaction Amount (Cr/Dr) </th>
-                            <th class="p-1 text-center"> Description</th>
-                            {{-- <th class="p-1 text-start">Transaction Amount (USD) </th> --}}
-                            <th class="p-1 text-center wallet-col-balance"> Previous Balance (USD) </th>
-                            <th class="p-1 text-center wallet-col-balance"> New Balance (USD)</th>
+                            <th class="p-1 text-center wallet-col-desc">Description</th>
+                            {{-- Amount sits between the two balances: Previous + Amount = New. --}}
+                            <th class="p-1 text-center wallet-col-balance">Previous Balance (USD)</th>
+                            <th class="p-1 text-center wallet-col-amount">Amount (Cr / Dr)</th>
+                            <th class="p-1 text-center wallet-col-balance">New Balance (USD)</th>
                             <th class="p-1 text-center wallet-col-date">Transaction Date</th>
                         </tr>
                         </thead>
@@ -90,6 +90,15 @@
                             @if($user->user_type == 'admin')
                             <td class="p-1 text-center">{{ $ref->user_name }}&nbsp;({{ $ref->userid }})</td>
                             @endif
+
+                            <td class="p-1 text-center wallet-col-desc">
+                                {{ app(\App\Services\WalletLedgerService::class)->walletReferralDescription($ref) }}
+                            </td>
+
+
+                            {{-- <td class="p-1">{{ round($ref->amount_added,2) }}</td> --}}
+
+                            <td class="p-1 text-center">{{ round($ref->previous_balance,2) }}</td>
                             <td class="p-1 text-center text-nowrap">
                                 @php
                                 $wallet_balance = round($ref->wallet_balance,2) ?? 0;
@@ -105,14 +114,6 @@
                                 @endif
 
                             </td>
-                            <td class="p-1 text-center">
-                                {{ app(\App\Services\WalletLedgerService::class)->walletReferralDescription($ref) }}
-                            </td>
-
-
-                            {{-- <td class="p-1">{{ round($ref->amount_added,2) }}</td> --}}
-
-                            <td class="p-1 text-center">{{ round($ref->previous_balance,2) }}</td>
                             <td class="p-1 text-center">{{ round($ref->wallet_balance,2) }}</td>
                             <td class="p-1 text-center wallet-col-date">{{ date("d-m-Y H:i:s", strtotime($ref->created_at)) }}</td>
                         </tr>
@@ -128,7 +129,7 @@
                         <thead>
                         <tr>
                             <th class="p-1 text-center">Sr.No.</th>
-                            <th class="p-1 text-start">Subscriber Name</th>
+                            <th class="p-1 text-start">Subscriber</th>
                             <th class="p-1 text-start">Purchase Amount</th>
                             <th class="p-1 text-start">Debit Amount</th>
                             <th class="p-1 text-start">Date</th>
@@ -168,29 +169,17 @@
 </div>
 {{-- The "Add Amount" box was removed: it credited the wallet with any amount, with no payment. --}}
 <style>
-    /* Numeric columns stay narrow (their titles wrap) so Subscriber (SUB_ID) has room for the full name. */
-    #userTable .wallet-col-sr {
-        width: 3.5rem;
-    }
-
-    #userTable .wallet-col-id {
-        width: 4.5rem;
-    }
-
-    #userTable .wallet-col-amount {
-        width: 6.5rem;
-    }
-
-    #userTable .wallet-col-balance {
-        width: 5.5rem;
-    }
-
-    #userTable .wallet-col-date {
+    /* Every column only as wide as its content, with its heading on one line; Description takes the
+       rest of the width. Transaction Date (a fixed-length value) stays as narrow as the date itself. */
+    #userTable th,
+    #userTable td {
         white-space: nowrap;
+        width: 1%;
     }
 
-    #userTable .wallet-col-subscriber {
-        width: 16rem;
+    #userTable .wallet-col-desc {
+        white-space: normal;
+        width: auto;
     }
 
     /* DataTables' Bootstrap rows overflowed the wrapper by their gutter and showed a stray horizontal scrollbar. */

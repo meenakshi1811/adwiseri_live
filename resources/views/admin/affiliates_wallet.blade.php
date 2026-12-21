@@ -38,7 +38,7 @@
                 <thead>
                 <tr>
                     <th class="p-1 text-center">Sr.No.</th>
-                    <th class="p-1 text-center">Affiliate Name(id)</th>
+                    <th class="p-1 text-center" data-id-hover>Affiliate</th>
                     <th class="p-1 text-center">Transaction Amount (Cr/Dr)</th>
                     <th class="p-1 text-center">Description </th>
                     <th class="p-1 text-center">Previous Balance</th>

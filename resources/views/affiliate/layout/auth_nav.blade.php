@@ -128,6 +128,7 @@
 <!---Navbar END-->
 <script src="{{ asset('web_assets/js/app-topbar-logo.js') }}?v=20261211a" defer></script>
 <script src="{{ asset('web_assets/js/app-sidebar-fit.js') }}?v=20261215a" defer></script>
+<script src="{{ asset('web_assets/js/id-hover.js') }}?v=20261221a" defer></script>
 @if (
     $page != 'index' and
         $page != 'features' and

@@ -51,7 +51,7 @@ use App\Models\User;
                             @endif
                             <th class="p-1 text-center">Referred To (Sub_ID)</th>
                             <th class="p-1 text-center">Sub-Category</th>
-                            <th class="p-1 text-center">Plan Name</th>
+                            <th class="p-1 text-center">Plan</th>
                             <th class="p-1 text-center">Purchase (USD)</th>
 
                             <th class="p-1 text-center"> DOS </th>
@@ -87,7 +87,7 @@ use App\Models\User;
                         <tr>
                             <th class="p-1 text-center">Sr.No.</th>
                             <th class="p-1 text-start">Referral Code</th>
-                            <th class="p-1 text-start">Subscriber Name</th>
+                            <th class="p-1 text-start">Subscriber</th>
                             <th class="p-1 text-start">Amount Received</th>
                             <th class="p-1 text-start">Date</th>
                         </tr>

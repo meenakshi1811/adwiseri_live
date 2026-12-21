@@ -18,28 +18,8 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
         {{-- Same module header as the other modules (title with the separating line, actions below it). --}}
         <div class="client-btn d-flex mb-2">
             <h3 class="text-primary text-center flex-grow-1 text-center m-0">Support</h3>
-            @if($support_roles->write_only == 1 or $support_roles->read_write_only == 1)
-            <div class="d-flex gap-2 mb-0 module-header-actions">
-                <a href="{{ route('ask_support') }}" class="m-0">Ask For Support (Raise Ticket)</a>
-            </div>
-            @endif
         </div>
-        <div class="col">
-            <p class="px-2 m-0 text-center"><strong>FAQs</strong></p>
-            @foreach($faqs as $faq)
-            <div class="col p-1">
-                <button class="btn btn-outline-dark text-start" style="width: 100%;" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#collapseExample{{ $faq->id }}" aria-expanded="false" aria-controls="collapseExample{{ $faq->id }}">
-                    {{ $faq->question }}
-                </button>
-                <div class="collapse" id="collapseExample{{ $faq->id }}">
-                    <div class="card card-body border-dark bg-light text-dark p-2 m-0">
-                        {{ $faq->answer }}
-                    </div>
-                </div>
-            </div>
-            @endforeach
-        </div>
+        @include('partials.support_faqs', ['faqs' => $faqs, 'askUrl' => route('ask_support'), 'canAsk' => ($user->user_type === 'admin' || ($support_roles && ($support_roles->write_only == 1 || $support_roles->read_write_only == 1)))])
 
     </div>
 

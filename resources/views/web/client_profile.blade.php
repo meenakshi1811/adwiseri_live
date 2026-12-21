@@ -16,7 +16,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 @endphp
     <div class="col-lg-9 user-details">
         <h5 class="det-head mt-4">{{ $client->name }}</h5>
-        <p class="det-class">{{ $client->city }}</p>
+        <p class="det-class">{{ collect([$client->city, $client->country])->map(fn ($part) => trim((string) $part))->filter()->implode(', ') }}</p>
         <div class="row">
             <div class="col-lg-5 c-detail">
                 <p>Client Details</p>
@@ -45,7 +45,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         <div class="col">
                             <div class="row">
                                 <div class="col-6">
-                                    <p style="font-weight:550;">Client Id</p>
+                                    <p style="font-weight:550;">Client ID</p>
                                 </div>
                                 <div class="col-6">
                                     <p>{{ $client->id }}</p>
@@ -226,7 +226,8 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                 <div class="info-client i-client">
                     @foreach($activities as $activity)
                     <div class="col-12 d-flex p-2 m-0 align-items-center" style="border-bottom: 1px solid lightgrey;">
-                        <img class="m-0" src="{{ asset('web_assets/images/'.$activity->activity_icon) }}" width="25" height="25" alt="">
+                        {{-- Font icon per activity (as on the Dashboard): the old image files were missing for some activities. --}}
+                        <span class="client-activity-icon" aria-hidden="true"><i class="{{ activity_fa_icon($activity) }}"></i></span>
                         <div class="px-2" style="font-size:14px;">{{ $activity->activity_name }}<br><small>{{ date("D M d Y H:i:s",strtotime($activity->created_at))}}</div>
                     </div>
                     {{-- <div class="p-docbox d-flex">
@@ -242,7 +243,11 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
             <div class="col-lg-8 c-detail">
                 <div class="d-flex justify-content-between align-items-center">
                 <p class="m-0">Documents</p>
-                <button type="button" class="btn btn-primary" onclick="document.getElementById('generate_ccl_box').style.display='flex';">Generate Client Care Letter</button>
+                {{-- Law firms / regulated advisers use a Client Care Letter, visa consultants a Service Agreement: same form, type preselected. --}}
+                <div class="d-flex flex-wrap gap-2 justify-content-end">
+                    <button type="button" class="btn btn-primary" onclick="openClientLetterBox('oisc_iaa');">Generate Client Care Letter</button>
+                    <button type="button" class="btn btn-primary" onclick="openClientLetterBox('service_agreement');">Generate Service Agreement</button>
+                </div>
             </div>
                 {{-- <div class="col text-end mb-2"><a onclick="document.getElementById('add_docs').style.display='flex';" class="btn btn-primary">+Add Document</a></div> --}}
                 <div class="docs-client" style="height: auto;">
@@ -252,7 +257,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                     <table id="document_box" class="fl-table table table-hover bg-white" style="font-size:14px;">
                         <tr>
                             <th class="text-center" style="height: fit-content;">Sr No.</th>
-                            <th class="text-center" style="height: fit-content;">Document Name</th>
+                            <th class="text-center" style="height: fit-content;">Document</th>
                             <th class="text-center" style="height: fit-content;">Updated On</th>
                             <th class="text-center" style="height: fit-content;">Download</th>
                         </tr>
@@ -274,15 +279,17 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                 <p class="text-muted small m-2">You do not have access to Messaging.</p>
                 @else
                 <div class="message-box">
-                    <div id="messages" style="width: 100%;min-height:50px;max-height:250px;display:flex;flex-direction:column;border:1px solid lightgrey;overflow:auto;">
-                        @if(isset($messages))
-                        @foreach($messages as $msg)
-                        <div class="p-1" style="height: fit-content;">
-                            <h5>@if($msg->admin_id == null) me: @else admin: @endif <span>{{ date('d M Y, H:i:s', strtotime($msg->created_at)) }}</span></h5>
+                    {{-- The last 5 messages emailed to this client from here. --}}
+                    <p class="client-msg-caption">Last Messages</p>
+                    <div id="messages" class="client-msg-list">
+                        @forelse(($messages ?? collect()) as $msg)
+                        <div class="client-msg-item">
+                            <span class="client-msg-date">{{ date('d M Y, H:i', strtotime($msg->created_at)) }}</span>
                             <p class="message">{{ $msg->message }}</p>
                         </div>
-                        @endforeach
-                        @endif
+                        @empty
+                        <p class="client-msg-empty">No messages sent yet.</p>
+                        @endforelse
                     </div>
                     <form id="message_form" class="form-control" method="POST" action="{{ route('send_message') }}" style="border:none;">
                         @csrf
@@ -290,10 +297,10 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         <input type="hidden" name="client_id" value="{{ $client->id }}" />
                         <div class="row px-2">
                             <div class="col-12 m-0 p-0">
-                                <textarea class="form-control" rows="2" name="message" placeholder="Type Your Message"></textarea>
+                                <textarea class="form-control" rows="2" name="message" maxlength="2000" required placeholder="Type your message to {{ $client->name }} (emailed to {{ $client->email ?: 'their registered email' }})"></textarea>
                             </div>
                             <div class="col-12 text-end m-0 p-0">
-                                <input class="btn btn-primary" type="submit" value="Send" />
+                                <button class="btn btn-primary" type="submit" id="message_send_btn"><i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i>Send</button>
                             </div>
                         </div>
                     </form>
@@ -316,7 +323,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                     @csrf
                     <input type="hidden" name="local_time" class="localtime" />
                     <input type="hidden" name="client_id" value="{{ $client->id }}" />
-                    <h3 class="mb-4 pt-3 text-center">Generate Client Care Letter / Service Agreement</h3>
+                    <h3 class="mb-4 pt-3 text-center" id="ccl_box_title">Generate Client Care Letter / Service Agreement</h3>
 
                     <div class="mb-3">
                         <label>Document Type</label>
@@ -746,26 +753,41 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                     }
                 });
             });
+            // Message Panel: email the message to the client, then add it to Last Messages (5 shown).
             $(document).on('submit', '#message_form', function(e){
                 e.preventDefault();
-                let formdata = new FormData(this);
+                var $form = $(this);
+                var $btn = $('#message_send_btn');
+                if (!$.trim($form.find('textarea[name="message"]').val())) {
+                    Swal.fire({ icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' }, title: 'Oops!', text: 'Please type your message.' });
+                    return;
+                }
+                $btn.prop('disabled', true);
                 $.ajax({
                     url: "{{ route('send_message') }}",
                     method: "POST",
-                    data: formdata,
+                    data: new FormData(this),
                     contentType: false,
                     processData: false,
-                    cache: false,
-                    success: function(data){
-                        $("#messages").load(location.href + " #messages>*", "");
-                        $('#message_form').trigger('reset');
-                        console.log(data);
-                    }
+                    dataType: 'json',
+                    headers: { Accept: 'application/json' }
+                }).done(function (res) {
+                    var $list = $('#messages');
+                    $list.find('.client-msg-empty').remove();
+                    var $item = $('<div class="client-msg-item"><span class="client-msg-date"></span><p class="message"></p></div>');
+                    $item.find('.client-msg-date').text(res.sent ? res.sent.date : '');
+                    $item.find('.message').text(res.sent ? res.sent.message : '');
+                    $list.prepend($item);
+                    $list.children('.client-msg-item').slice(5).remove();
+                    $form.trigger('reset');
+                    Swal.fire({ icon: 'success', title: 'Sent', text: res.message || 'Message sent.' });
+                }).fail(function (xhr) {
+                    var res = xhr.responseJSON || {};
+                    Swal.fire({ icon: 'warning', customClass: { icon: 'adwiseri-oops-icon' }, title: 'Oops!', text: res.message || 'The message could not be sent. Please try again.' });
+                }).always(function () {
+                    $btn.prop('disabled', false);
                 });
             });
-            setInterval(() => {
-                $("#messages").load(location.href + " #messages>*", "");
-            }, 1000);
         });
     </script>
 
@@ -831,6 +853,36 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
         syncIaaFields();
     })();
 </script>
+
+<script>
+    // "Generate Client Care Letter" / "Generate Service Agreement": the same form, with its type chosen.
+    function openClientLetterBox(type) {
+        var select = document.getElementById('ccl_letter_type');
+        var title = document.getElementById('ccl_box_title');
+        if (select) {
+            select.value = type;
+            select.dispatchEvent(new Event('change'));
+        }
+        if (title) {
+            title.textContent = type === 'service_agreement' ? 'Generate Service Agreement' : 'Generate Client Care Letter';
+        }
+        document.getElementById('generate_ccl_box').style.display = 'flex';
+    }
+</script>
+
+<style>
+    /* Activities: a round icon per activity. */
+    .client-activity-icon { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+        background: #EEF1F8; color: #695EEE; font-size: 13px; }
+    /* Message Panel: "Last Messages" (the 5 latest sent) above the message box. */
+    .client-msg-caption { margin: 0 0 4px !important; font-size: 12px !important; font-weight: 600 !important; color: #8A90A6 !important; text-transform: uppercase; letter-spacing: .04em; }
+    .client-msg-list { width: 100%; min-height: 50px; max-height: 250px; display: flex; flex-direction: column; border: 1px solid #E2E6F0; border-radius: 8px; overflow: auto; background: #fff; margin-bottom: 8px; }
+    .client-msg-item { padding: 6px 10px; border-bottom: 1px solid #F1F3F8; }
+    .client-msg-item:last-child { border-bottom: 0; }
+    .client-msg-date { display: block; font-size: 11px; color: #8A90A6; }
+    .client-msg-item .message { margin: 2px 0 0; font-size: 13px; white-space: pre-line; word-break: break-word; }
+    .client-msg-empty { margin: 0; padding: 10px; font-size: 13px; color: #8A90A6; }
+</style>
 
 @if (session()->has('ccl_sent'))
 <script>

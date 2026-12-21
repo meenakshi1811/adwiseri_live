@@ -149,7 +149,7 @@
                            <th class="text-center">Sr No.</th>
                             <th class="text-center">Status</th>
                             <th class="text-center">Dates</th>
-                            <th class="text-center">User (ID)</th>
+                            <th class="text-center" data-id-hover>User</th>
                         </tr>
                         </thead>
                         <tbody id="application_table_body">

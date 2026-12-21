@@ -29,7 +29,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         <tr>
                             <th class="p-1 text-center">Sr</th>
                             <th class="p-1 text-center">InvoiceID</th>
-                            <th class="p-1 text-center">Client Name (ID)</th>
+                            <th class="p-1 text-center" data-id-hover>Client</th>
                             <th class="p-1 text-center">Service(s) Offered</th>
                             {{-- <th class="p-1 text-center">Phone</th> --}}
                             {{-- <th class="p-1 text-center">Email</th> --}}

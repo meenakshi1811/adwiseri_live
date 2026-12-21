@@ -46,6 +46,28 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
     color: #2f4f8f;
 }
 
+/* Caption on the same line as its select; the hint sits under the select. */
+.tracking-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+.tracking-field .tracking-label {
+    flex: 0 0 auto;
+    margin: 0;
+    padding-top: 7px;
+    white-space: nowrap;
+}
+.tracking-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+@media (max-width: 400px) {
+    .tracking-field { flex-direction: column; gap: 4px; }
+    .tracking-field .tracking-label { padding-top: 0; }
+    .tracking-input { width: 100%; }
+}
+
 .tracking-hint {
     font-size: 12px;
     color: #6c757d;
@@ -59,8 +81,10 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
     flex-wrap: wrap;
 }
 @media (min-width: 1200px) {
-    .tracking-action-row { justify-content: flex-start; align-items: flex-start; padding-top: 28px; }
+    .tracking-action-row { justify-content: flex-start; align-items: flex-start; }
 }
+.tracking-action-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tracking-action-btn i { font-size: 0.95em; }
 
 .tracking-action-btn.active {
     background-color: #695EEE !important;
@@ -68,102 +92,197 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
     border-color: #695EEE !important;
     box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
 }
+</style>
 
-.flow-wrapper {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    align-items: center;
-    justify-content: center;
+<style id="journey-styles">
+.journey {
+    border: 1px solid #E3E6FA;
+    border-radius: 12px;
+    padding: 20px 18px 16px;
+    background: #fff;
+    color: #1f2a44;
+    font-family: inherit;
 }
-
-.flow-step {
-    display: flex;
-    align-items: center;
-    gap: 14px;
+.journey-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
 }
-
-.flow-arrow {
-    width: 46px;
-    height: 24px;
-    color: #695EEE;
-    flex: 0 0 auto;
+.journey-summary > div {
+    background: #F7F8FF;
+    border: 1px solid #E3E6FA;
+    border-radius: 10px;
+    padding: 10px 14px;
+    min-width: 0;
 }
-
-.flow-arrow svg {
-    width: 100%;
-    height: 100%;
+.journey-summary small {
     display: block;
-}
-
-.status-circle {
-    width: 220px;
-    height: 220px;
-    border-radius: 50%;
-    border: 0;
-    margin: 0 auto;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    text-align: center;
-    box-sizing: border-box;
-    background: linear-gradient(135deg, var(--circle-color, #695EEE), var(--circle-color-dark, #564BB0));
-    box-shadow: 0 8px 16px rgba(35, 48, 64, 0.18);
-    color: #fff;
-}
-
-.circle-date {
-    font-size: 14px;
-    font-weight: 700;
-    color: #fff;
+    color: #7a839b;
+    font-size: 12px;
     margin-bottom: 2px;
 }
-
-.circle-range {
+.journey-summary b {
+    font-size: 15px;
+    color: #1f2a44;
+    overflow-wrap: anywhere;
+}
+.journey-badge {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 2px 10px;
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.95);
     font-weight: 600;
-}
-
-.status-circle hr {
-    width: 100%;
-    margin: 9px 0;
-    border-color: rgba(255, 255, 255, 0.42);
-}
-
-.circle-status {
-    font-size: 18px;
-    line-height: 1.25;
-    font-weight: 700;
     color: #fff;
+    background: #695EEE;
 }
-
-.circle-user {
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.95);
+.journey-badge.is-final { background: #22B07D; }
+.journey-badge.is-stopped { background: #dc3545; }
+.journey-steps {
+    display: grid;
+    grid-template-columns: repeat(var(--journey-cols, 7), minmax(0, 1fr));
+    row-gap: 26px;
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    /* A short journey keeps its steps close together instead of spreading across the width. */
+    max-width: calc(var(--journey-cols, 7) * 190px);
+}
+.journey-step {
+    position: relative;
+    text-align: center;
+    padding: 0 6px;
+    min-width: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+/* The line into each step from the one before it (not for the first step of a row). */
+.journey-step::before {
+    content: "";
+    position: absolute;
+    top: 19px;
+    left: -50%;
+    width: 100%;
+    height: 4px;
+    background: #D9DCEB;
+    z-index: 0;
+}
+.journey-step.row-start::before { display: none; }
+.journey-step.is-done::before,
+.journey-step.is-current::before { background: #22B07D; }
+.journey-dot {
+    position: relative;
+    z-index: 1;
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    background: #fff;
+    border: 3px dashed #C5CADB;
+    color: #A3A9BD;
+    box-sizing: border-box;
+}
+.journey-dot svg { width: 18px; height: 18px; display: block; }
+.journey-step.is-done .journey-dot { background: #22B07D; border: 3px solid #22B07D; color: #fff; }
+.journey-step.is-current .journey-dot { background: #695EEE; border: 3px solid #695EEE; color: #fff; box-shadow: 0 0 0 6px rgba(105, 94, 238, 0.22); }
+.journey-step.is-current.is-final .journey-dot { background: #22B07D; border-color: #22B07D; box-shadow: 0 0 0 6px rgba(34, 176, 125, 0.22); }
+.journey-step.is-current.is-stopped .journey-dot { background: #dc3545; border-color: #dc3545; box-shadow: 0 0 0 6px rgba(220, 53, 69, 0.2); }
+.journey-name {
+    font-weight: 700;
+    font-size: 13.5px;
+    line-height: 1.25;
+    min-height: 34px;
+    overflow-wrap: anywhere;
+}
+.journey-step.is-upcoming .journey-name { color: #A3A9BD; font-weight: 600; }
+.journey-meta {
+    font-size: 12px;
+    color: #55607a;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.journey-step.is-upcoming .journey-meta { color: #A3A9BD; }
+.journey-dur {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 11.5px;
     font-weight: 600;
+    border-radius: 20px;
+    padding: 2px 9px;
+    background: #E7F7F0;
+    color: #178a60;
 }
+.journey-step.is-current .journey-dur { background: #EEECFD; color: #5a4fe0; }
+.journey-step.is-current.is-final .journey-dur { background: #E7F7F0; color: #178a60; }
+.journey-step.is-current.is-stopped .journey-dur { background: #FCE8EA; color: #b02a37; }
+.journey-note {
+    margin-top: 18px;
+    border-top: 1px dashed #D9DCEB;
+    padding-top: 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: #6b7590;
+}
+.journey-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    justify-content: center;
+    font-size: 12px;
+    color: #6b7590;
+    margin-top: 10px;
+}
+.journey-legend span::before {
+    content: "";
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: -1px;
+    box-sizing: border-box;
+}
+.journey-legend .lg-done::before { background: #22B07D; }
+.journey-legend .lg-current::before { background: #695EEE; }
+.journey-legend .lg-upcoming::before { border: 2px dashed #A3A9BD; }
 
-@media (max-width: 575px) {
-    .status-circle {
-        width: 195px;
-        height: 195px;
-        padding: 14px;
+/* Phones: the same journey as a vertical timeline. */
+@media screen and (max-width: 767px) {
+    .journey { padding: 16px 14px; }
+    .journey-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+    .journey-steps { grid-template-columns: 1fr; row-gap: 0; }
+    .journey-step {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        column-gap: 12px;
+        text-align: left;
+        padding: 0 0 18px;
     }
-
-    .circle-status {
-        font-size: 16px;
+    .journey-step::before { display: none; }
+    .journey-step:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 19px;
+        top: 42px;
+        bottom: 0;
+        width: 4px;
+        background: #D9DCEB;
     }
-
-    .flow-step {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .flow-arrow {
-        display: none;
-    }
+    .journey-step.next-reached::after { background: #22B07D; }
+    .journey-dot { margin: 0; }
+    .journey-name { min-height: 0; padding-top: 10px; }
+}
+@media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .journey { border: 0; padding: 0; }
+    .journey-name { font-size: 12px; }
+    .journey-meta { font-size: 10.5px; }
+    .journey-dur { font-size: 10.5px; }
 }
 </style>
 
@@ -183,8 +302,9 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         @csrf
                         {{-- The page title above already says "Application Tracking". --}}
                         <div class="row tracking-filters">
-                            <div class="col-12 col-md-6 col-xl">
-                                <label class="tracking-label" for="client">Select Client<span class="text-danger required-mark">*</span></label>
+                            <div class="col-12 col-md-6 col-xl tracking-field">
+                                <label class="tracking-label" for="client">Client<span class="text-danger required-mark">*</span></label>
+                                <div class="tracking-input">
                                 <select name="client_id" id="client" required class="form-control form-select @error('client') is-invalid @enderror">
                                     <option value="">Select Client</option>
                                     {{-- Options will be loaded via AJAX --}}
@@ -195,10 +315,12 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
+                                </div>
                             </div>
                             <!-- APPLICATION DROPDOWN -->
-                            <div class="col-12 col-md-6 col-xl">
-                                <label class="tracking-label" for="application">Select Application<span class="text-danger required-mark">*</span></label>
+                            <div class="col-12 col-md-6 col-xl tracking-field">
+                                <label class="tracking-label" for="application">Application<span class="text-danger required-mark">*</span></label>
+                                <div class="tracking-input">
                                 <select name="application" id="application" required class="form-control form-select @error('client') is-invalid @enderror">
                                     <option value="">Select Application</option>
                                 </select>
@@ -208,11 +330,12 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                                         <strong>{{ $message }}</strong>
                                     </span>
                                 @enderror
+                                </div>
                             </div>
                             <div class="col-12 col-xl-auto tracking-action-row">
-                                <button type="button" id="view_status" class="btn btn-outline-primary tracking-action-btn" onclick="viewChart(); verifyDropDowns();">View Status</button>
-                                <button type="button" id="download_status" class="btn btn-outline-primary tracking-action-btn" onclick="downloadStatus(); verifyDropDowns();">Download Status</button>
-                                <button type="button" id="view_report" class="btn btn-outline-primary tracking-action-btn" onclick="viewReport(); verifyDropDowns();">View Table</button>
+                                <button type="button" id="view_status" class="btn btn-outline-primary tracking-action-btn" onclick="viewChart(); verifyDropDowns();"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i><span>View Status</span></button>
+                                <button type="button" id="download_status" class="btn btn-outline-primary tracking-action-btn" onclick="downloadStatus(); verifyDropDowns();"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i><span>Download Status</span></button>
+                                <button type="button" id="view_report" class="btn btn-outline-primary tracking-action-btn" onclick="viewReport(); verifyDropDowns();"><i class="fa-solid fa-table" aria-hidden="true"></i><span>View Table</span></button>
                             </div>
                         </div>
                     </form>
@@ -227,7 +350,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                            <th class="text-center">Sr No.</th>
                             <th class="text-center">Status</th>
                             <th class="text-center">Dates</th>
-                            <th class="text-center">User (ID)</th>
+                            <th class="text-center" data-id-hover>User</th>
                         </tr>
                         </thead>
                         <tbody id="application_table_body">
@@ -236,7 +359,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                     </table>
                 </div>
                 <div class="table-wrapper" id="chart_section" style="display: none;">
-                    <div id="application_flow_chart" class="flow-container mt-4"></div>
+                    <div id="application_flow_chart" class="flow-container mt-3"></div>
 
                 </div>
                 {{-- <div class="table-btn">
@@ -322,6 +445,9 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
         const trackingFileTitle = `${sanitizePrintTitle(trackingPdfTitle)}.PDF`;
         const trackingDisplayTitle = trackingPdfTitle;
 
+        const journeyStyles = document.getElementById('journey-styles');
+        const journeyCss = journeyStyles ? journeyStyles.textContent : '';
+
         const printableWindow = window.open('', '_blank');
         printableWindow.document.write(`
             <html>
@@ -329,24 +455,12 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                     <title>${trackingFileTitle}</title>
                     <style>
                         body { font-family: Arial, sans-serif; padding: 20px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-                        .tracking-summary { margin-bottom: 48px; text-align: center; }
+                        .tracking-summary { margin-bottom: 28px; text-align: center; }
                         .tracking-title { color: #163c76; font-size: 24px; font-weight: 700; margin: 0 0 10px; }
                         .summary-row { color: #222; font-size: 16px; font-weight: 600; margin-bottom: 8px; text-align: center; }
-                        /* Steps sit in rows like words in a line, so a page can end only between rows:
-                           a circle (and its arrow) is never cut across two pages, in portrait or landscape. */
                         @page { margin: 12mm; }
-                        .flow-wrapper { display: block; text-align: center; font-size: 0; }
-                        .flow-step { display: inline-flex; align-items: center; gap: 14px; margin: 7px; vertical-align: middle; font-size: 16px; break-inside: avoid; page-break-inside: avoid; }
-                        .status-circle, .tracking-summary { break-inside: avoid; page-break-inside: avoid; }
-                        .flow-arrow { width: 46px; height: 24px; color: #695EEE; flex: 0 0 auto; } .flow-arrow svg { width: 100%; height: 100%; display: block; }
-                        .status-circle { width: 220px; height: 220px; border-radius: 50%; border: 0; margin: 0 auto; padding: 18px; display: flex; flex-direction: column; justify-content: center; text-align: center; box-sizing: border-box; background: linear-gradient(135deg, var(--circle-color, #695EEE), var(--circle-color-dark, #564BB0)); color: #fff; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-                        .status-circle hr { width: 100%; margin: 9px 0; border-color: rgba(255,255,255,0.42); }
-                        .circle-range { font-size: 13px; color: rgba(255, 255, 255, 0.95); font-weight: 600; }
-                        .circle-status { font-size: 18px; font-weight: 700; color: #fff; }
-                        .circle-user { font-size: 14px; color: rgba(255, 255, 255, 0.95); font-weight: 600; }
-                        @media print {
-                            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-                        }
+                        .tracking-summary { break-inside: avoid; page-break-inside: avoid; }
+                        ${journeyCss}
                     </style>
                 </head>
                 <body>
@@ -379,49 +493,184 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
     }
 
 
-    function getCircleColors(index) {
-        const palette = [
-            ['#0d6efd', '#0b5ed7'],
-            ['#20c997', '#159570'],
-            ['#6f42c1', '#59349d'],
-            ['#fd7e14', '#d76400'],
-            ['#dc3545', '#b02a37'],
-            ['#198754', '#13653f'],
-            ['#0dcaf0', '#0998b3'],
-            ['#6610f2', '#4b0cb8']
-        ];
-        return palette[index % palette.length];
+    // Application journey: the statuses the application went through (from its history), then the
+    // usual stages still to come, as one line of steps.
+    const JOURNEY_MAIN_PATH = ['Client Registered', 'Client Counselled', 'Preparation', 'Appointment Booked', 'Applied', 'Decision', 'Closed'];
+    const JOURNEY_NEXT_AFTER = {
+        'Appeal Lodged': ['Appeal Decision', 'Closed'],
+        'Appeal Decision': ['Closed'],
+        'AR / JR Lodged': ['AR / JR Decision', 'Closed'],
+        'AR / JR Decision': ['Closed']
+    };
+    const JOURNEY_STOPPED = ['Withdrawn', 'Cancelled'];
+    const JOURNEY_MAX_COLS = 7;
+    const JOURNEY_ICONS = {
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"/></svg>',
+        flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>',
+        stop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><line x1="7" y1="7" x2="17" y2="17"/><line x1="17" y1="7" x2="7" y2="17"/></svg>'
+    };
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function getArrowMarkup() {
-        return `<div class="flow-arrow" aria-hidden="true"><svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg"><line x1="8" y1="30" x2="98" y2="30" stroke="currentColor" stroke-width="10" stroke-linecap="round"/><polygon points="92,10 114,30 92,50" fill="currentColor"/></svg></div>`;
+    function normalizeStatus(status) {
+        const value = (status || '').trim();
+        return value === 'Apointment Booked' ? 'Appointment Booked' : (value || 'Client Registered');
+    }
+
+    // Dates come as dd/mm/yyyy or dd/mm/yyyy hh:mm:ss.
+    function parseTrackDate(value) {
+        const match = String(value || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+        if (!match) {
+            return null;
+        }
+        const date = new Date(+match[3], +match[2] - 1, +match[1], +(match[4] || 0), +(match[5] || 0), +(match[6] || 0));
+        return isNaN(date.getTime()) ? null : date;
+    }
+
+    function shortTrackDate(value) {
+        const text = String(value || '').trim();
+        if (!text || text === '--') {
+            return '--';
+        }
+        return text.replace(/^(\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}):\d{2}$/, '$1');
+    }
+
+    function formatSpan(fromDate, toDate) {
+        if (!fromDate || !toDate) {
+            return '';
+        }
+        const ms = toDate.getTime() - fromDate.getTime();
+        if (ms < 0) {
+            return '';
+        }
+        const hours = ms / 3600000;
+        if (hours < 1) {
+            return 'Less than 1 hour';
+        }
+        if (hours < 24) {
+            const h = Math.floor(hours);
+            return h + (h === 1 ? ' hour' : ' hours');
+        }
+        const days = Math.floor(hours / 24);
+        return days + (days === 1 ? ' day' : ' days');
+    }
+
+    function upcomingStagesAfter(status) {
+        if (status === 'Closed' || JOURNEY_STOPPED.includes(status)) {
+            return [];
+        }
+        if (JOURNEY_NEXT_AFTER[status]) {
+            return JOURNEY_NEXT_AFTER[status].slice();
+        }
+        const position = JOURNEY_MAIN_PATH.indexOf(status);
+        return position >= 0 ? JOURNEY_MAIN_PATH.slice(position + 1) : [];
     }
 
     function renderFlowChart(statuses) {
-      let html = '<div class="flow-wrapper">';
-      
-      statuses.forEach((item, index) => {
-          const dateRange = formatDateRange(item);
-          const colors = getCircleColors(index);
+        const history = (statuses || []).map(item => Object.assign({}, item, {
+            status: normalizeStatus(item.status),
+            startAt: parseTrackDate(item.start_date)
+        }));
 
-          html += `
-              <div class="flow-step">
-                  <div class="status-circle" style="--circle-color: ${colors[0]}; --circle-color-dark: ${colors[1]}; background: linear-gradient(135deg, ${colors[0]}, ${colors[1]});">
-                      <div class="circle-range">${dateRange}</div>
-                      <hr>
-                      <div class="circle-status">${getDisplayStatus(item.status)}</div>
-                      <hr>
-                      <div class="circle-user">${item.user || '--'}</div>
-                  </div>
-                  ${index < statuses.length - 1 ? getArrowMarkup() : ''}
-              </div>
-          `;
-      });
+        if (!history.length) {
+            $('#application_flow_chart').html('');
+            return;
+        }
 
-      html += '</div>';
+        const now = new Date();
+        const first = history[0];
+        const last = history[history.length - 1];
+        const isFinal = last.status === 'Closed';
+        const isStopped = JOURNEY_STOPPED.includes(last.status);
+        const isEnded = isFinal || isStopped;
 
-      $('#application_flow_chart').html(html);
-  }
+        const steps = history.map((item, index) => {
+            const isCurrent = index === history.length - 1;
+            let duration = '';
+            if (!isCurrent) {
+                duration = formatSpan(item.startAt, history[index + 1].startAt);
+            } else if (!isEnded) {
+                const soFar = formatSpan(item.startAt, now);
+                duration = soFar ? soFar + ' so far' : '';
+            } else {
+                duration = isFinal ? 'Completed' : '';
+            }
+
+            return {
+                state: isCurrent ? 'current' : 'done',
+                status: item.status,
+                date: shortTrackDate(item.start_date),
+                user: item.user && item.user !== '--' ? item.user : '',
+                duration: duration
+            };
+        });
+
+        upcomingStagesAfter(last.status).forEach(status => {
+            steps.push({ state: 'upcoming', status: status });
+        });
+
+        const cols = Math.min(steps.length, JOURNEY_MAX_COLS);
+        let stepsHtml = '';
+        steps.forEach((step, index) => {
+            const classes = ['journey-step', 'is-' + step.state];
+            if (index % cols === 0) {
+                classes.push('row-start');
+            }
+            if (steps[index + 1] && steps[index + 1].state !== 'upcoming') {
+                classes.push('next-reached');
+            }
+            let dot = String(index + 1);
+            if (step.state === 'done') {
+                dot = JOURNEY_ICONS.check;
+            } else if (step.state === 'current' && isFinal) {
+                classes.push('is-final');
+                dot = JOURNEY_ICONS.flag;
+            } else if (step.state === 'current' && isStopped) {
+                classes.push('is-stopped');
+                dot = JOURNEY_ICONS.stop;
+            }
+
+            let body = `<div class="journey-name">${escapeHtml(getDisplayStatus(step.status))}</div>`;
+            if (step.state === 'upcoming') {
+                body += '<div class="journey-meta">Pending</div>';
+            } else {
+                body += `<div class="journey-meta">${escapeHtml(step.date)}</div>`;
+                if (step.user) {
+                    body += `<div class="journey-meta">by ${escapeHtml(step.user)}</div>`;
+                }
+                if (step.duration) {
+                    body += `<span class="journey-dur">${escapeHtml(step.duration)}</span>`;
+                }
+            }
+
+            stepsHtml += `<li class="${classes.join(' ')}"${step.state === 'current' ? ' aria-current="step"' : ''}><span class="journey-dot">${dot}</span><div class="journey-body">${body}</div></li>`;
+        });
+
+        const badgeClass = isFinal ? ' is-final' : (isStopped ? ' is-stopped' : '');
+        const lastEventAt = isEnded ? last.startAt : now;
+        const totalTime = formatSpan(first.startAt, lastEventAt) || '--';
+        const startedOn = String(first.start_date || '--').split(' ')[0] || '--';
+        const lastUser = last.user && last.user !== '--' ? last.user : '--';
+
+        const html = `
+            <div class="journey">
+                <div class="journey-summary">
+                    <div><small>Current status</small><span class="journey-badge${badgeClass}">${escapeHtml(getDisplayStatus(last.status))}</span></div>
+                    <div><small>Started on</small><b>${escapeHtml(startedOn)}</b></div>
+                    <div><small>${isEnded ? 'Total time taken' : 'Total time so far'}</small><b>${escapeHtml(totalTime)}</b></div>
+                    <div><small>Last updated by</small><b>${escapeHtml(lastUser)}</b></div>
+                </div>
+                <ol class="journey-steps" style="--journey-cols: ${cols};">${stepsHtml}</ol>
+                <div class="journey-note">Appeal, AR / JR, Withdrawn and Cancelled appear on the line only if the application goes through them.</div>
+                <div class="journey-legend"><span class="lg-done">Completed</span><span class="lg-current">Current stage</span>${isEnded ? '' : '<span class="lg-upcoming">Still to come</span>'}</div>
+            </div>`;
+
+        $('#application_flow_chart').html(html);
+    }
 
 
     // Optional: Load "Report" view by default

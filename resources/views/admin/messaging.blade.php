@@ -171,7 +171,7 @@
 
                       <div class="msg-row">
                         <div class="msg-label">
-                            <h6>Send To</h6>
+                            <h6>Send To<span class="text-danger required-mark">*</span></h6>
                         </div>
                         <div class="msg-field">
                           <select class="form-select" id="receiver" name="receiver" required>
@@ -187,7 +187,7 @@
 
                       <div class="msg-row admin-recipient-group subscribers-group">
                         <div class="msg-label">
-                            <h6>Select Subscriber(s)</h6>
+                            <h6>Select Subscriber(s)<span class="text-danger required-mark">*</span></h6>
                         </div>
                         <div class="msg-field">
                             <select id="subscribersId" name="sendto[]" class="form-select select2-recipients" multiple data-placeholder="Select Subscriber(s)" disabled>
@@ -203,7 +203,7 @@
 
                       <div class="msg-row admin-recipient-group users-group">
                         <div class="msg-label">
-                            <h6>Select User(s)</h6>
+                            <h6>Select User(s)<span class="text-danger required-mark">*</span></h6>
                         </div>
                         <div class="msg-field">
                             <select id="userId" name="sendto[]" class="form-select select2-recipients" multiple data-placeholder="Select User(s)" disabled>
@@ -225,7 +225,7 @@
 
                       <div class="msg-row" style="align-items: flex-start;">
                         <div class="msg-label" style="padding-top: 0.5rem;">
-                            <h6>Message</h6>
+                            <h6>Message<span class="text-danger required-mark">*</span></h6>
                         </div>
                         <div class="msg-field">
                           <textarea rows="3" class="form-control" minlength="3" maxlength="250" required name="message" placeholder="Type Message">{{ old('message') }}</textarea>

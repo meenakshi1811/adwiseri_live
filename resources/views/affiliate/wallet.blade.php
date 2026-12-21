@@ -59,7 +59,7 @@
                 <thead>
                 <tr>
                     {{-- <th class="p-1 text-center">Sr.No.</th>
-                    <th class="p-1 text-start">Subscriber Name</th>
+                    <th class="p-1 text-start">Subscriber</th>
                     <th class="p-1 text-start">Purchase Amount</th>
                     <th class="p-1 text-start">Credit Added</th>
                     <th class="p-1 text-start">Date</th>
@@ -112,7 +112,7 @@
                 <thead>
                 <tr>
                     <th class="p-1 text-center">Sr.No.</th>
-                    <th class="p-1 text-start">Subscriber Name</th>
+                    <th class="p-1 text-start">Subscriber</th>
                     <th class="p-1 text-start">Purchase Amount</th>
                     <th class="p-1 text-start">Debit Amount</th>
                     <th class="p-1 text-start">Date</th>

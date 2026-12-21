@@ -38,11 +38,11 @@
                             <th class="text-center">Sr No.</th>
                             <th class="text-center">DocumentID</th>
                             <th class="text-center">Sub_ID</th>
-                            <th class="text-center">Client (ID)</th>
-                            <th class="text-center">Application (ID)</th>
+                            <th class="text-center" data-id-hover>Client</th>
+                            <th class="text-center" data-id-hover>Application</th>
                             <th class="text-center">Doc_Type</th>
-                            <th class="text-center">Doc_Name</th>
-                            <th class="text-center">File Name</th>
+                            <th class="text-center">Document</th>
+                            <th class="text-center">File</th>
                             <th class="text-center">File_Size</th>
                             <th class="text-center">Uploaded Date</th>
                             <th class="text-center">Action</th>

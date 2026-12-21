@@ -177,7 +177,11 @@
     root.appendChild(sheet.cloneNode(true));
     document.body.appendChild(root);
     document.body.classList.add('print-guide');
+    // "Save as PDF" names the file after the page title: give it the guide's full name.
+    var pageTitle = document.title;
+    document.title = 'Adwiseri - Getting Started';
     var done = function () {
+      document.title = pageTitle;
       document.body.classList.remove('print-guide');
       root.remove();
       window.removeEventListener('afterprint', done);

@@ -109,8 +109,8 @@
                         <tr>
                             <th>Sr.</th>
                             <th>User</th>
-                            <th>Client Name</th>
-                            <th>Application (ID)</th>
+                            <th>Client</th>
+                            <th data-id-hover>Application</th>
                             <th>Mode</th>
                             <th>Date</th>
                             <th>Discussion</th>

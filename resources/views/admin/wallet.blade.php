@@ -24,7 +24,7 @@
                             <th class="p-1 text-center">Sr.No.</th>
 
                             <th class="p-1 text-center"> Wallet_Trans (ID)</th>
-                            <th class="p-1 text-center"> Subscriber (SUB_ID)</th>
+                            <th class="p-1 text-center" data-id-hover="Sub ID"> Subscriber</th>
                             <th class="p-1 text-center">Transaction Amount (Cr/Dr) </th>
                             <th class="p-1 text-center"> Description</th>
                             {{-- <th class="p-1 text-center">Transaction Amount (USD) </th> --}}

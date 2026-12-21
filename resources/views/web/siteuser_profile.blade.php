@@ -5,7 +5,7 @@
         <div class="col-lg-10 column-client">
             <div class="client-dashboard profile-page-shell">
                 <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 profile-page-header">
-                    <h3 class="text-primary text-center flex-grow-1 m-0 profile-page-title">Staff Profile</h3>
+                    <h3 class="text-primary text-center flex-grow-1 m-0 profile-page-title">User (Staff Member) Profile</h3>
                     <a href="{{ route('users') }}" class="text-nowrap">Back to Users</a>
                 </div>
                 <div class="profile-detail profile-detail-responsive">
@@ -17,11 +17,12 @@
                         </div>
                     </div>
                     <div class="row det-row profile-detail-grid">
-                        <div class="col-12 col-sm-6 col-md-5">
+                        {{-- Every row uses the same two columns, so labels and values line up. --}}
+                        <div class="col-6">
                             <p style="font-weight:550;">Name</p>
                         </div>
                         <div class="col-6">
-                            <p>{{ $siteuser->name }}</p>
+                            <p class="fw-bold">{{ $siteuser->name }}</p>
                         </div>
                         <div class="col-6">
                             <p style="font-weight:550;">User Type</p>
@@ -57,7 +58,7 @@
                             <p style="font-weight:550;">Designation/Role</p>
                         </div>
                         <div class="col-6">
-                            <p>{{ $siteuser->designation }}</p>
+                            <p class="fw-bold">{{ $siteuser->designation ?: '—' }}</p>
                         </div>
                         <div class="col-6">
                             <p style="font-weight:550;">Country</p>

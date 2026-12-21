@@ -160,7 +160,7 @@
                                 @if($ebLogShowSubscriberFilter)
                                 <th class="text-center">SUB_ID</th>
                                 @endif
-                                <th class="text-center">Broadcast Name</th>
+                                <th class="text-center">Broadcast</th>
                                 <th class="text-center">Sent To</th>
                                 <th class="text-center">No. of Recipients</th>
                                 <th class="text-center">Emails Sent</th>

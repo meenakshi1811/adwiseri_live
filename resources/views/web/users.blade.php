@@ -36,7 +36,7 @@
                         <thead>
                         <tr>
                             <th class="text-center">Sr No.</th>
-                            <th class="text-center">User Name</th>
+                            <th class="text-center">User</th>
                             <th class="text-center">City</th>
                             <th class="text-center">Phone No</th>
                             <th class="text-center">Email</th>

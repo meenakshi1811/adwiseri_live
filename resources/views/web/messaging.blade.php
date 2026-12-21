@@ -26,6 +26,20 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
     border: 0;
     border-radius: 14px;
   }
+  /* Title centred, message credits at the top right (like Credits on Email Broadcast). */
+  .msg-panel-head { position: relative; margin-bottom: 0.75rem; }
+  .msg-credits-badge {
+    position: absolute; top: 0; right: 0;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 0.25rem 0.75rem; border-radius: 999px;
+    background: #fff; border: 1px solid #E2E5EE; color: #4C3BB7;
+    font-size: 0.85rem; white-space: nowrap;
+  }
+  .msg-credits-badge b { font-weight: 800; }
+  @media (max-width: 767.98px) {
+    .msg-credits-badge { position: static; display: flex; width: max-content; margin: 0 auto 0.5rem; }
+  }
+  .msg-form-disabled { opacity: 0.6; }
   #message_form {
     border: none !important;
     padding: 0;
@@ -218,21 +232,50 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 
               {{-- Same soft panel and label layout as the other entry forms (no bordered box). --}}
               <div class="col mt-3 messaging messaging-panel">
-                <h4 class="text-primary text-center pb-3">Send Message</h4>
-                @php $noMessageRecipients = $user->user_type == "Subscriber" && !($siteusers && $siteusers->count()); @endphp
-                <form id="message_form" class="form-control" method="POST" action="{{route('communicate')}}" enctype="multipart/form-data">
+                @php
+                    $noMessageRecipients = $user->user_type == "Subscriber" && !($siteusers && $siteusers->count());
+                    $staffCount = ($siteusers && $user->user_type == "Subscriber") ? $siteusers->count() : 0;
+                    // Select All / All User(Staff) only when there are at least 2 staff to choose from;
+                    // with just one, that person is chosen already.
+                    $showSelectAll = $staffCount >= 2;
+                    $singleRecipientId = $staffCount === 1 ? (string) $siteusers->first()->id : null;
+                    $messageUsage = $messageUsage ?? null;
+                @endphp
+                <div class="msg-panel-head">
+                  <h4 class="text-primary text-center pb-2 m-0">Send Message</h4>
+                  @if($messageUsage)
+                  {{-- Message credits left this term (top right, like Credits on Email Broadcast). --}}
+                  <span class="msg-credits-badge" title="Message credits left this subscription term">
+                    <i class="fa-solid fa-coins" aria-hidden="true"></i>
+                    @if($messageUsage['unlimited'])
+                      Credits: <b>Unlimited</b>
+                    @else
+                      Credits: <b>{{ number_format((int) $messageUsage['remaining']) }}</b> / {{ number_format((int) $messageUsage['limit']) }} left
+                    @endif
+                  </span>
+                  @endif
+                </div>
+                @if($noMessageRecipients)
+                <div class="alert alert-warning d-flex align-items-center gap-2 py-2 mb-3" role="alert">
+                  <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                  <span>There is no User (Staff member) added to send message to yet.</span>
+                </div>
+                @endif
+                <form id="message_form" class="form-control" method="POST" action="{{route('communicate')}}" enctype="multipart/form-data" @if($noMessageRecipients) aria-disabled="true" @endif>
                     @csrf
+                    {{-- Greyed out (still visible) until there is someone to send to. --}}
+                    <fieldset @if($noMessageRecipients) disabled class="msg-form-disabled" @endif>
                     <input type="hidden" name="local_time" class="localtime" />
 
                     <div class="msg-row">
                       <div class="msg-label">
-                          <h6>Send To</h6>
+                          <h6>Send To<span class="text-danger required-mark">*</span></h6>
                       </div>
                       <div class="msg-field">
-                        <select id="recipientsId" name="sendto[]" class="form-select" multiple data-placeholder="Select Recipient(s)">
-                            <option value="__all__">Select All</option>
+                        <select id="recipientsId" name="sendto[]" class="form-select" multiple data-placeholder="Select Recipient(s)" @if($noMessageRecipients) disabled @endif>
                             @if($user->user_type == "Subscriber")
-                            @if($siteusers && $siteusers->count())
+                            @if($showSelectAll)
+                            <option value="__all__">Select All</option>
                             <option value="all user">All User(Staff)</option>
                             @endif
                             @else
@@ -241,22 +284,19 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
 
                             @if($siteusers)
                             @foreach($siteusers as $suser)
-                            <option value="{{$suser->id}}">{{$suser->name}}</option>
+                            <option value="{{$suser->id}}" @if($singleRecipientId === (string) $suser->id) selected @endif>{{$suser->name}}</option>
                             @endforeach
                             @endif
                         </select>
                         @error('sendto')
                         <span class="text-danger">{{$message}}</span>
                         @enderror
-                        @if($noMessageRecipients)
-                        <span class="text-danger d-block mt-1">There is no staff to send messages to yet. Add staff (Users) first.</span>
-                        @endif
                       </div>
                     </div>
 
                     <div class="msg-row" style="align-items: flex-start;">
                       <div class="msg-label" style="padding-top: 0.5rem;">
-                          <h6>Message</h6>
+                          <h6>Message<span class="text-danger required-mark">*</span></h6>
                       </div>
                       <div class="msg-field">
                         <textarea rows="3" class="form-control" minlength="3" maxlength="500" required name="message" placeholder="Type Message"></textarea>
@@ -273,6 +313,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                           <input class="btn btn-primary" type="submit" value="Send" @if($noMessageRecipients) disabled title="Add staff first" @endif />
                       </div>
                     </div>
+                    </fieldset>
                 </form>
             </div>
             </div>

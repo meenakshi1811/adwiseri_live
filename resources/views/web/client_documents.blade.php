@@ -108,11 +108,11 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         <tr>
                             <th class="p-1 text-center">Sr No.</th>
                             <th class="p-1 text-center">DocumentID</th>
-                            <th class="p-1 text-center">Client (ID)</th>
-                            <th class="p-1 text-center">Application (ID)</th>
+                            <th class="p-1 text-center" data-id-hover>Client</th>
+                            <th class="p-1 text-center" data-id-hover>Application</th>
                             <th class="p-1 text-center">Type</th>
                             <th class="p-1 text-center">Name</th>
-                            <th class="p-1 text-center">File Name</th>
+                            <th class="p-1 text-center">File</th>
                             <th class="p-1 text-center">Uploaded Date</th>
                             <th class="p-1 text-center">Action</th>
                         </tr>

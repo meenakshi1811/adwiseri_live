@@ -32,7 +32,7 @@
                         <thead>
                         <tr>
                             <th class="p-1 text-center">ID</th>
-                            <th class="p-1 text-center">User Name(User_ID)</th>
+                            <th class="p-1 text-center" data-id-hover>User</th>
                             <th class="p-1 text-center">Rating</th>
                             <th class="p-1 text-center">Feedback</th>
                             <th class="p-1 text-center">Feedback date</th>

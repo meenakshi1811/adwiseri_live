@@ -458,8 +458,8 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                         <thead>
                         <tr>
                             <th class="p-1 text-center">Sr No.</th>
-                            <!-- <th class="p-1 text-center">Client Name (Sub_ID)</th> -->
-                            <th class="p-1 text-center">Client Name (ID)</th>
+                            <!-- <th class="p-1 text-center" data-id-hover>Client</th> -->
+                            <th class="p-1 text-center" data-id-hover>Client</th>
                             <th class="p-1 text-center">Phone No</th>
                             <th class="p-1 text-center">Email</th>
                             <th class="p-1 text-center">Country</th>

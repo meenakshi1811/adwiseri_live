@@ -1119,12 +1119,12 @@
                     orderable: false,
                     searchable: false
                 }, {
-                    title: "Client Name (ID)",
+                    title: "Client", className: 'id-hover',
                     data: 'client_name',
                     name: 'client_name'
                 },
                 {
-                    title: "Name of Application/Service",
+                    title: "Application/Service",
                     data: 'application_name',
                     name: 'application_name',
 
@@ -1385,7 +1385,7 @@
                 columns = [
                     { title: 'Sr No.', data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                     { title: 'Associate ID', data: 'associate_code', name: 'associate_code' },
-                    { title: 'Associate Name', data: 'name', name: 'name' },
+                    { title: 'Associate', data: 'name', name: 'name' },
                     { title: 'Total (No. of Referrals)', data: 'total', name: 'total' }
                 ];
                 break;
@@ -1394,7 +1394,7 @@
                 columns = [
                     { title: 'Sr No.', data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                     { title: 'Associate ID', data: 'associate_code', name: 'associate_code' },
-                    { title: 'Associate Name', data: 'name', name: 'name' },
+                    { title: 'Associate', data: 'name', name: 'name' },
                     { title: 'Total Business Amount', data: 'total', name: 'total' }
                 ];
                 break;
@@ -1411,7 +1411,7 @@
                 columns = [
                     { title: 'Sr No.', data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                     { title: 'Associate ID', data: 'associate_code', name: 'associate_code' },
-                    { title: 'Associate Name', data: 'name', name: 'name' },
+                    { title: 'Associate', data: 'name', name: 'name' },
                     { title: 'Total Outstanding', data: 'total', name: 'total' }
                 ];
                 break;

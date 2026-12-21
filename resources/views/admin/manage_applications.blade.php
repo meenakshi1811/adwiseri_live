@@ -38,9 +38,9 @@
                         <thead>
                         <tr>
                            <th class="text-center">Sr No.</th>
-                            <th class="text-center">Sub_Name (Sub_ID)</th>
-                            <th class="text-center"> Client_Name (Client ID)</th>
-                            <th class="text-center">Application (ID)</th>
+                            <th class="text-center" data-id-hover="Sub ID">Subscriber</th>
+                            <th class="text-center" data-id-hover> Client</th>
+                            <th class="text-center" data-id-hover>Application</th>
                             {{-- <th>Application Type</th> --}}
                             <th class="text-center">Visa Country</th>
                              <th class="text-center">Home Country</th>

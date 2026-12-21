@@ -43,9 +43,9 @@
                     <thead>
                         <tr>
                             <th class="p-1 text-center">Commission_ID</th>
-                            <th class="p-1 text-center">Subscriber (Sub_ID)</th>
+                            <th class="p-1 text-center" data-id-hover="Sub ID">Subscriber</th>
                             <th class="p-1 text-center">Type</th>
-                            <th class="p-1 text-center">Plan_Name</th>
+                            <th class="p-1 text-center">Plan</th>
                             <th class="p-1 text-center">Purchase (USD)</th>
                             <th class="p-1 text-center">Commission (USD)</th>
                             <th class="p-1 text-center">Date</th>

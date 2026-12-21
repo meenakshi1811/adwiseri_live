@@ -91,7 +91,7 @@
                         <thead>
                         <tr>
                             <th class="text-center">Sr No.</th>
-                            <th class="text-center">Sub_Name</th>
+                            <th class="text-center">Subscriber</th>
                             <th class="text-center">Email</th>
                             <th class="text-center">Phone</th>
                             <th class="text-center">Country</th>

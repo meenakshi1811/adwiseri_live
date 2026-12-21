@@ -21,7 +21,7 @@
                     <thead>
                     <tr>
                         <th class="text-center">Sr No.</th>
-                        <th class="text-center">Subscriber Name</th>
+                        <th class="text-center">Subscriber</th>
                         <th class="text-center">Email</th>
                         <th class="text-center">No. of Meeting Notes</th>
                         <th class="text-center">Action</th>

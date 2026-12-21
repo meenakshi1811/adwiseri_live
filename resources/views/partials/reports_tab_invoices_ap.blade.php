@@ -46,7 +46,7 @@
 
                                     <tr>
                                         <th>Sr No.</th>
-                                        <th>Client Name (ID)</th>
+                                        <th data-id-hover>Client</th>
                                         <th>Phone</th>
                                         <th>Email</th>
                                         <th>Amount</th>

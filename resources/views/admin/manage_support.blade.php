@@ -16,11 +16,11 @@
                 <tr>
                     <th class="text-center">Sr.No.</th>
                     <th class="text-center">Ticket ID</th>
-                    <th class="text-center">SubscriberName(SubID)</th>
+                    <th class="text-center" data-id-hover="Sub ID">Subscriber</th>
                     <th class="text-center">Issue</th>
                     <th class="text-center">Department</th>
                     <th class="text-center">Status</th>
-                    <th class="text-center">User (ID)</th>
+                    <th class="text-center" data-id-hover>User</th>
                     <th class="text-center">Date</th>
                     <th class="text-center">Attachment</th>
                     <th class="text-center">Action</th>

@@ -2620,7 +2620,8 @@ class WebController extends Controller
                 ->where('client_id', '=', $client->id)
                 ->orderBy('created_at', 'desc')
                 ->get();
-            $messages = Messages::where('client_id', '=', $client->id)->orderBy('created_at', 'desc')->get();
+            // Message Panel: the last 5 messages sent to this client.
+            $messages = Messages::where('client_id', '=', $client->id)->orderBy('created_at', 'desc')->limit(5)->get();
             $activities = Activities::where('client_id', '=', $client->id)->orderBy('created_at', 'desc')->get();
             return view('web.client_profile', compact('client', 'user', 'countries', 'states', 'page', 'documents', 'activities', 'messages', 'applications', 'roles'));
         } else { //view the page.
@@ -3784,19 +3785,77 @@ class WebController extends Controller
         return back()->with('document_list_sent', $mailResult['message']);
     }
 
+    /**
+     * Client Profile > Message Panel: emails a short message to the client's registered email (in the
+     * consultancy's name, replies to the subscriber) and keeps it in the panel's Last Messages.
+     */
     public function send_message(Request $request)
     {
         $user = Auth::user();
-        $this->set_timezone();
-        if ($user) {
-            $message = new Messages();
-            $message->client_id = $request['client_id'];
-            $message->message = $request['message'];
-            $message->save();
-            echo "Message Sent";
-        } else {
+        if (!$user) {
             return back();
         }
+        $this->set_timezone();
+
+        $respond = function (bool $ok, string $text, array $extra = []) use ($request) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(array_merge(['ok' => $ok, 'message' => $text], $extra), $ok ? 200 : 422);
+            }
+
+            return back()->with($ok ? 'success' : 'error', $text);
+        };
+
+        $validator = Validator::make($request->all(), [
+            'client_id' => 'required|integer|exists:clients,id',
+            'message' => 'required|string|max:2000',
+        ], [
+            'message.required' => 'Please type your message.',
+            'message.max' => 'The message can be up to 2,000 characters.',
+        ]);
+        if ($validator->fails()) {
+            return $respond(false, $validator->errors()->first());
+        }
+
+        $client = Clients::find((int) $request->input('client_id'));
+        $subscriber = $user->user_type === 'Subscriber' || $user->user_type === 'admin' ? $user : User::find($user->added_by);
+        if (!$client || !$subscriber || ($user->user_type !== 'admin' && (int) $client->subscriber_id !== (int) $subscriber->id)) {
+            return $respond(false, 'This client was not found.');
+        }
+
+        $email = trim((string) $client->email);
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $respond(false, 'This client has no valid email address. Add one on the client\'s details first.');
+        }
+
+        $text = trim((string) $request->input('message'));
+        try {
+            Mail::to($email)->send(new \App\Mail\ClientQuickMessageMail($subscriber, $client, $text, $user->name));
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return $respond(false, 'The message could not be sent to ' . $email . ': ' . \App\Support\MailErrorMessage::reason($exception) . '.');
+        }
+
+        $message = new Messages();
+        $message->client_id = $client->id;
+        $message->message = $text;
+        $message->save();
+
+        $activity = new Activities();
+        $activity->user_id = $user->id;
+        $activity->user_name = $user->name;
+        if (\Illuminate\Support\Facades\Schema::hasColumn('activities', 'subscriber_id')) {
+            $activity->subscriber_id = $subscriber->id;
+        }
+        $activity->client_id = $client->id;
+        $activity->activity_name = 'Message Sent';
+        $activity->activity_detail = 'Message emailed to ' . $client->name . ' (' . $email . ') by ' . $user->name . ' at ' . date('d M, Y H:i:s');
+        $activity->activity_icon = 'communication.png';
+        $activity->save();
+
+        return $respond(true, 'Message sent to ' . $email . '.', [
+            'sent' => ['message' => $text, 'date' => $message->created_at ? $message->created_at->format('d M Y, H:i') : date('d M Y, H:i')],
+        ]);
     }
 
     public function otp($email)
@@ -6396,7 +6455,17 @@ class WebController extends Controller
                 $siteusers = false;
             }
             $page = "messaging";
-            return view('web.messaging', compact('user', 'page', 'siteusers'));
+            // Message credits for this subscription term, shown at the top right of Send Message.
+            $offerBenefitService = app(OfferBenefitService::class);
+            $messageLimit = $offerBenefitService->effectiveMessageLimit($user);
+            $messagesUsed = $offerBenefitService->currentMessageCount($user);
+            $messageUsage = [
+                'unlimited' => $messageLimit === 'Unlimited',
+                'limit' => $messageLimit === 'Unlimited' ? 0 : (int) $messageLimit,
+                'used' => $messagesUsed,
+                'remaining' => $messageLimit === 'Unlimited' ? null : max(0, (int) $messageLimit - $messagesUsed),
+            ];
+            return view('web.messaging', compact('user', 'page', 'siteusers', 'messageUsage'));
         } else {
             return redirect()->route('login');
         }
@@ -6715,7 +6784,7 @@ class WebController extends Controller
                 'attachments.*' => 'file|mimes:jpg,jpeg,png,pdf,doc,docx,xls,xlsx,txt|max:25600',
             ], [
                 'attachments.max' => 'You can attach up to ' . \App\Support\InternalMessageAttachments::MAX_FILES . ' documents.',
-                'attachments.*.mimes' => 'Attachments must be jpg, png, pdf, doc, docx, xls, xlsx, or txt.',
+                'attachments.*.mimes' => 'Attachments must be jpg, jpeg, png, pdf, doc, docx, xls, xlsx, or txt.',
                 'attachments.*.max' => 'Each attachment must be 25 MB or less.',
             ]);
 

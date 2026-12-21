@@ -294,8 +294,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <tr>
                                         <th class="p-1 text-start">Sr No.</th>
                                         <th class="p-1 text-start">Client ID</th>
-                                        <th class="p-1 text-start">Client Name</th>
-                                        <th class="p-1 text-start"> Subscriber Name (ID)</th>
+                                        <th class="p-1 text-start">Client</th>
+                                        <th class="p-1 text-start" data-id-hover> Subscriber</th>
                                         <th class="p-1 text-start">Phone No</th>
                                         <th class="p-1 text-start">Email</th>
                                         <th class="p-1 text-start">Country</th>
@@ -361,9 +361,9 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                 <thead>
                                     <tr>
                                         <th>Sr No.</th>
-                                        <th>Sub_Name (Sub_ID)</th>
-                                        <th>Client Name (ID)</th>
-                                        <th>Application (ID)</th>
+                                        <th data-id-hover="Sub ID">Subscriber</th>
+                                        <th data-id-hover>Client</th>
+                                        <th data-id-hover>Application</th>
                                         <th>Visa Country</th>
                                         <th>Home Country</th>
                                         <th>Status</th>
@@ -425,8 +425,8 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <tr>
                                         <th>Sr No.</th>
                                         <th>User ID</th>
-                                        <th>Sub_Name (Sub_ID)</th>
-                                        <th>User Name</th>
+                                        <th data-id-hover="Sub ID">Subscriber</th>
+                                        <th>User</th>
                                         <th>City</th>
                                         <th>Phone No</th>
                                         <th>Email</th>
@@ -488,7 +488,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                         <th>Application ID</th>
                                         <th>Type</th>
                                         <th>Name</th>
-                                        <th>File Name</th>
+                                        <th>File</th>
                                         <th>File Size</th>
                                         <th>Uploaded Date</th>
                                         {{-- <th>Action</th> --}}
@@ -611,7 +611,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
 
                                     <tr>
                                         <th>Sr No.</th>
-                                        <th>Client Name</th>
+                                        <th>Client</th>
                                         <th>Phone</th>
                                         <th>Email</th>
                                         <th>Amount</th>
@@ -685,7 +685,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <tr>
                                         <th>Sr No.</th>
                                         <th>PM_ID</th>
-                                        <th>Client Name (ID)</th>
+                                        <th data-id-hover>Client</th>
                                         <th>Service Offered</th>
                                         <th>Payment Type</th>
                                         <th>Service Provider</th>
@@ -815,7 +815,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                         <th class="p-1 text-center">Sr.No.</th>
 
                                         <th class="p-1 text-start"> Wallet_TransID</th>
-                                        <th class="p-1 text-start"> Subscriber (SUB_ID)</th>
+                                        <th class="p-1 text-start" data-id-hover="Sub ID"> Subscriber</th>
                                         <th class="p-1 text-start">Transaction Amount (Cr/Dr) </th>
                                         <th class="p-1 text-start"> Description</th>
                                         {{-- <th class="p-1 text-start">Transaction Amount (USD) </th> --}}
@@ -836,7 +836,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                     <thead>
                                         <tr>
                                             <th class="p-1 text-center">Sr.No.</th>
-                                            <th class="p-1 text-start">Subscriber Name</th>
+                                            <th class="p-1 text-start">Subscriber</th>
                                             <th class="p-1 text-start">Transaction Type (Credit/Debit)</th>
                                             <th class="p-1 text-start">Transaction Amount (USD)</th>
                                             <th class="p-1 text-start">Transaction Date</th>
@@ -1020,7 +1020,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                                 <thead>
                                     <tr>
                                         <th class="p-1 text-center">Sr.No.</th>
-                                        <th class="p-1 text-start">Affiliate Name(id)</th>
+                                        <th class="p-1 text-start" data-id-hover>Affiliate</th>
                                         <th class="p-1 text-start">Referral Code</th>
                                         <th class="p-1 text-start">Type</th>
                                         <th class="p-1 text-start">Country</th>
@@ -1746,7 +1746,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     }
                 },
                 columns: [{
-                        title: "Country Name",
+                        title: "Country",
                         data: 'country_name',
                         name: 'country_name'
                     },
@@ -1863,7 +1863,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     }
                 },
                 columns: [{
-                        title: "Category Name",
+                        title: "Category",
                         data: 'category',
                         name: 'category'
                     },
@@ -1984,7 +1984,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     }
                 },
                 columns: [{
-                        title: "Subcategory Name",
+                        title: "Subcategory",
                         data: 'sub_category',
                         name: 'sub_category'
                     },
@@ -2336,7 +2336,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     }
                 },
                 columns: [{
-                        title: "Subscriber Name",
+                        title: "Subscriber",
                         data: 'name',
                         name: 'name'
                     },
@@ -2451,7 +2451,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     }
                 },
                 columns: [{
-                        title: "Subscriber Name",
+                        title: "Subscriber",
                         data: 'name',
                         name: 'name'
                     },
@@ -2567,7 +2567,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     }
                 },
                 columns: [{
-                        title: "Subscriber Name",
+                        title: "Subscriber",
                         data: 'user_name',
                         name: 'user_name'
                     },
@@ -2677,7 +2677,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     }
                 },
                 columns: [{
-                        title: "Subscriber Name",
+                        title: "Subscriber",
                         data: 'user_name',
                         name: 'user_name'
                     },
@@ -2791,7 +2791,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     }
                 },
                 columns: [{
-                        title: "Subscriber Name",
+                        title: "Subscriber",
                         data: 'user_name',
                         name: 'user_name'
                     },
@@ -2906,7 +2906,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     }
                 },
                 columns: [{
-                        title: "Subscriber Name",
+                        title: "Subscriber",
                         data: 'user_name',
                         name: 'user_name'
                     },
@@ -3219,7 +3219,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
         if (type == 'homeCountry') {
             $('#clientReportTitle1').html('Clients By Home Country');
             dataTableSettings.columns = [{
-                    title: "Country Name",
+                    title: "Country",
                     data: 'country_name',
                     name: 'country_name'
                 },
@@ -3258,7 +3258,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
         } else if (type == 'appType') {
             $('#clientReportTitle1').html('Clients By Application Type');
             dataTableSettings.columns = [{
-                    title: "Application Name",
+                    title: "Application",
                     data: 'application_name',
                     name: 'application_name'
                 },
@@ -3273,12 +3273,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
         } else if (type == 'applications') {
             $('#clientReportTitle1').html('Clients By Applications');
             dataTableSettings.columns = [{
-                    title: "Subscriber Name",
+                    title: "Subscriber",
                     data: 'subscriber_name',
                     name: 'subscriber_name'
                 },
                 {
-                    title: "Name of Client",
+                    title: "Client",
                     data: 'client_name',
                     name: 'client_name'
                 },
@@ -3305,12 +3305,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
         } else if (type == 'paymentAmount') {
             $('#clientReportTitle1').html('Clients By Outstanding Payments Amount');
             dataTableSettings.columns = [{
-                    title: "Name of Client",
+                    title: "Client",
                     data: 'client_name',
                     name: 'client_name'
                 },
                 {
-                    title: "Name of Application",
+                    title: "Application",
                     data: 'application_name',
                     name: 'application_name',
 
@@ -3325,7 +3325,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
         } else if (type == 'document') {
             $('#clientReportTitle1').html('Clients By No. of Documents Stored');
             dataTableSettings.columns = [{
-                    title: "Client Name",
+                    title: "Client",
                     data: 'client_name',
                     name: 'client_name'
                 },
@@ -3340,7 +3340,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
         } else if (type == 'dependants') {
             $('#clientReportTitle1').html('Clients By Dependants');
             dataTableSettings.columns = [{
-                    title: "Client Name",
+                    title: "Client",
                     data: 'name',
                     name: 'name'
                 },
@@ -3604,7 +3604,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
         } else if (type == 'applicationCountry') {
             reportTitle = 'By Application Country';
             columns = [{
-                    title: "Country Name",
+                    title: "Country",
                     data: 'country',
                     name: 'country'
                 },
@@ -3630,7 +3630,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
         } else if (type == 'noOfApplicaitonsPerApplication') {
             reportTitle = 'By No. of Applicants per Application (Single/Joint)';
             columns = [{
-                    title: "Application Name",
+                    title: "Application",
                     data: 'applicationName',
                     name: 'applicationName'
                 },
@@ -3661,7 +3661,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
         } else if (type == 'paymentAmount') {
             reportTitle = 'By Outstanding Payments Amount';
             columns = [{
-                    title: "Application Name",
+                    title: "Application",
                     data: 'application_name',
                     name: 'application_name'
                 },
@@ -3678,7 +3678,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                 data: 'no_of_docs',
                 name: 'no_of_docs'
             }, {
-                title: "Application Name",
+                title: "Application",
                 data: 'name',
                 name: 'name'
             }];
@@ -4175,7 +4175,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
         } else if (type == "users") {
             $('#clientReportTitle').html('Users By Messages');
             dataTableSettings.columns = [{
-                    title: "Subscriber Name",
+                    title: "Subscriber",
                     data: 'subscriber_id',
                     name: 'subscriber_id'
                 },
@@ -4374,12 +4374,12 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     name: 'subscriber'
                 },
                 {
-                    title: "Client (ID)",
+                    title: "Client", className: 'id-hover',
                     data: 'client',
                     name: 'client'
                 },
                 {
-                    title: "Application (ID)",
+                    title: "Application", className: 'id-hover',
                     data: 'application',
                     name: 'application'
                 },
@@ -4398,7 +4398,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
                     name: 'subscriber'
                 },
                 {
-                    title: "Client (ID)",
+                    title: "Client", className: 'id-hover',
                     data: 'client',
                     name: 'client'
                 },
@@ -4426,7 +4426,7 @@ $support_roles = UserRoles::where('user_id', '=', $user->id)
             $('#clientstabs222').html('By Document size');
             reportTitle = 'By Document size';
             columns = [{
-                    title: "Document Name",
+                    title: "Document",
                     data: 'docs_name',
                     name: 'docs_name'
                 },
@@ -5548,12 +5548,12 @@ function checkDataAndToggleButtons(table) {
                     orderable: false,
                     searchable: false
                 }, {
-                    title: "Client Name (ID)",
+                    title: "Client", className: 'id-hover',
                     data: 'client_name',
                     name: 'client_name'
                 },
                 {
-                    title: "Name of Application/Service",
+                    title: "Application/Service",
                     data: 'application_name',
                     name: 'application_name',
 
@@ -6233,7 +6233,7 @@ function checkDataAndToggleButtons(table) {
         } else if (type == 'byTransactions') {
             $('#clientReportTitle61').html('Wallet By Transaction');
             dataTableSettings.columns = [{
-                    title: "Subscriber Name",
+                    title: "Subscriber",
                     data: 'user_name',
                     name: 'user_name'
                 },
@@ -6971,7 +6971,7 @@ function checkDataAndToggleButtons(table) {
         } else if (type == 'bySupportStaff') {
             $('#clientReportTitle7').html('Tickets Solved');
             dataTableSettings.columns = [{
-                    title: "Support Staff Name",
+                    title: "Support Staff",
                     data: 'username',
                     name: 'username'
                 },
@@ -7626,7 +7626,7 @@ function checkDataAndToggleButtons(table) {
         } else if (type == 'bySubscribers') {
             $('#clientReportTitle8').html('Activities by Top 10 Users');
             dataTableSettings.columns = [{
-                    title: "User Name (ID)",
+                    title: "User", className: 'id-hover',
                     data: 'user_name_id',
                     name: 'user_name_id',
                     orderable: false,

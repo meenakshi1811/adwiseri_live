@@ -29,6 +29,7 @@
     gap: 0.25rem 1rem;
   }
   .tm-members .tm-select-all { grid-column: 1 / -1; border-bottom: 1px solid #eef0f6; padding-bottom: 0.3rem; margin-bottom: 0.2rem; font-weight: 600; }
+  .tm-form-disabled { opacity: 0.6; }
   .tm-members label { display: flex; align-items: center; gap: 0.45rem; margin: 0; cursor: pointer; font-size: 0.93rem; }
   .tm-members .tm-member-role { color: #8B9BB8; font-size: 0.8rem; }
   .tm-hint { color: #6b7280; font-size: 0.82rem; margin-top: 0.3rem; }
@@ -58,11 +59,17 @@
         You are told each reply as it comes in.
       </p>
 
-      @if($members->isEmpty())
-        <p class="text-center text-muted mb-0">There are no other users in your account to invite yet. Add users first, then arrange a meeting here.</p>
-      @else
-      <form method="POST" action="{{ route('team_meetings.store') }}" id="team-meeting-form">
+      @php $noMeetingMembers = $members->isEmpty(); @endphp
+      @if($noMeetingMembers)
+        {{-- The form stays on screen, greyed out, so it is clear what will be available once staff are added. --}}
+        <div class="alert alert-warning d-flex align-items-center gap-2 py-2 mb-3" role="alert">
+          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+          <span>There is no User (Staff member) added to invite to a meeting yet.</span>
+        </div>
+      @endif
+      <form method="POST" action="{{ route('team_meetings.store') }}" id="team-meeting-form" @if($noMeetingMembers) aria-disabled="true" @endif>
         @csrf
+        <fieldset @if($noMeetingMembers) disabled class="tm-form-disabled" @endif>
         <div class="tm-row">
           <label class="tm-label" for="tm-title">Meeting Title</label>
           <div class="tm-field">
@@ -74,9 +81,20 @@
         <div class="tm-row">
           <span class="tm-label">Members</span>
           <div class="tm-field">
-            @php $oldMembers = array_map('intval', (array) old('members', [])); @endphp
+            @php
+                $oldMembers = array_map('intval', (array) old('members', []));
+                // Only one member (e.g. a Solo plan with one staff member): no Select All, and that member is ticked already.
+                if ($members->count() === 1 && !old('members')) {
+                    $oldMembers = [(int) $members->first()->id];
+                }
+            @endphp
             <div class="tm-members">
+              @if($members->count() >= 2)
               <label class="tm-select-all"><input type="checkbox" class="form-check-input m-0" id="tm-select-all"> Select All</label>
+              @endif
+              @if($noMeetingMembers)
+                <span class="text-muted">No members to invite yet.</span>
+              @endif
               @foreach($members as $member)
                 <label>
                   <input type="checkbox" class="form-check-input m-0 tm-member" name="members[]" value="{{ $member->id }}" {{ in_array((int) $member->id, $oldMembers, true) ? 'checked' : '' }}>
@@ -116,8 +134,8 @@
         <div class="text-center">
           <button type="submit" class="btn btn-primary px-4" id="tm-submit">Send Invitations</button>
         </div>
+        </fieldset>
       </form>
-      @endif
     </div>
 
     <h5 class="text-primary tm-section-title">Meetings I Arranged</h5>

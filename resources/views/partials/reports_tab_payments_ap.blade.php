@@ -52,7 +52,7 @@
                                 <thead>
                                     <tr>
                                         <th>Sr No.</th>
-                                        <!-- <th>Client Name (ID)</th> -->
+                                        <!-- <th data-id-hover>Client</th> -->
                                         <!-- <th>Service Offered</th>
                                         <th>Payment Type</th> -->
                                         <th class="col-4">Service Provider</th>

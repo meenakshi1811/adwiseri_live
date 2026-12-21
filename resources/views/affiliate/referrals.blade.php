@@ -42,7 +42,7 @@ use App\Models\User;
                         <tr>
                             <th class="p-1 text-center">Sr.No.</th>
                             <th class="p-1 text-start">Referral Code</th>
-                            <th class="p-1 text-start">Subscriber Name</th>
+                            <th class="p-1 text-start">Subscriber</th>
                             <th class="p-1 text-start"> Amount_Paid</th>
 
                             <th class="p-1 text-start"> DOS </th>
@@ -77,9 +77,9 @@ use App\Models\User;
                     <thead>
                     <tr>
                         <th class="p-1 text-center">Sr.No.</th>
-                        <th class="p-1 text-center">Subscriber (ID)</th>
+                        <th class="p-1 text-center" data-id-hover>Subscriber</th>
                         <th class="p-1 text-center">Email</th>
-                        <th class="p-1 text-center">Plan_Name</th>
+                        <th class="p-1 text-center">Plan</th>
                         <th class="p-1 text-center">DOS</th>
                         <th class="p-1 text-center">Purchase (USD)</th>
                         <th class="p-1 text-center">Commission (USD)</th>

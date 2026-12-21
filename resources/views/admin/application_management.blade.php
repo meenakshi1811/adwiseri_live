@@ -37,8 +37,8 @@
                             <th class="text-center">Sr No.</th>
                             <th class="text-center">Sub_ID</th>
                             <th class="text-center">IMA</th>
-                            <th class="text-center">ClientName (ID)</th>
-                            <th class="text-center">Application Name (ID)</th>
+                            <th class="text-center" data-id-hover>Client</th>
+                            <th class="text-center" data-id-hover>Application</th>
                             <th class="text-center">Assigned To</th>
                             <th class="text-center">Assigned On</th>
                             <th class="text-center">Updated On</th>

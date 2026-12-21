@@ -1133,9 +1133,9 @@
                                     <thead>
                                         <tr>
                                             <th class="text-center">Sr No.</th>
-                                            <th class="text-center">User (ID)</th>
+                                            <th class="text-center" data-id-hover>User</th>
                                             <th class="text-center">Country</th>
-                                            <th class="text-center">Service Name</th>
+                                            <th class="text-center">Service</th>
                                             <th class="text-center">Fees</th>
                                             <th class="text-center">Status</th>
                                             <th class="text-center">Action</th>
@@ -2253,7 +2253,7 @@
                             <thead>
                                 <tr>
                                     <th class="text-center appointment-col-id">ID</th>
-                                    <th class="text-center appointment-col-client">Client (ID)</th>
+                                    <th class="text-center appointment-col-client" data-id-hover>Client</th>
                                     <th class="text-center appointment-col-date">Date</th>
                                     <th class="text-center appointment-col-time">Time</th>
                                     <th class="text-center appointment-purpose-col">Purpose</th>

@@ -29,7 +29,7 @@
                         <thead>
                         <tr>
                            <th class="p-1 text-center">Sr No.</th>
-                            <th class="p-1 text-center">User Name</th>
+                            <th class="p-1 text-center">User</th>
                             <th class="p-1 text-center">Designation</th>
                             <th class="p-1 text-center">Email</th>
                             <th class="p-1 text-center">Access Right</th>

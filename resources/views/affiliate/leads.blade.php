@@ -60,8 +60,8 @@
                 <thead>
                     <tr>
                         <th class="text-center">ID</th>
-                        <th class="text-center">Lead Name</th>
-                        <th class="text-center">Business Name</th>
+                        <th class="text-center">Lead</th>
+                        <th class="text-center">Business</th>
                         <th class="text-center">Phone</th>
                         <th class="text-center">Email</th>
                         <th class="text-center">Country</th>

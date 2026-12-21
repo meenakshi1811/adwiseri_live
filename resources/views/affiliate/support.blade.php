@@ -19,26 +19,8 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
     <div class="col-lg-10 column-client">
         <div class="col position-relative py-2 mb-2">
             <h3 class="text-primary text-center m-0">Support</h3>
-            <div class="position-absolute top-50 end-0 translate-middle-y pe-2">
-                <a href="{{ route('ask_support_affiliate') }}"><b>Ask For Support (Raise Ticket)</b></a>
-            </div>
         </div>
-        <div class="col">
-            <p class="px-2 m-0 text-center"><strong>FAQs</strong></p>
-            @foreach($faqs as $faq)
-            <div class="col p-1">
-                <button class="btn btn-outline-dark text-start" style="width: 100%;" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#collapseExample{{ $faq->id }}" aria-expanded="false" aria-controls="collapseExample{{ $faq->id }}">
-                    {{ $faq->question }}
-                </button>
-                <div class="collapse" id="collapseExample{{ $faq->id }}">
-                    <div class="card card-body border-dark bg-light text-dark p-2 m-0">
-                        {{ $faq->answer }}
-                    </div>
-                </div>
-            </div>
-            @endforeach
-        </div>
+        @include('partials.support_faqs', ['faqs' => $faqs, 'askUrl' => route('ask_support_affiliate'), 'canAsk' => true])
 
     </div>
 

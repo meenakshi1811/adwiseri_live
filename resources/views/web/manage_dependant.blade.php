@@ -78,8 +78,8 @@
                 <thead>
                     <tr>
                         <th  class="p-1 text-center">Sr No.</th>
-                        <th  class="p-1 text-center">Spouse/Dependant (ID)</th>
-                        <th  class="p-1 text-center">Client (ID)</th>
+                        <th  class="p-1 text-center" data-id-hover>Spouse / Dependant</th>
+                        <th  class="p-1 text-center" data-id-hover>Client</th>
                         {{-- <th  class="p-1 text-center">Sub (ID)</th> --}}
                         <th  class="p-1 text-center">Gender</th>
                         <th  class="p-1 text-center">Relation</th>

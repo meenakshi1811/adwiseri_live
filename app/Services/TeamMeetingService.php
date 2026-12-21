@@ -143,14 +143,21 @@ class TeamMeetingService
                 $failed[] = $member->name;
             }
 
-            app(NotificationService::class)->notifyUser(
-                $member,
-                self::NOTIFICATION_TYPE,
-                'Team meeting: ' . $meeting->title,
-                $organiser->name . ' invited you to an online meeting on ' . $meeting->dateLabel() . ' at '
-                    . $meeting->timeLabel() . '. Please reply Yes or No.',
-                $replyUrl
-            );
+            // The meeting is saved and emailed by now: a notification problem must not turn into an
+            // error page (a retry would send the invitations twice).
+            try {
+                app(NotificationService::class)->notifyUser(
+                    $member,
+                    self::NOTIFICATION_TYPE,
+                    'Team meeting: ' . $meeting->title,
+                    $organiser->name . ' invited you to an online meeting on ' . $meeting->dateLabel() . ' at '
+                        . $meeting->timeLabel() . '. Please reply Yes or No.',
+                    $replyUrl
+                );
+            } catch (\Throwable $e) {
+                Log::error('Team meeting notification failed for user ' . $member->id . ' (meeting ' . $meeting->id . '): '
+                    . get_class($e) . ': ' . $e->getMessage());
+            }
         }
 
         return ['meeting' => $meeting, 'emailed' => $emailed, 'email_failed' => $failed];

@@ -40,12 +40,25 @@ class ApplicationController extends Controller
             return response()->json(['success' => false, 'message' => 'Subscriber not found.'], 404);
         }
 
+        // The pop-up's date pickers send dd-mm-yyyy; store yyyy-mm-dd, as the other Add Application forms do.
+        foreach (['job_open_date', 'job_completion_date'] as $dateField) {
+            $rawDate = trim((string) $request->input($dateField));
+            foreach (['d-m-Y', 'Y-m-d'] as $format) {
+                $parsed = \DateTime::createFromFormat('!' . $format, $rawDate);
+                if ($rawDate !== '' && $parsed && $parsed->format($format) === $rawDate) {
+                    $request->merge([$dateField => $parsed->format('Y-m-d')]);
+                    break;
+                }
+            }
+        }
+
         $statusService = app(ApplicationStatusSettingsService::class);
         $statusFlow = $statusService->resolveFlow((int) $subscriber->id, $request->input('job_role'));
         $endDateRequired = $statusService->resolveEndDateRequired((int) $subscriber->id, $request->input('job_role'));
 
         $request->validate(array_merge([
             'job_status' => ['required', 'string', Rule::in($statusFlow)],
+            'job_open_date' => 'nullable|date_format:Y-m-d',
             'job_completion_date' => [
                 'nullable',
                 'date',
@@ -225,7 +238,8 @@ class ApplicationController extends Controller
             'name' => $request->name,
             'gender' => $request->gender,
             'relation' => $request->relation,
-            'dob' => $request->dob,
+            // dd-mm-yyyy from the date picker; stored as yyyy-mm-dd, as addClientDependent does.
+            'dob' => Carbon::parse($request->dob)->format('Y-m-d'),
             'passport_no' => $request->passport_no,
             'subscriber_id' => $client->subscriber_id ?? auth()->id(),
             'client_id' => $request->client_id,

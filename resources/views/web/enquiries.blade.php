@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <tr>
 
 <th class="text-center enquiry-col-num">ID</th>
-<th class="text-center">Client Name</th>
+<th class="text-center">Client</th>
 <th class="text-center enquiry-col-cop">COP</th>
 <th class="text-center">PVC</th>
 <th class="text-center">Phone</th>

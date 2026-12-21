@@ -572,6 +572,27 @@ class PaymentController extends Controller
         $request->validate([
             'paid_amount' => 'required|numeric|min:0.01',
         ]);
+
+        // The Payment Date picker sends dd-mm-yyyy; left empty, the payment is dated today.
+        $paymentDate = Carbon::today();
+        $rawPaymentDate = trim((string) $request->input('payment_date'));
+        if ($rawPaymentDate !== '') {
+            $paymentDate = null;
+            foreach (['d-m-Y', 'Y-m-d'] as $format) {
+                $parsed = \DateTime::createFromFormat('!' . $format, $rawPaymentDate);
+                if ($parsed && $parsed->format($format) === $rawPaymentDate) {
+                    $paymentDate = Carbon::instance($parsed)->startOfDay();
+                    break;
+                }
+            }
+            if (!$paymentDate) {
+                return back()->withInput()->withErrors(['payment_date' => 'Please choose a valid payment date.']);
+            }
+            if ($paymentDate->gt(Carbon::today())) {
+                return back()->withInput()->withErrors(['payment_date' => 'Payment date cannot be a future date.']);
+            }
+        }
+
         $data = $request->except(['_token','local_time']);
         $subscriber = auth()->user()->added_by ? auth()->user()->added_by : auth()->user()->id;
         $selectedInvoice = null;
@@ -600,7 +621,7 @@ class PaymentController extends Controller
         $data['invoice_no'] = $selectedInvoiceNo ?: $this->invoice_id();
         $data['subscriber_id'] = $subscriber;
         $data['type'] ='ap';
-        $data['payment_date'] =now();
+        $data['payment_date'] = $paymentDate->format('Y-m-d');
         $paymentAR = PaymentARs::create($data);
 
         $activity = new Activities();

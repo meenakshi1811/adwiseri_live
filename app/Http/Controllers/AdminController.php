@@ -4330,7 +4330,7 @@ class AdminController extends Controller
                 'attachments.*' => 'file|mimes:jpg,jpeg,png,pdf,doc,docx,xls,xlsx,txt|max:25600',
             ], [
                 'attachments.max' => 'You can attach up to ' . \App\Support\InternalMessageAttachments::MAX_FILES . ' documents.',
-                'attachments.*.mimes' => 'Attachments must be jpg, png, pdf, doc, docx, xls, xlsx, or txt.',
+                'attachments.*.mimes' => 'Attachments must be jpg, jpeg, png, pdf, doc, docx, xls, xlsx, or txt.',
                 'attachments.*.max' => 'Each attachment must be 25 MB or less.',
             ]);
 

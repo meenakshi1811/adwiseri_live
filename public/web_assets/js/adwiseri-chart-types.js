@@ -749,12 +749,22 @@
             ds.pointBorderWidth = 0;
             ds.pointHoverBorderWidth = 0;
 
-            if (style !== 'line' && style !== 'area') {
+            if (isRadial(style)) {
+                // Pie / doughnut / gauge: a thin white line between the slices.
+                ds.borderColor = RADIAL_SLICE_SEPARATOR;
+                ds.hoverBorderColor = RADIAL_SLICE_SEPARATOR;
+                ds.borderWidth = RADIAL_SLICE_SEPARATOR_WIDTH;
+                ds.hoverBorderWidth = RADIAL_SLICE_SEPARATOR_WIDTH;
+                ds.borderAlign = 'center';
+            } else if (style !== 'line' && style !== 'area') {
                 ds.borderWidth = 0;
                 ds.hoverBorderWidth = 0;
             }
         });
     }
+
+    var RADIAL_SLICE_SEPARATOR = '#ffffff';
+    var RADIAL_SLICE_SEPARATOR_WIDTH = 2;
 
     /* Line/area series must keep a visible connecting stroke and plot room. */
     function applyLineStroke(config, style) {
