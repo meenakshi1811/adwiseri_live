@@ -102,6 +102,18 @@ class Membership extends Model
         return (int) $this->validity >= self::FOREVER_DAYS;
     }
 
+    /** The plan's length for display: "forever" for a free-forever plan, otherwise "N days". */
+    public function validityText(): string
+    {
+        if ($this->isForever()) {
+            return 'forever';
+        }
+
+        $days = (int) $this->validity;
+
+        return $days . ($days === 1 ? ' day' : ' days');
+    }
+
     /** Whether new customers can choose this plan (sign-up, upgrade). */
     public function isOffered(): bool
     {

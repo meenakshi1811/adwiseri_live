@@ -60,7 +60,7 @@ $effectiveLimits = $effectiveLimits ?? app(\App\Services\OfferBenefitService::cl
                                 <span class="subscription-detail-value">{{ $myplan->plan_name }} Plan</span>
                             </span>
                         </h3>
-                        <span class="subscription-expiry-line p-0 m-0">@if((new DateTime("now")) > (new DateTime($subscriber->membership_expiry_date))) Plan Expired @else Expires @endif on : {{ $formattedHeaderExpiry }}</span>
+                        <span class="subscription-expiry-line p-0 m-0">@if(!empty($subscriptionTerm['forever'])) Free forever – never expires @elseif((new DateTime("now")) > (new DateTime($subscriber->membership_expiry_date))) Plan Expired on : {{ $formattedHeaderExpiry }} @else Expires on : {{ $formattedHeaderExpiry }} @endif</span>
                     </div>
                     <div class="subscription-header-actions d-flex flex-wrap align-items-center justify-content-end gap-2">
                         @if($myplan->plan_name != "Enterprise")

@@ -66,7 +66,7 @@
                                     <label style="font-weight:550;">Validity</label>
                                 </div>
                                 <div class="col-6 border p-2">
-                                    {{ $plan->validity }} Days
+                                    {{ $plan->isForever() ? 'Forever' : $plan->validity . ' Days' }}
                                 </div>
                                 <div class="col-6 border p-2">
                                     <label style="font-weight:550;">Messages</label>

@@ -8,7 +8,7 @@ date_default_timezone_set("Asia/Kolkata");
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>{{ ($page ?? '') === 'index' ? 'adwiseri — One-stop Platform for Visa & Immigration Consultancies' : 'Adwiseri' }}</title>
+  <title>{{ ($page ?? '') === 'index' ? 'adwiseri — One-stop solution for Visa & Immigration Consultancies' : 'Adwiseri' }}</title>
   @include('partials.favicon')
   <meta name="description" content="One-stop solution for Visa & Immigration Consultancies with features like Cloud Storage, Users & Case Management, Analytics, Reports, Invoicing and much more.">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet"

@@ -59,7 +59,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
             @if($isCurrentPlan)
                 @if(isset($subscriber) && \App\Services\SubscriptionTermPricing::isSubscriptionLapsed($subscriber))
                     <div class="plan-card">
-                        <h3 class="plan-title">{{ $plan->plan_name }}<span class="plan-title-price">${{ $plan->price_per_year + 0 }}<small class="plan-title-period">/ {{ ($plan->price_per_year + 0) == 0 ? ((int) $plan->validity . ' days') : 'year' }}</small></span></h3>
+                        <h3 class="plan-title">{{ $plan->plan_name }}<span class="plan-title-price">${{ $plan->price_per_year + 0 }}<small class="plan-title-period">/ {{ ($plan->price_per_year + 0) == 0 ? $plan->validityText() : 'year' }}</small></span></h3>
                         <ul class="plan-features">
                             <li><span class="plan-feat-label">Client Limit</span><span class="plan-feat-value">{{ $plan->client_limit }}</span></li>
                             <li><span class="plan-feat-label">User License</span><span class="plan-feat-value">{{ $plan->no_of_users }}</span></li>
@@ -78,7 +78,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                 @elseif($today->between($renewStart, $renewEnd))
                     {{-- Show current plan with "Renew" button only in renewal window --}}
                     <div class="plan-card">
-                        <h3 class="plan-title">{{ $plan->plan_name }}<span class="plan-title-price">${{ $plan->price_per_year + 0 }}<small class="plan-title-period">/ {{ ($plan->price_per_year + 0) == 0 ? ((int) $plan->validity . ' days') : 'year' }}</small></span></h3>
+                        <h3 class="plan-title">{{ $plan->plan_name }}<span class="plan-title-price">${{ $plan->price_per_year + 0 }}<small class="plan-title-period">/ {{ ($plan->price_per_year + 0) == 0 ? $plan->validityText() : 'year' }}</small></span></h3>
                         <ul class="plan-features">
                             <li><span class="plan-feat-label">Client Limit</span><span class="plan-feat-value">{{ $plan->client_limit }}</span></li>
                             <li><span class="plan-feat-label">User License</span><span class="plan-feat-value">{{ $plan->no_of_users }}</span></li>
@@ -98,7 +98,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
             @elseif($isHigherPlan)
                 {{-- Show upgrade plans that are more expensive than current --}}
                 <div class="plan-card">
-                    <h3 class="plan-title">{{ $plan->plan_name }}<span class="plan-title-price">${{ $plan->price_per_year + 0 }}<small class="plan-title-period">/ {{ ($plan->price_per_year + 0) == 0 ? ((int) $plan->validity . ' days') : 'year' }}</small></span></h3>
+                    <h3 class="plan-title">{{ $plan->plan_name }}<span class="plan-title-price">${{ $plan->price_per_year + 0 }}<small class="plan-title-period">/ {{ ($plan->price_per_year + 0) == 0 ? $plan->validityText() : 'year' }}</small></span></h3>
                     <ul class="plan-features">
                         <li><span class="plan-feat-label">Client Limit</span><span class="plan-feat-value">{{ $plan->client_limit }}</span></li>
                         <li><span class="plan-feat-label">User License</span><span class="plan-feat-value">{{ $plan->no_of_users }}</span></li>
@@ -116,7 +116,7 @@ $support_roles = UserRoles::where('user_id','=',$user->id)->where('module','=','
                 </div>
             @elseif($isLowerPlan && $inRenewalWindow && $plan->plan_name !== 'Free')
                 <div class="plan-card">
-                    <h3 class="plan-title">{{ $plan->plan_name }}<span class="plan-title-price">${{ $plan->price_per_year + 0 }}<small class="plan-title-period">/ {{ ($plan->price_per_year + 0) == 0 ? ((int) $plan->validity . ' days') : 'year' }}</small></span></h3>
+                    <h3 class="plan-title">{{ $plan->plan_name }}<span class="plan-title-price">${{ $plan->price_per_year + 0 }}<small class="plan-title-period">/ {{ ($plan->price_per_year + 0) == 0 ? $plan->validityText() : 'year' }}</small></span></h3>
                     <ul class="plan-features">
                         <li><span class="plan-feat-label">Client Limit</span><span class="plan-feat-value">{{ $plan->client_limit }}</span></li>
                         <li><span class="plan-feat-label">User License</span><span class="plan-feat-value">{{ $plan->no_of_users }}</span></li>

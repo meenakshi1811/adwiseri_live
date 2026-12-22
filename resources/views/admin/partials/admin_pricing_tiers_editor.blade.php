@@ -51,7 +51,7 @@
 
 <div class="pt-page">
     <div class="pt-rules mb-3">
-        <span>1 Free plan</span><span>+ up to 3 paid plans</span><span>+ the Custom box</span>
+        <span>1 Free plan + up to 4 paid plans</span><span>or 1 Free plan + 3 paid plans + the Custom box</span>
     </div>
         @if(!$ready)
             <div class="alert alert-warning">Pricing Tiers are not set up on this server yet. Run the database migrations (<code>php artisan migrate</code>) and reload this page.</div>

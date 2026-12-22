@@ -1,5 +1,13 @@
 @extends('admin.layout.main')
 
+@push('css')
+<style>
+    /* Admin > Subscribers: City/Town kept narrow (long names end in "…", full name on hover). */
+    #userTable th.subscribers-col-city,
+    #userTable td.subscribers-col-city { max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center !important; }
+    #userTable td.subscribers-col-category { white-space: nowrap; cursor: help; }
+</style>
+@endpush
 @section('main-section')
 
         <div class="col-lg-10 column-client">
@@ -94,9 +102,10 @@
                             <th class="text-center">Subscriber</th>
                             <th class="text-center">Email</th>
                             <th class="text-center">Phone</th>
+                            {{-- Category on the row; hover shows Category and Sub-category. --}}
+                            <th class="text-center">Category</th>
                             <th class="text-center">Country</th>
-                            {{-- <th>City</th> --}}
-                            <th>City/Town</th>
+                            <th class="text-center subscribers-col-city">City/Town</th>
                             <th class="text-center">Plan</th>
                             <th class="text-center">StartDate</th>
                             <th class="text-center">EndDate</th>
@@ -115,11 +124,19 @@
                             <tr data-plan="{{ $filterPlan }}" data-duration="{{ $filterDuration }}" data-expiry-days="{{ $filterExpiryDays ?? '' }}">
                                 <td class="text-center">{{ $key+1 }}</td>
                                 <td  data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $subscriber->name }}" class="text-center" style="position: relative;">@if(strlen($subscriber->name) > 10){{ substr($subscriber->name, 0, 22) }}... <span onmouseover="this.style.opacity='1';" onmouseout="this.style.opacity='0';" style="display:flex;opacity:0;align-items:center;padding:5px;position: absolute;left:0px;top:25px;height:100%;background:lightgrey;min-width:100%; width:fit-content;">{{$subscriber->name}}</span> @else {{$subscriber->name}} @endif</td>
-                                <td  data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $subscriber->email }}" class="text-center" style="position: relative;">@if(strlen($subscriber->email) > 10){{ substr($subscriber->email, 0, 22) }}... <span onmouseover="this.style.opacity='1';" onmouseout="this.style.opacity='0';" style="display:flex;opacity:0;align-items:center;padding:5px;position: absolute;left:0px;top:25px;height:100%;background:lightgrey;min-width:100%; width:fit-content;">{{$subscriber->email}}</span> @else {{$subscriber->email}} @endif</td>
-                                <td class="text-center">@include('partials.phone_display', ['phone' => $subscriber->phone])</td>
+                                {{-- Email and phone are masked here (business-critical); the full details are on the subscriber's page (eye icon). --}}
+                                <td class="text-center text-nowrap">{{ \App\Support\Mask::email($subscriber->email) }}</td>
+                                <td class="text-center text-nowrap">{{ \App\Support\Mask::phone(\App\Support\PhoneNumber::displayWithDialCode($subscriber->phone)) ?: '—' }}</td>
+                                @php
+                                    $subCategory = trim((string) $subscriber->sub_category);
+                                    if ($subCategory === 'Other' && trim((string) ($subscriber->oter_subcategory ?? '')) !== '') {
+                                        $subCategory .= ' (' . trim((string) $subscriber->oter_subcategory) . ')';
+                                    }
+                                @endphp
+                                <td class="text-center subscribers-col-category" data-bs-toggle="tooltip" data-bs-placement="top"
+                                    title="Category: {{ $subscriber->category ?: '—' }} | Sub-category: {{ $subCategory !== '' ? $subCategory : '—' }}">{{ $subscriber->category ?: '—' }}</td>
                                 <td class="text-center">{{ $subscriber->country }}</td>
-                                {{-- <td>{{ $subscriber->city }}</td> --}}
-                                <td class="text-center">{{ $subscriber->city }}</td>
+                                <td class="text-center subscribers-col-city" title="{{ $subscriber->city }}">{{ $subscriber->city }}</td>
                                 <td class="text-center">{{ $subscriber->membership }}</td>
                                 <td class="text-center">{{  \Carbon\Carbon::parse($subscriber->membership_start_date)->format('d-m-Y') }}</td>
                                 <td class="text-center">{{  \Carbon\Carbon::parse($subscriber->membership_expiry_date)->format('d-m-Y') }}</td>

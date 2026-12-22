@@ -2498,6 +2498,18 @@ class OfferBenefitService
 
         $termExtended = $baseExpiry && $actualExpiry && $actualExpiry->gt($baseExpiry);
 
+        // Free-forever plan (Admin > Pricing Tiers): no end date to show, not "100 Years" / a date in 2126.
+        if ($plan && $plan->isForever()) {
+            return [
+                'start' => $start ? $start->format('d-m-Y') : '-',
+                'end' => 'Never',
+                'header_expires_on' => 'Never',
+                'forever' => true,
+                'end_display' => $this->limitDisplayPair('Never', 'Never', false),
+                'validity_display' => $this->limitDisplayPair('Forever', 'Forever', false),
+            ];
+        }
+
         return [
             'start' => $start ? $start->format('d-m-Y') : '-',
             'end' => $effectiveEndLabel,

@@ -84,7 +84,7 @@
               <div class="mega-feature">
                 @if ($navFreePlan)
                   <span class="ds-eyebrow" style="color:#D9D6FF">{{ $navFreePlan->plan_name }} plan</span>
-                  <strong>Try adwiseri free for {{ (int) $navFreePlan->validity }} days</strong>
+                  <strong>{{ $navFreePlan->isForever() ? 'Use adwiseri free, forever' : 'Try adwiseri free for ' . $navFreePlan->validityText() }}</strong>
                   <p>{{ $navFreePlan->client_limit }} clients, {{ $navFreePlan->no_of_users }} user license{{ (int) $navFreePlan->no_of_users === 1 ? '' : 's' }}, invoicing, reports and a secure environment — at $0.</p>
                 @else
                   <span class="ds-eyebrow" style="color:#D9D6FF">Price plans</span>

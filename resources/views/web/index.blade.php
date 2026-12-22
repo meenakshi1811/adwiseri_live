@@ -102,14 +102,14 @@
       <div class="hero-ctas" data-reveal style="--d:.24s">
         <a class="btn btn-primary" href="{{ route('get_demo') }}">Get A Demo <svg class="icon icon-arrow"><use href="#i-arrow"/></svg></a>
         @if($freePlan)
-          <a class="btn btn-ghost" href="{{ route('user_register_plan', $freePlan->plan_name) }}">Start Free for {{ (int) $freePlan->validity }} Days</a>
+          <a class="btn btn-ghost" href="{{ route('user_register_plan', $freePlan->plan_name) }}">{{ $freePlan->isForever() ? 'Start Free, Forever' : 'Start Free for ' . (int) $freePlan->validity . ' Days' }}</a>
         @else
           <a class="btn btn-ghost" href="{{ route('membership') }}">View Price Plans</a>
         @endif
       </div>
       @if($freePlan)
         <p class="hero-free-note" data-reveal style="--d:.28s;margin:12px 0 0;font-size:14px;color:var(--ds-muted)">
-          Free {{ (int) $freePlan->validity }}-day plan, no credit card needed{{ $freeIncludes ? ' · includes ' . implode(' & ', $freeIncludes) : '' }}{{ $freePaidOnly ? ' · ' . ucfirst(implode(' & ', $freePaidOnly)) . ' on paid plans' : '' }}.
+          {{ $freePlan->isForever() ? 'Free-forever plan' : 'Free ' . (int) $freePlan->validity . '-day plan' }}, no credit card needed{{ $freeIncludes ? ' · includes ' . implode(' & ', $freeIncludes) : '' }}{{ $freePaidOnly ? ' · ' . ucfirst(implode(' & ', $freePaidOnly)) . ' on paid plans' : '' }}.
         </p>
       @endif
       <div class="hero-note" data-reveal style="--d:.32s">
@@ -515,7 +515,7 @@
         <div class="stat"><b>$<span data-count="0">0</span></b><span>Extra fees for storage or add-ons</span></div>
       @endif
       @if($freePlan)
-        <div class="stat"><b>$<span data-count="0">0</span></b><span>To start — {{ (int) $freePlan->validity }}-day {{ $freePlan->plan_name }} plan</span></div>
+        <div class="stat"><b>$<span data-count="0">0</span></b><span>To start — {{ $freePlan->isForever() ? 'free-forever' : (int) $freePlan->validity . '-day' }} {{ $freePlan->plan_name }} plan</span></div>
       @elseif($cheapestPaid)
         <div class="stat"><b>$<span data-count="{{ (int) $cheapestPaid->price_per_year }}">{{ number_format((int) $cheapestPaid->price_per_year) }}</span></b><span>Plans from, per year</span></div>
       @else
@@ -663,7 +663,7 @@
     } else {
         $faqItems = [];
         if ($freePlan) {
-            $faqItems[] = ['q' => 'Is there a free plan?', 'a' => 'Yes. The ' . $freePlan->plan_name . ' plan costs $0 for ' . (int) $freePlan->validity . ' days and includes up to ' . $num($freePlan->client_limit) . ' clients, ' . $num($freePlan->no_of_users) . ' user license' . ((int) $freePlan->no_of_users === 1 ? '' : 's') . ', ' . $num($freePlan->messaging) . ' messages and ' . strtolower((string) $freePlan->reports) . ' reports.'];
+            $faqItems[] = ['q' => 'Is there a free plan?', 'a' => 'Yes. The ' . $freePlan->plan_name . ' plan costs $0 ' . ($freePlan->isForever() ? 'forever' : 'for ' . $freePlan->validityText()) . ' and includes up to ' . $num($freePlan->client_limit) . ' clients, ' . $num($freePlan->no_of_users) . ' user license' . ((int) $freePlan->no_of_users === 1 ? '' : 's') . ', ' . $num($freePlan->messaging) . ' messages and ' . strtolower((string) $freePlan->reports) . ' reports.'];
         }
         $faqItems[] = ['q' => 'Will I receive extra invoices for add-on features?', 'a' => "No. adwiseri follows a flat pricing model, so you know exactly what you'll pay over the year. Most of our plans are inclusive of all needed features — there are no surprise invoices for add-ons."];
         $faqItems[] = ['q' => 'Is there a limit on how much data I can store?', 'a' => 'Cloud storage is included in every plan at no extra cost, under a fair-use policy: from 10 GB to 1 TB depending on your plan. Plans also differ by client limit, user licenses, messages and report level.'];
@@ -776,7 +776,7 @@
         <ul class="cta2-points">
           <li><svg class="icon"><use href="#i-check"/></svg>Personal walkthrough</li>
           @if($freePlan)
-            <li><svg class="icon"><use href="#i-check"/></svg>{{ (int) $freePlan->validity }}-day {{ $freePlan->plan_name }} plan</li>
+            <li><svg class="icon"><use href="#i-check"/></svg>{{ $freePlan->isForever() ? 'Free-forever' : (int) $freePlan->validity . '-day' }} {{ $freePlan->plan_name }} plan</li>
           @endif
           <li><svg class="icon"><use href="#i-check"/></svg>Upgrade anytime</li>
         </ul>

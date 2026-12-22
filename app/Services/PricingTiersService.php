@@ -17,12 +17,14 @@ use Illuminate\Support\Str;
  * The plan's internal name (membership.plan_name) never changes here: subscribers, offers and
  * reports are linked by it. What customers see is the display name.
  *
- * Plans offered at the same time: 1 free plan and at most 3 paid plans, plus the Custom box.
+ * Boxes shown at the same time: at most 5 (1 free plan, the paid plans and the Custom box when it is on),
+ * so 4 paid plans without the Custom box, or 3 paid plans with it.
  */
 class PricingTiersService
 {
     public const MAX_FREE_PLANS = 1;
-    public const MAX_PAID_PLANS = 3;
+    /** Most plan boxes on the Price Plans page: free + paid + the Custom box when switched on. */
+    public const MAX_BOXES = 5;
 
     /** Limits stored on the plan and used by the app to enforce them (label, column, kind). */
     public const LIMIT_FIELDS = [
@@ -290,10 +292,6 @@ class PricingTiersService
         if ($freeOn > self::MAX_FREE_PLANS) {
             return 'Only one free plan can be switched on.';
         }
-        if ($paidOn > self::MAX_PAID_PLANS) {
-            return 'Switch on at most ' . self::MAX_PAID_PLANS . ' paid plans (1 free plan + 3 paid plans + the Custom box). '
-                . 'Switch one off, or use the Custom box for the largest firms.';
-        }
         if ($freeOn + $paidOn === 0) {
             return 'Switch on at least one plan, or nobody will be able to subscribe.';
         }
@@ -320,6 +318,13 @@ class PricingTiersService
             if (!filter_var($custom['email'], FILTER_VALIDATE_EMAIL)) {
                 return 'Enter a valid contact email for the Custom box.';
             }
+        }
+        // At most 5 boxes: 4 paid plans + Free without the Custom box, 3 paid plans + Free + Custom with it.
+        $maxPaid = self::MAX_BOXES - self::MAX_FREE_PLANS - ($custom['enabled'] ? 1 : 0);
+        if ($paidOn > $maxPaid) {
+            return $custom['enabled']
+                ? 'With the Custom box shown, switch on at most ' . $maxPaid . ' paid plans (1 Free plan + ' . $maxPaid . ' paid plans + the Custom box). Switch one paid plan off, or hide the Custom box.'
+                : 'Switch on at most ' . $maxPaid . ' paid plans (1 Free plan + ' . $maxPaid . ' paid plans).';
         }
         $custom['title'] = $custom['title'] ?: 'Custom';
         $custom['button_label'] = $custom['button_label'] ?: 'Contact Us';

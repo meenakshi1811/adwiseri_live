@@ -48,7 +48,7 @@
                             <td class="text-center">{{ $membership->data_limit }}</td>
                             <td class="text-center">{{ $membership->no_of_users }}</td>
                             <td class="text-center">{{ $membership->client_limit }}</td>
-                            <td class="text-center">US ${{ $membership->price_per_year }} / {{$membership->validity}} Days</td>
+                            <td class="text-center">US ${{ $membership->price_per_year }} / {{ $membership->isForever() ? 'Forever' : $membership->validity . ' Days' }}</td>
                             <td class="text-center"><a class="p-1 text-dark" href="{{ route('membership_plan', $membership->id)}}"><i class="fa-solid fa-eye"></i></a></td>
                         </tr>
                         @endforeach

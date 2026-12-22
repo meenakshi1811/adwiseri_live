@@ -3089,14 +3089,13 @@ class AdminController extends Controller
                         return '<a href="javascript:void(0);" class="text-primary fw-semibold text-decoration-underline" onclick="openTicketActivityLog(' . (int) $row->id . ', ' . json_encode($row->ticket_no) . ');">' . $ticketNo . '</a>';
                     })
                     ->editColumn('issue', function ($row) {
+                        // The Ticket ID has its own column, so the issue text is shown on its own.
                         $text = htmlspecialchars($row->issue);
-                        $ticketNo = e($row->ticket_no);
-                        $ticketLink = '<a href="javascript:void(0);" class="text-primary text-decoration-underline" onclick="openTicketActivityLog(' . (int) $row->id . ', ' . json_encode($row->ticket_no) . ');">' . $ticketNo . '</a>';
                         $words = explode(' ', $text);
-                        $truncated = implode(' ', array_slice($words, 0, 25));
+                        $truncated = implode(' ', array_slice($words, 0, 25)) . (count($words) > 25 ? '...' : '');
 
                         return '<div class="message-tooltip" data-full-text="' . htmlspecialchars($text) . '">
-                                    <span class="hover-expand">' . $ticketLink . ' — ' . $truncated . '...</span>
+                                    <span class="hover-expand">' . $truncated . '</span>
                                 </div>';
                     })
                     ->editColumn('created_at', function ($row) {

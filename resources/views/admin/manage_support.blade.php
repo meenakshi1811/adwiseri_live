@@ -39,14 +39,7 @@
                     </td>
                     <td class="text-center">{{ $tic->subscriber ? $tic->subscriber->name .' ('.$tic->subscriber_id.')' : '' }}</td>
                     <td class="text-center">
-                        <div style="max-height: 80px;overflow:auto;">
-                            <a href="javascript:void(0);"
-                               class="text-primary text-decoration-underline"
-                               onclick="openTicketActivityLog({{ $tic->id }}, @json($tic->ticket_no));">
-                                {{ $tic->ticket_no }}
-                            </a>
-                            — {{ $tic->issue }}
-                        </div>
+                        <div style="max-height: 80px;overflow:auto;">{{ $tic->issue }}</div>
                     </td>
                     <td class="text-center">{{ $tic->support }}</td>
                     <td class="text-center">
@@ -137,9 +130,9 @@
   @if(session()->has('success_assign'))
   <script>
     Swal.fire({
-      icon: 'success',
+      icon: @json(str_contains((string) session('success_assign'), 'could not') ? 'warning' : 'success'),
       title: 'Success',
-      text: 'User assigned successfully.'
+      text: @json(session('success_assign') ?: 'User assigned successfully.')
     })
   </script>
 

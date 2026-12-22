@@ -246,6 +246,8 @@ class AdminStaffController extends Controller
 
         $ticket = Tickets::find($validated['ticket_id']);
         $assignee = User::find($validated['user_id']);
+        $assigner = Auth::user();
+        $isNewAssignee = (int) $ticket->served_by !== (int) $validated['user_id'];
         $ticket->served_by = $validated['user_id'];
         $ticket->save();
 
@@ -253,10 +255,46 @@ class AdminStaffController extends Controller
             app(\App\Services\TicketActivityService::class)->logAssignment(
                 $ticket,
                 $assignee,
-                Auth::user()
+                $assigner
             );
         }
 
-        return redirect()->back()->with('success_assign', 'User assigned successfully.');
+        // Tell the support user the ticket is theirs to work on (not when it was already theirs, or
+        // when admins assign a ticket to themselves).
+        $emailFailed = false;
+        if ($assignee && $isNewAssignee && (!$assigner || (int) $assigner->id !== (int) $assignee->id)) {
+            $ticketUrl = route('view_query', $ticket->id);
+
+            try {
+                app(\App\Services\NotificationService::class)->notifyUser(
+                    $assignee,
+                    'support_tickets',
+                    'Support ticket #' . $ticket->ticket_no . ' assigned to you',
+                    ($assigner ? $assigner->name : 'An administrator') . ' assigned you this ticket: '
+                        . \Illuminate\Support\Str::limit((string) $ticket->issue, 120) . ' Please start working on it.',
+                    $ticketUrl
+                );
+            } catch (\Throwable $e) {
+                \Log::error('Ticket assignment notification failed for user ' . $assignee->id . ' (ticket ' . $ticket->id . '): ' . $e->getMessage());
+            }
+
+            if (!empty($assignee->email)) {
+                try {
+                    \Illuminate\Support\Facades\Mail::to($assignee->email)->send(
+                        new \App\Mail\SupportTicketAssignedMail($ticket, $assignee, $assigner, $ticketUrl)
+                    );
+                } catch (\Throwable $e) {
+                    $emailFailed = true;
+                    \Log::error('Ticket assignment email failed for user ' . $assignee->id . ' (ticket ' . $ticket->id . '): ' . $e->getMessage());
+                }
+            }
+        }
+
+        return redirect()->back()->with(
+            'success_assign',
+            $emailFailed
+                ? 'User assigned and notified in the system, but the email could not be sent.'
+                : 'User assigned successfully.'
+        );
     }
 }
