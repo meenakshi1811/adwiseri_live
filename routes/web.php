@@ -660,4 +660,3 @@ Route::get('/get_dependants/{id?}', [App\Http\Controllers\ApplicationController:
 Route::post('/update_dependant/{id}', [App\Http\Controllers\ApplicationController::class, 'updateDependant'])->name('update_dependant');
 Route::delete('/delete_dependant/{id}', [App\Http\Controllers\ApplicationController::class, 'deleteDependant'])->name('delete_dependant');
 Route::get('/subscriber_dependents', [App\Http\Controllers\ApplicationController::class, 'subscriber_dependents'])->name('subscriber_dependents');
-

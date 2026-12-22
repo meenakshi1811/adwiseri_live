@@ -50,6 +50,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('queue:work database --queue=email-broadcasts,default --stop-when-empty --max-time=55 --tries=3')
             ->everyMinute()
             ->withoutOverlapping();
+        // Safe copy of users' uploads, and put back any a deployment removed (App\Support\UploadVault).
+        $schedule->command('uploads:sync')->everyFiveMinutes()->withoutOverlapping(30);
         $schedule->command('activate:system-ops')->daily()->when(function () {
             return now()->isSameDay('2025-09-13');
         });

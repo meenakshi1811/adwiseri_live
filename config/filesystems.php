@@ -28,6 +28,12 @@ return [
     |
     */
 
+    /*
+    | Safe copy of users' uploads (App\Support\UploadVault). Default: storage/app/upload-vault. Set
+    | UPLOAD_VAULT_PATH to a folder outside the project if deployments replace the whole project folder.
+    */
+    'upload_vault' => env('UPLOAD_VAULT_PATH', ''),
+
     'disks' => [
 
         'local' => [

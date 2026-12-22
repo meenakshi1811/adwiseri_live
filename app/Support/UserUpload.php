@@ -27,7 +27,9 @@ class UserUpload
             return null;
         }
 
-        if (!is_file(public_path(self::dir($user->id) . '/' . $name))) {
+        // Missing (e.g. removed by a deployment): put it back from the upload vault if it is kept there.
+        if (!is_file(public_path(self::dir($user->id) . '/' . $name))
+            && UploadVault::restore(self::dir($user->id) . '/' . $name) === null) {
             return null;
         }
 
@@ -45,6 +47,8 @@ class UserUpload
         $filename = time() . '-' . Str::limit($base, 60, '') . '.' . $extension;
 
         $file->move(public_path(self::dir($userId)), $filename);
+        // Keep a safe copy straight away, so a deployment cannot lose it.
+        UploadVault::keep(self::dir($userId) . '/' . $filename);
 
         return $filename;
     }

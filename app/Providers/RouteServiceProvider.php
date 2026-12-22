@@ -46,6 +46,9 @@ class RouteServiceProvider extends ServiceProvider
             Route::middleware('web')
                 ->namespace($this->namespace)
                 ->group(base_path('routes/web.php'));
+
+            // Uploaded files missing from public/: restored from the upload vault (no page middleware).
+            Route::namespace($this->namespace)->group(base_path('routes/uploads.php'));
         });
     }
 
